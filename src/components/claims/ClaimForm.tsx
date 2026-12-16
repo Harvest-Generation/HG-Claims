@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  CONTEXT_LABELS,
   needsBeneficiary,
+  teamContextKind,
   validateItemClassification,
 } from "@/lib/claims-v2";
 import type { AttachmentDraft } from "./ExpenseItemsEditor";
@@ -174,6 +176,35 @@ export function ClaimForm({
 
   const categories = masterDataClient.getCategories();
 
+  const supplierOptions = profiles.filter(
+    (p) =>
+      p.is_payee_only &&
+      p.status === "ACTIVE" &&
+      p.full_name.toLowerCase().includes(profileSearchQuery.toLowerCase()),
+  );
+  const selectedSupplier = payToSupplier
+    ? profiles.find((p) => p.id === selectedPayeeProfileId) || null
+    : null;
+  const supplierPaymentSummary = (supplier: Profile) => {
+    // Existing claims keep their saved payment snapshot until refreshed.
+    const useSnapshot =
+      initialClaim?.claimant_id === supplier.id && !refreshPayeeDetails.current;
+    const method = useSnapshot
+      ? initialClaim?.payee_payment_method
+      : supplier.payment_method;
+    if (method === "JOMPAY") {
+      const biller = useSnapshot
+        ? initialClaim?.jompay_details?.biller_name
+        : supplier.jompay_biller_name;
+      return ["JomPAY", biller].filter(Boolean).join(" · ");
+    }
+    const bank = resolveCanonicalBank(bankCode || bankName)?.name || bankName;
+    if (!bankAccountNumber) return "Payment details saved with this supplier";
+    return [bank, maskBankAccountNumber(bankAccountNumber)]
+      .filter(Boolean)
+      .join(" · ");
+  };
+
   // 02: Claim Details State
   // Derive team securely from claimant/submitter profile or settings rather than manual entry
   const derivedMinistryId =
@@ -188,6 +219,29 @@ export function ClaimForm({
   const [internalRef, setInternalRef] = useState(
     initialClaim?.internal_reference || "",
   );
+  // Optional event / outreach / speaker / meeting name. The label follows the
+  // team's context kind; teams without one can still name an event.
+  const contextKind =
+    initialClaim?.context_kind ||
+    teamContextKind(ministries.find((m) => m.id === derivedMinistryId)) ||
+    "EVENT";
+  const [contextName, setContextName] = useState(
+    initialClaim?.context_name || "",
+  );
+  const contextOptions = workspaceStore
+    .getState()
+    .managedClaimValues.filter((v) => v.kind === contextKind && v.is_active);
+  const contextPayload = () => {
+    const name = contextName.trim();
+    if (!name) {
+      return { context_kind: null, context_value_id: null, context_name: null };
+    }
+    return {
+      context_kind: contextKind,
+      context_value_id: contextOptions.find((v) => v.name === name)?.id || null,
+      context_name: name,
+    };
+  };
 
   // 03: Expense Items State
   // Default "Who was it for?" to INTERNAL on newly created items
@@ -540,9 +594,7 @@ export function ClaimForm({
         bank_account_number:
           bankAccountNumber.replace(/[\s\-]/g, "") || undefined,
         ministry_id: derivedMinistryId || undefined,
-        context_kind: initialClaim?.context_kind || null,
-        context_value_id: initialClaim?.context_value_id || null,
-        context_name: initialClaim?.context_name || null,
+        ...contextPayload(),
         claim_date: claimDate,
         purpose: purpose || "",
         internal_reference: internalRef || undefined,
@@ -628,9 +680,7 @@ export function ClaimForm({
           bankAccountHolderName.trim() || claimantName.trim(),
         bank_account_number: bankAccountNumber.replace(/[\s\-]/g, ""),
         ministry_id: derivedMinistryId || undefined,
-        context_kind: initialClaim?.context_kind || null,
-        context_value_id: initialClaim?.context_value_id || null,
-        context_name: initialClaim?.context_name || null,
+        ...contextPayload(),
         claim_date: claimDate,
         purpose: purpose.trim(),
         internal_reference: internalRef.trim() || undefined,
@@ -782,65 +832,77 @@ export function ClaimForm({
               </Select>
             </div>
             {payToSupplier ? (
-              <div className="space-y-3">
-                <Input
-                  aria-label="Search suppliers"
-                  placeholder="Search suppliers"
-                  value={profileSearchQuery}
-                  onChange={(e) => setProfileSearchQuery(e.target.value)}
-                />
-                <Select
-                  aria-label="Supplier"
-                  className="w-full"
-                  required
-                  value={selectedPayeeProfileId}
-                  onValueChange={(nextValue) => {
-                    if (nextValue === "__ADD_NEW__") {
-                      handleOpenAddBankProfile();
-                      return;
-                    }
-                    const p = profiles.find((p) => p.id === nextValue);
-                    if (p) handleSelectClaimantProfile(p);
-                  }}
-                >
-                  <option value="">Choose a supplier</option>
-                  {profiles
-                    .filter(
-                      (p) =>
-                        p.is_payee_only &&
-                        p.status === "ACTIVE" &&
-                        p.full_name
-                          .toLowerCase()
-                          .includes(profileSearchQuery.toLowerCase()),
-                    )
-                    .map((p) => (
+              selectedSupplier ? (
+                <div className="rounded-lg border p-4 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium break-words">
+                        {selectedSupplier.full_name}
+                      </p>
+                      <p className="mt-1 text-muted-foreground break-words">
+                        {supplierPaymentSummary(selectedSupplier)}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 text-sm shrink-0"
+                      onClick={() => {
+                        setSelectedPayeeProfileId("");
+                        setProfileSearchQuery("");
+                        setDirty(true);
+                      }}
+                    >
+                      Change
+                    </Button>
+                  </div>
+                  {isEditMode &&
+                    initialClaim?.claimant_id === selectedSupplier.id &&
+                    !refreshPayeeDetails.current && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="mt-2 h-auto p-0 text-xs"
+                        onClick={() =>
+                          handleSelectClaimantProfile(selectedSupplier)
+                        }
+                      >
+                        Use the supplier’s latest saved details
+                      </Button>
+                    )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <Input
+                    aria-label="Search suppliers"
+                    placeholder="Search suppliers"
+                    value={profileSearchQuery}
+                    onChange={(e) => setProfileSearchQuery(e.target.value)}
+                  />
+                  <Select
+                    aria-label="Supplier"
+                    className="w-full"
+                    required
+                    value=""
+                    onValueChange={(nextValue) => {
+                      if (nextValue === "__ADD_NEW__") {
+                        handleOpenAddBankProfile();
+                        return;
+                      }
+                      const p = profiles.find((p) => p.id === nextValue);
+                      if (p) handleSelectClaimantProfile(p);
+                    }}
+                  >
+                    <option value="">Choose a supplier</option>
+                    {supplierOptions.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.full_name}
                       </option>
                     ))}
-                  <option value="__ADD_NEW__">Add new supplier</option>
-                </Select>
-                {selectedPayeeProfileId && (
-                  <div className="rounded-lg bg-muted/40 p-3 space-y-2">
-                    <p className="text-sm">
-                      {claimantName} · Saved supplier payment details
-                    </p>
-                    <Button
-                      type="button"
-                      variant="link"
-                      className="h-auto p-0 text-sm"
-                      onClick={() => {
-                        const p = profiles.find(
-                          (p) => p.id === selectedPayeeProfileId,
-                        );
-                        if (p) handleSelectClaimantProfile(p);
-                      }}
-                    >
-                      Refresh supplier payment details
-                    </Button>
-                  </div>
-                )}
-              </div>
+                    <option value="__ADD_NEW__">Add new supplier</option>
+                  </Select>
+                </div>
+              )
             ) : (
               <details
                 className="rounded-lg border p-4"
@@ -983,11 +1045,34 @@ export function ClaimForm({
         </Card>
 
         {/* 3. Optional Additional Details (Date & Internal Ref) */}
-        <details className="rounded-xl border bg-card p-4 sm:p-5">
+        <details
+          className="rounded-xl border bg-card p-4 sm:p-5"
+          open={Boolean(initialClaim?.context_name) || undefined}
+        >
           <summary className="cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300">
             Additional claim details (optional)
           </summary>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1 sm:col-span-2">
+              <label htmlFor="contextName">
+                {CONTEXT_LABELS[contextKind]} (optional)
+              </label>
+              <Input
+                id="contextName"
+                list="contextNameOptions"
+                placeholder={`e.g. the ${CONTEXT_LABELS[contextKind].toLowerCase()} this claim was for`}
+                value={contextName}
+                onChange={(e) => {
+                  setContextName(e.target.value);
+                  setDirty(true);
+                }}
+              />
+              <datalist id="contextNameOptions">
+                {contextOptions.map((v) => (
+                  <option key={v.id} value={v.name} />
+                ))}
+              </datalist>
+            </div>
             <div className="space-y-1">
               <label htmlFor="claimDate">Claim date *</label>
               <Input
