@@ -149,7 +149,7 @@ export function ReceiptUploader({
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-[11px] text-zinc-400">
+        <p className="text-xs text-zinc-400">
           {attachments.length} of {maxAttachments} files &middot; Up to{" "}
           {maxFileSizeMb} MB each
         </p>
@@ -193,10 +193,10 @@ export function ReceiptUploader({
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`cursor-pointer rounded-lg border border-dashed p-4 text-center transition-all ${
+          className={`cursor-pointer rounded-lg border border-dashed p-4 text-center transition-colors ${
             isDragging
-              ? "border-zinc-900 bg-zinc-100/60 dark:border-zinc-100 dark:bg-zinc-900/60"
-              : "border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50/50 dark:border-zinc-700 dark:hover:border-zinc-600"
+              ? "border-zinc-900 bg-zinc-100/60 "
+              : "border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50/50 "
           }`}
         >
           <input
@@ -208,16 +208,16 @@ export function ReceiptUploader({
             onChange={(e) => handleFiles(e.target.files)}
           />
           <div className="flex items-center justify-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-400 shrink-0">
+            <div className="h-8 w-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-600 shrink-0">
               <UploadCloud className="w-4 h-4" />
             </div>
             <div className="text-left">
-              <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+              <p className="text-xs font-medium text-zinc-800">
                 {uploading
                   ? `Saving files (${uploadProgress.complete} of ${uploadProgress.total})...`
                   : "Add receipts"}
               </p>
-              <p className="text-[10px] text-zinc-400">
+              <p className="text-xs text-zinc-400">
                 PNG, JPG, PDF, Excel or Word
               </p>
             </div>
@@ -237,17 +237,17 @@ export function ReceiptUploader({
           {(attachments || []).map((att, idx) => (
             <div
               key={att.id || idx}
-              className="flex items-center justify-between p-2.5 rounded-lg border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900/60 text-xs shadow-2xs"
+              className="flex items-center justify-between p-2.5 rounded-lg border border-zinc-200/80 bg-card text-xs"
             >
               <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                <div className="h-7 w-7 rounded bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                <div className="h-7 w-7 rounded bg-zinc-100 flex items-center justify-center shrink-0">
                   {getFileIcon(att.mime_type, att.original_filename)}
                 </div>
                 <div className="min-w-0">
-                  <p className="font-medium text-zinc-800 dark:text-zinc-200 truncate text-xs">
+                  <p className="font-medium text-zinc-800 truncate text-xs">
                     {att.original_filename}
                   </p>
-                  <p className="text-[10px] text-zinc-400 font-mono">
+                  <p className="text-xs text-zinc-400 font-mono">
                     {formatFileSize(att.file_size)}
                   </p>
                 </div>
@@ -257,19 +257,19 @@ export function ReceiptUploader({
                 <button
                   type="button"
                   onClick={() => setPreviewItem(att as any)}
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 rounded dark:hover:bg-zinc-800 transition-colors"
+                  className="inline-flex min-h-10 min-w-10 items-center justify-center text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 rounded transition-colors"
                   aria-label={`Preview ${att.original_filename}`}
                 >
-                  <Eye className="w-3.5 h-3.5" />
+                  <Eye className="w-4 h-4" />
                 </button>
                 {!disabled && (
                   <button
                     type="button"
                     onClick={() => removeAttachment(idx)}
-                    className="inline-flex min-h-10 min-w-10 items-center justify-center text-zinc-500 hover:text-rose-600 hover:bg-rose-50 rounded dark:hover:bg-rose-950/40 transition-colors"
+                    className="inline-flex min-h-10 min-w-10 items-center justify-center text-zinc-500 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors"
                     aria-label={`Remove ${att.original_filename}`}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 )}
               </div>
