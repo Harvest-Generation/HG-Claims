@@ -1,93 +1,55 @@
 import React from "react";
 import { ClaimStatus, ReimbursementStatus } from "@/lib/types/database";
-import { STATUS_MAP } from "@/lib/utils/formatters";
+import { claimStatusDisplay } from "@/lib/utils/formatters";
 import { cn } from "@/lib/utils/cn";
 
 interface ClaimStatusBadgeProps {
   status: ClaimStatus;
+  /** Finance only: adds where the payment is. Claimants see one label. */
   reimbursementStatus?: ReimbursementStatus | null;
   className?: string;
 }
 
-const REIMBURSEMENT_BADGE_MAP: Record<
-  ReimbursementStatus,
-  { label: string; classes: string }
+const PAYMENT_DISPLAY: Partial<
+  Record<ReimbursementStatus, { label: string; classes: string }>
 > = {
-  ELIGIBLE: {
-    label: "Eligible for batching",
-    classes: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  },
   RESERVED_IN_BATCH: {
-    label: "Reserved in batch",
-    classes: "bg-amber-50 text-amber-800 border-amber-200",
+    label: "In a batch",
+    classes: "bg-blue-100 text-blue-700",
   },
   EXPORTED_PENDING_CONFIRMATION: {
     label: "File exported",
-    classes: "bg-amber-50 text-amber-800 border-amber-200",
+    classes: "bg-blue-100 text-blue-700",
   },
   SUBMITTED_TO_BANK: {
     label: "Uploaded to bank",
-    classes: "bg-amber-50 text-amber-800 border-amber-200",
+    classes: "bg-blue-100 text-blue-700",
   },
-  PAID: {
-    label: "Processed",
-    classes: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  },
-  FAILED: {
-    label: "Transfer failed",
-    classes: "bg-rose-50 text-rose-800 border-rose-200",
-  },
-  RELEASED: {
-    label: "Released (Re-queueable)",
-    classes: "bg-zinc-100 text-zinc-700 border-zinc-300",
-  },
+  PAID: { label: "Paid", classes: "bg-emerald-100 text-emerald-700" },
+  FAILED: { label: "Transfer failed", classes: "bg-red-100 text-red-700" },
+  RELEASED: { label: "Ready to batch", classes: "bg-zinc-100 text-zinc-600" },
 };
+
+const chip =
+  "inline-flex items-center whitespace-nowrap rounded-sm px-2.5 py-1 text-xs font-medium leading-tight";
 
 export function ClaimStatusBadge({
   status,
   reimbursementStatus,
   className,
 }: ClaimStatusBadgeProps) {
-  const config = STATUS_MAP[status] || {
-    label: status,
-    bgClass: "bg-zinc-100 dark:bg-zinc-800",
-    textClass: "text-zinc-700 dark:text-zinc-300",
-    borderClass: "border-zinc-200 dark:border-zinc-700",
-    dotClass: "bg-zinc-400",
-  };
-
-  const reimbConfig =
-    status === "APPROVED_FOR_PAYMENT" &&
+  const claim = claimStatusDisplay(status);
+  const payment =
     reimbursementStatus &&
-    reimbursementStatus !== "ELIGIBLE"
-      ? REIMBURSEMENT_BADGE_MAP[reimbursementStatus]
-      : null;
+    (status === "APPROVED_FOR_PAYMENT" || status === "PAID")
+      ? PAYMENT_DISPLAY[reimbursementStatus]
+      : undefined;
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium tracking-tight whitespace-nowrap",
-          config.bgClass,
-          config.textClass,
-          config.borderClass,
-          className,
-        )}
-      >
-        <span
-          className={cn("h-1.5 w-1.5 rounded-full shrink-0", config.dotClass)}
-        />
-        <span>{config.label}</span>
-      </span>
-      {reimbConfig && (
-        <span
-          className={cn(
-            "inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap",
-            reimbConfig.classes,
-          )}
-        >
-          {reimbConfig.label}
-        </span>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <span className={cn(chip, claim.classes, className)}>{claim.label}</span>
+      {payment && (
+        <span className={cn(chip, payment.classes)}>{payment.label}</span>
       )}
     </span>
   );

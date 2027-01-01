@@ -187,7 +187,7 @@ function OnboardingContent() {
 
   if (isLoading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">
+      <div className="min-h-svh flex items-center justify-center text-sm text-slate-500">
         <Loader2 className="h-5 w-5 animate-spin mr-2 text-zinc-900" />
         Verifying your invitation and loading account details...
       </div>
@@ -195,11 +195,11 @@ function OnboardingContent() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-between py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-svh bg-background flex flex-col justify-between py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-lg w-full mx-auto space-y-6">
         <div className="text-center">
           <BrandLogo className="mx-auto" priority />
-          <h1 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-3 text-2xl sm:text-3xl font-semibold text-slate-900">
             Finish setting up
           </h1>
           <p className="mt-1.5 break-all text-sm text-muted-foreground">
@@ -207,11 +207,11 @@ function OnboardingContent() {
           </p>
         </div>
 
-        <div className="bg-white py-6 px-6 shadow-sm border border-slate-200 rounded-xl sm:px-8 space-y-5">
+        <div className="bg-card py-6 px-6 shadow-sm border border-slate-200 rounded-xl sm:px-8 space-y-5">
           <form className="space-y-4" onSubmit={handleSubmit}>
             {/* Section 1: Personal Details */}
             <div className="space-y-3">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              <div className="text-xs font-semibold text-zinc-400">
                 Personal details
               </div>
 
@@ -221,7 +221,7 @@ function OnboardingContent() {
                     htmlFor="fullName"
                     className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
                   >
-                    <User className="h-3.5 w-3.5 text-slate-400" />
+                    <User className="h-4 w-4 text-slate-400" />
                     Full Name <span className="text-red-500">*</span>
                   </label>
                   <Input
@@ -248,7 +248,7 @@ function OnboardingContent() {
                     htmlFor="phone"
                     className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
                   >
-                    <Phone className="h-3.5 w-3.5 text-slate-400" />
+                    <Phone className="h-4 w-4 text-slate-400" />
                     Mobile Phone
                   </label>
                   <Input
@@ -269,7 +269,7 @@ function OnboardingContent() {
             {!isMultiUser && (
             <div className="pt-3 border-t border-slate-100 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                <span className="text-xs font-semibold text-zinc-400">
                   Bank details
                 </span>
               </div>
@@ -279,7 +279,7 @@ function OnboardingContent() {
                   htmlFor="bankCode"
                   className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
                 >
-                  <Landmark className="h-3.5 w-3.5 text-slate-400" />
+                  <Landmark className="h-4 w-4 text-slate-400" />
                   Bank <span className="text-red-500">*</span>
                 </label>
                 <Select
@@ -324,7 +324,7 @@ function OnboardingContent() {
                     htmlFor="bankAccountNumber"
                     className="text-xs font-semibold text-slate-700 flex items-center gap-1"
                   >
-                    <CreditCard className="h-3.5 w-3.5 text-slate-400" />
+                    <CreditCard className="h-4 w-4 text-slate-400" />
                     Bank Account No. <span className="text-red-500">*</span>
                   </label>
                   <Input
@@ -336,7 +336,7 @@ function OnboardingContent() {
                     onChange={(e) => setBankAccountNumber(e.target.value)}
                     required={!isMultiUser}
                     disabled={busy}
-                    className="h-11 font-mono tracking-wider"
+                    className="h-11 font-mono"
                   />
                 </div>
               </div>
@@ -345,7 +345,7 @@ function OnboardingContent() {
                 <button
                   type="button"
                   onClick={() => setShowOptionalBankFields(!showOptionalBankFields)}
-                  className="text-[11px] font-medium text-zinc-600 hover:text-zinc-900 underline"
+                  className="text-xs font-medium text-zinc-600 hover:text-zinc-900 underline"
                 >
                   {showOptionalBankFields
                     ? "Hide optional identity / address fields"
@@ -355,7 +355,7 @@ function OnboardingContent() {
                 {showOptionalBankFields && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200/70">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-slate-600 block">
+                      <label className="text-xs font-medium text-slate-600 block">
                         New IC No.
                       </label>
                       <Input
@@ -364,11 +364,11 @@ function OnboardingContent() {
                         value={beneficiaryNewIc}
                         onChange={(e) => setBeneficiaryNewIc(e.target.value)}
                         disabled={busy}
-                        className="h-8 text-xs font-mono bg-white"
+                        className="h-8 text-xs font-mono bg-card"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-slate-600 block">
+                      <label className="text-xs font-medium text-slate-600 block">
                         Beneficiary Address
                       </label>
                       <Input
@@ -388,7 +388,7 @@ function OnboardingContent() {
 
             {isInviteFlow && (
               <div className="pt-3 border-t border-slate-100 space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                <div className="text-xs font-semibold text-zinc-400">
                   Account security
                 </div>
 
@@ -397,7 +397,7 @@ function OnboardingContent() {
                     htmlFor="password"
                     className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
                   >
-                    <Lock className="h-3.5 w-3.5 text-slate-400" />
+                    <Lock className="h-4 w-4 text-slate-400" />
                     Set Account Password{" "}
                     <span className="text-red-500">*</span>
                   </label>
@@ -429,7 +429,7 @@ function OnboardingContent() {
                     htmlFor="confirmPassword"
                     className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
                   >
-                    <Lock className="h-3.5 w-3.5 text-slate-400" />
+                    <Lock className="h-4 w-4 text-slate-400" />
                     Confirm Password <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -487,7 +487,7 @@ export default function OnboardingPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-xs text-slate-500">
+        <div className="min-h-svh flex items-center justify-center text-xs text-slate-500">
           Loading registration...
         </div>
       }

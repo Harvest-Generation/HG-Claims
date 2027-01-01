@@ -197,7 +197,7 @@ export default function RecurringPage() {
         {result && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 text-sm text-emerald-800 dark:text-emerald-200"
+            className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-800"
           >
             <Sparkles className="size-4 shrink-0 text-emerald-600" />
             <span>{result}</span>
@@ -342,7 +342,7 @@ export default function RecurringPage() {
                       <span className="min-w-0 [overflow-wrap:anywhere]">
                         {selectedPayee.full_name}
                       </span>
-                      <span className="text-[11px] font-normal text-muted-foreground">
+                      <span className="text-xs font-normal text-muted-foreground">
                         (
                         {selectedPayee.is_payee_only
                           ? "Directory Payee"
@@ -352,10 +352,10 @@ export default function RecurringPage() {
                     </div>
                     <span
                       className={cn(
-                        "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium",
+                        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium",
                         selectedPayee.payment_method === "BANK_TRANSFER"
-                          ? "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300"
-                          : "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+                          ? "bg-blue-50 text-blue-700 "
+                          : "bg-amber-50 text-amber-700 ",
                       )}
                     >
                       {selectedPayee.payment_method === "BANK_TRANSFER"
@@ -569,7 +569,7 @@ export default function RecurringPage() {
                       </option>
                     ))}
                 </Select>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Approval routes to this team&apos;s Lead and Finance.
                 </p>
               </div>
@@ -679,7 +679,7 @@ export default function RecurringPage() {
                 onChange={(e) =>
                   setData({ ...data, is_active: e.target.checked })
                 }
-                className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                className="h-4 w-4 rounded border-border text-primary"
               />
               <label
                 htmlFor="recurring-active"
@@ -692,7 +692,7 @@ export default function RecurringPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-3 text-sm text-red-700 dark:text-red-300 flex items-center gap-2"
+                className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700 flex items-center gap-2"
               >
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{error}</span>
@@ -755,26 +755,26 @@ export default function RecurringPage() {
                       <p className="font-medium text-foreground">{s.utility}</p>
                       <span
                         className={cn(
-                          "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium",
+                          "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
                           s.is_active
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-                            : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+                            ? "bg-emerald-50 text-emerald-700 "
+                            : "bg-zinc-100 text-zinc-600 ",
                         )}
                       >
                         {s.is_active ? "Active" : "Inactive"}
                       </span>
                       <span
                         className={cn(
-                          "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium",
+                          "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
                           isBankTransfer
-                            ? "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300"
-                            : "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
+                            ? "bg-blue-50 text-blue-700 "
+                            : "bg-amber-50 text-amber-700 ",
                         )}
                       >
                         {isBankTransfer ? "Bank Transfer" : "JomPAY"}
                       </span>
                       {isMember && (
-                        <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                        <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
                           Member / Staff
                         </span>
                       )}

@@ -124,32 +124,32 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
   const getBorderColor = (type: ToastType) => {
     switch (type) {
       case "success":
-        return "border-emerald-200/90 dark:border-emerald-800/80 bg-white dark:bg-zinc-900";
+        return "border-emerald-200/90 bg-card ";
       case "warning":
-        return "border-amber-200/90 dark:border-amber-800/80 bg-white dark:bg-zinc-900";
+        return "border-amber-200/90 bg-card ";
       case "error":
-        return "border-rose-200/90 dark:border-rose-800/80 bg-white dark:bg-zinc-900";
+        return "border-rose-200/90 bg-card ";
       case "info":
       default:
-        return "border-blue-200/90 dark:border-blue-800/80 bg-white dark:bg-zinc-900";
+        return "border-blue-200/90 bg-card ";
     }
   };
 
   return (
     <div
       role="status"
-      className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-xl transition-all duration-200 animate-in fade-in slide-in-from-top-2 ${getBorderColor(
+      className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-xl transition-colors duration-200 animate-in fade-in slide-in-from-top-2 ${getBorderColor(
         toast.type
       )}`}
     >
       {getIcon(toast.type)}
       <div className="flex-1 min-w-0 pr-1">
         {toast.title && (
-          <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight">
+          <h4 className="text-xs font-semibold text-zinc-900 leading-tight">
             {toast.title}
           </h4>
         )}
-        <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-0.5 leading-relaxed break-words">
+        <p className="text-xs text-zinc-600 mt-0.5 break-words">
           {toast.message}
         </p>
       </div>
@@ -157,7 +157,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
         type="button"
         onClick={onDismiss}
         aria-label="Close notification"
-        className="p-1 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        className="p-1 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
       >
         <X className="w-4 h-4" />
       </button>

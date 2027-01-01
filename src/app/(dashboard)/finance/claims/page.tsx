@@ -332,9 +332,9 @@ function FinanceClaimsContent() {
   return (
     <div className="claim-page mx-auto w-full max-w-6xl space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-200/80 dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-200/80">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+          <h1 className="text-xl font-semibold text-zinc-900">
             Reimbursements
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -446,7 +446,7 @@ function FinanceClaimsContent() {
           <div>
             <label htmlFor="bank-file-search">Search files</label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4 text-zinc-400" />
               <input
                 type="text"
                 id="bank-file-search"
@@ -454,7 +454,7 @@ function FinanceClaimsContent() {
                 placeholder="Voucher, batch number or payee"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-11 w-full pl-10 pr-3 text-sm rounded-lg border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900"
+                className="h-11 w-full pl-10 pr-3 text-sm rounded-lg border border-zinc-200 bg-zinc-50/70 focus:bg-white"
               />
             </div>
           </div>
@@ -576,7 +576,7 @@ function FinanceClaimsContent() {
             <div className="space-y-1">
               <label
                 htmlFor="finance-status"
-                className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider"
+                className="text-xs font-medium text-zinc-400"
               >
                 Status
               </label>
@@ -598,7 +598,7 @@ function FinanceClaimsContent() {
             <div className="space-y-1">
               <label
                 htmlFor="finance-ministry"
-                className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider"
+                className="text-xs font-medium text-zinc-400"
               >
                 Team
               </label>
@@ -620,26 +620,26 @@ function FinanceClaimsContent() {
             <div className="space-y-1">
               <label
                 htmlFor="finance-search"
-                className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider"
+                className="text-xs font-medium text-zinc-400"
               >
                 Search
               </label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4 text-zinc-400" />
                 <input
                   type="text"
                   id="finance-search"
                   placeholder="Claim number, voucher, payee or purpose"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="h-11 w-full pl-10 pr-3 text-sm rounded-lg border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900"
+                  className="h-11 w-full pl-10 pr-3 text-sm rounded-lg border border-zinc-200 bg-zinc-50/70 focus:bg-white"
                 />
               </div>
             </div>
           </div>
 
           {/* Claims Table */}
-          <div className="rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950 shadow-2xs overflow-hidden">
+          <div className="rounded-xl border border-zinc-200/80 bg-card overflow-hidden">
             {filtered.length === 0 ? (
               <div className="py-16 text-center text-xs text-zinc-400">
                 No claims match the selected finance criteria.
@@ -649,7 +649,8 @@ function FinanceClaimsContent() {
                 <MobileClaimList
                   claims={visibleClaims}
                   baseHref="/finance/claims"
-                  showFinanceInfo={true}
+                  showPayee
+                  showFinanceInfo
                   selectedIds={selectedClaimIds}
                   selectableIds={selectableApprovedIds}
                   onSelect={handleToggleClaimSelection}
@@ -657,7 +658,7 @@ function FinanceClaimsContent() {
                 <div className="hidden xl:block overflow-x-auto">
                   <table className="w-full min-w-[900px] text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-zinc-50/50 border-b border-zinc-100 dark:bg-zinc-900/50 dark:border-zinc-800 text-zinc-400 text-[10px] font-semibold uppercase tracking-wider">
+                      <tr className="bg-zinc-50/50 border-b border-zinc-100 text-zinc-400 text-xs font-semibold">
                         <th className="py-2.5 px-3 w-10 text-center">
                           <input
                             type="checkbox"
@@ -676,7 +677,7 @@ function FinanceClaimsContent() {
                         <th className="py-2.5 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                    <tbody className="divide-y divide-zinc-100">
                       {(visibleClaims || []).map((c) => {
                         const isEligibleForXls =
                           c.status === "APPROVED_FOR_PAYMENT" &&
@@ -693,7 +694,7 @@ function FinanceClaimsContent() {
                         return (
                           <tr
                             key={c.id}
-                            className={`hover:bg-zinc-50/70 dark:hover:bg-zinc-900/50 transition-colors ${
+                            className={`hover:bg-zinc-50/70 transition-colors ${
                               isSelected ? "bg-zinc-50" : ""
                             }`}
                           >
@@ -717,10 +718,10 @@ function FinanceClaimsContent() {
                                 />
                               ) : null}
                             </td>
-                            <td className="py-3 px-4 font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                            <td className="py-3 px-4 font-mono font-medium text-zinc-900">
                               <Link
                                 href={`/finance/claims/${c.id}`}
-                                className="hover:underline hover:text-emerald-700 dark:hover:text-emerald-400"
+                                className="hover:underline hover:text-emerald-700"
                               >
                                 {c.claim_number}
                               </Link>
@@ -733,7 +734,7 @@ function FinanceClaimsContent() {
                                 </p>
                               )}
                             </td>
-                            <td className="py-3 px-4 font-medium text-zinc-800 dark:text-zinc-200">
+                            <td className="py-3 px-4 font-medium text-zinc-800">
                               <div>
                                 {c.claimant_name ||
                                   c.claimant?.full_name ||
@@ -741,14 +742,14 @@ function FinanceClaimsContent() {
                               </div>
                             </td>
                             <td className="py-3 px-4 max-w-xs">
-                              <span className="font-medium text-zinc-800 dark:text-zinc-200 block truncate">
+                              <span className="font-medium text-zinc-800 block truncate">
                                 {c.purpose}
                               </span>
                               <span className="mt-1 block text-xs text-muted-foreground">
                                 {c.ministry?.name}
                               </span>
                             </td>
-                            <td className="py-3 px-4 text-right font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
+                            <td className="py-3 px-4 text-right tabular-nums font-semibold text-zinc-900">
                               {formatCurrency(c.total_amount)}
                             </td>
                             <td className="py-3 px-4 text-center">
@@ -761,7 +762,7 @@ function FinanceClaimsContent() {
                                   linkedBatch.status !== "SETTLED" && (
                                     <Link
                                       href={`/finance/batches/${linkedBatch.id}`}
-                                      className="text-[10px] font-mono text-amber-800 hover:underline"
+                                      className="text-xs font-mono text-amber-800 hover:underline"
                                     >
                                       {linkedBatch.batch_number}
                                       {linkedBatch.payment_method === "JOMPAY"

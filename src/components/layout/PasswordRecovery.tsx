@@ -68,28 +68,28 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
         <h1 className="text-3xl font-semibold mb-3">
           {reset ? "Set new password" : "Forgot password"}
         </h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-8">
+        <p className="text-sm text-zinc-600 mb-8">
           {reset
             ? "Create a new secure password for your expense portal account."
             : "Enter your registered email address and we'll send you a password reset link."}
         </p>
 
         {done ? (
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 p-5 space-y-4 text-left">
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 space-y-4 text-left">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="h-5 w-5 text-zinc-900 dark:text-zinc-100 mt-0.5 shrink-0" />
+              <CheckCircle2 className="h-5 w-5 text-zinc-900 mt-0.5 shrink-0" />
               <div>
-                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                <h2 className="text-sm font-semibold text-zinc-900">
                   {reset ? "Password updated" : "Check your inbox"}
                 </h2>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+                <p className="text-xs text-zinc-600 mt-1">
                   {reset
                     ? "Your password has been reset successfully. You can now sign in with your new credentials."
                     : `If an account is associated with ${email || "your address"}, you will receive instructions to reset your password shortly.`}
                 </p>
               </div>
             </div>
-            <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+            <div className="pt-2 border-t border-zinc-200">
               <Link href="/login" className="block">
                 <Button className="w-full h-10 text-xs">
                   Continue to Sign In
@@ -120,7 +120,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
                       tabIndex={-1}
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
@@ -148,7 +148,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
                     <button
                       type="button"
                       onClick={() => setShowConfirmation(!showConfirmation)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
                       tabIndex={-1}
                       aria-label={showConfirmation ? "Hide password" : "Show password"}
                     >

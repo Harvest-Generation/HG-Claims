@@ -47,10 +47,10 @@ export default function NotificationsPage() {
   return (
     <AppLayout>
       <div className="space-y-6 max-w-4xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-zinc-200/80">
           <div>
-            <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
-              <Bell className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+            <h1 className="text-xl font-semibold text-zinc-900 flex items-center gap-2">
+              <Bell className="w-5 h-5 text-zinc-900" />
               Notifications Center
             </h1>
             <p className="text-xs text-zinc-500 mt-0.5">
@@ -66,7 +66,7 @@ export default function NotificationsPage() {
             disabled={isMarking}
             className="text-xs gap-1.5 border-slate-300"
           >
-            <CheckCheck className="w-3.5 h-3.5" />
+            <CheckCheck className="w-4 h-4" />
             <span>Mark All as Read</span>
           </Button>
         </div>
@@ -89,7 +89,7 @@ export default function NotificationsPage() {
                   >
                     <div className="space-y-1 pr-4">
                       <div className="flex items-center gap-2">
-                        <strong className={`text-xs ${!n.is_read ? "text-emerald-950 font-bold" : "text-slate-800"}`}>
+                        <strong className={`text-xs ${!n.is_read ? "text-emerald-950 font-semibold" : "text-slate-800"}`}>
                           {n.title}
                         </strong>
                         {!n.is_read && (
@@ -97,7 +97,7 @@ export default function NotificationsPage() {
                         )}
                       </div>
                       <p className="text-xs text-slate-600">{n.message}</p>
-                      <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                      <span className="text-xs text-slate-400 flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {formatDateTime(n.created_at)}
                       </span>

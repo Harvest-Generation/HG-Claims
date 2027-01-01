@@ -18,10 +18,10 @@ export default function HomePage() {
 
         <main className="flex flex-1 items-center py-16 sm:py-24">
           <section aria-labelledby="claims-title" className="max-w-xl">
-            <h1 id="claims-title" className="text-5xl font-semibold leading-none tracking-tight sm:text-7xl">
+            <h1 id="claims-title" className="text-5xl font-semibold leading-none sm:text-7xl">
               Expense claims
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-5 max-w-md text-base text-muted-foreground sm:text-lg">
               Submit expenses, attach receipts, and track your reimbursements.
             </p>
             <Link

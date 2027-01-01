@@ -147,18 +147,18 @@ export function NamePromptDialog() {
   return (
     <Dialog open={true} onOpenChange={() => {}}>
       <DialogHeader>
-        <div className="flex items-center gap-2 mb-1 text-zinc-900 dark:text-zinc-100">
-          <div className="p-2 rounded-full bg-zinc-100 dark:bg-zinc-800">
-            <UserCheck className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+        <div className="flex items-center gap-2 mb-1 text-zinc-900">
+          <div className="p-2 rounded-full bg-zinc-100">
+            <UserCheck className="w-5 h-5 text-zinc-900" />
           </div>
-          <DialogTitle className="text-base font-bold">
+          <DialogTitle className="text-base font-semibold">
             Finish setting up
           </DialogTitle>
         </div>
-        <p className="text-xs text-slate-500 leading-relaxed">
+        <p className="text-xs text-slate-500">
           Add the details needed to submit a claim.
           {emailAlias && !hasValidName && (
-            <span className="block mt-1.5 text-[11px] text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
+            <span className="block mt-1.5 text-xs text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
               Note: Email username (<strong>{emailAlias}</strong>) cannot be
               used as your official full name.
             </span>
@@ -173,7 +173,7 @@ export function NamePromptDialog() {
               htmlFor="modal-fullname"
               className="font-semibold text-slate-700 flex items-center gap-1.5"
             >
-              <User className="w-3.5 h-3.5 text-slate-400" />
+              <User className="w-4 h-4 text-slate-400" />
               <span>
                 {isMultiUser ? "Account name *" : "Full Name *"}
               </span>
@@ -204,7 +204,7 @@ export function NamePromptDialog() {
               htmlFor="modal-phone"
               className="font-semibold text-slate-700 flex items-center gap-1.5"
             >
-              <Phone className="w-3.5 h-3.5 text-slate-400" />
+              <Phone className="w-4 h-4 text-slate-400" />
               Mobile phone
             </label>
             <Input
@@ -225,11 +225,11 @@ export function NamePromptDialog() {
           <div className="pt-2 border-t border-slate-200/80 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                <Landmark className="w-3.5 h-3.5 text-zinc-900" />
+                <Landmark className="w-4 h-4 text-zinc-900" />
                 <span>Reimbursement Bank Details</span>
               </div>
               {selectedBank && (
-                <span className="text-[10px] font-mono font-semibold bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded">
+                <span className="text-xs font-mono font-semibold bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded">
                   {selectedBank.swiftCode}
                 </span>
               )}
@@ -289,7 +289,7 @@ export function NamePromptDialog() {
                   htmlFor="modal-bank-account"
                   className="font-semibold text-slate-700 flex items-center gap-1"
                 >
-                  <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                  <CreditCard className="w-4 h-4 text-slate-400" />
                   <span>Bank Account Number *</span>
                 </label>
                 <Input
@@ -304,7 +304,7 @@ export function NamePromptDialog() {
                   }}
                   required={!isMultiUser}
                   disabled={isSaving}
-                  className="h-9 text-xs font-mono tracking-wider"
+                  className="h-9 text-xs font-mono"
                 />
               </div>
             </div>
@@ -323,7 +323,7 @@ export function NamePromptDialog() {
             type="submit"
             loading={isSaving}
             disabled={isSaving || !fullName.trim()}
-            className="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs shadow-md h-10"
+            className="w-full bg-primary hover:bg-primary-hover text-white font-semibold text-xs shadow-md h-10"
           >
             {isSaving ? "Saving…" : "Save profile"}
           </Button>

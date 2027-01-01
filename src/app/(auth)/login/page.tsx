@@ -36,7 +36,7 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <header className="auth-brand">
-        <Link href="/" className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href="/" className="rounded-sm">
           <BrandLogo />
         </Link>
       </header>

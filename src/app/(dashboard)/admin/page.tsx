@@ -19,25 +19,25 @@ export default function AdminOverviewPage() {
     {
       title: "Users & Roles",
       desc: "Manage church staff accounts, assign RBAC permissions, and configure bank accounts.",
-      icon: <Users className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />,
+      icon: <Users className="w-5 h-5 text-zinc-700" />,
       href: "/admin/users",
     },
     {
       title: "Teams",
       desc: "Manage the ministries available on claim forms.",
-      icon: <Building2 className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />,
+      icon: <Building2 className="w-5 h-5 text-zinc-700" />,
       href: "/admin/ministries",
     },
     {
       title: "Security Audit Trail",
       desc: "Inspect immutable security logs of every claim submission, approval, edit, and payout.",
-      icon: <History className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />,
+      icon: <History className="w-5 h-5 text-zinc-700" />,
       href: "/admin/audit",
     },
     {
       title: "Form & Settings",
       desc: "Customize the guidance banner, upload limits, and payment methods.",
-      icon: <Settings className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />,
+      icon: <Settings className="w-5 h-5 text-zinc-700" />,
       href: "/admin/settings",
     },
   ];
@@ -45,8 +45,8 @@ export default function AdminOverviewPage() {
   return (
     <AppLayout>
       <div className="space-y-4">
-        <div className="pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <div className="pb-2 border-b border-zinc-200/80">
+          <h1 className="text-xl font-semibold text-zinc-900">
             System Administration
           </h1>
           <p className="text-xs text-zinc-500">
@@ -57,18 +57,18 @@ export default function AdminOverviewPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {adminModules.map((m) => (
             <Link key={m.href} href={m.href} className="group">
-              <div className="h-full p-4 rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all shadow-2xs flex flex-col justify-between">
+              <div className="h-full p-4 rounded-xl border border-zinc-200/80 bg-card hover:border-zinc-400 transition-colors flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300">
+                    <div className="p-2 rounded-lg bg-zinc-100 text-zinc-700">
                       {m.icon}
                     </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors" />
+                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 transition-colors" />
                   </div>
-                  <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 group-hover:underline">
+                  <h3 className="text-xs font-semibold text-zinc-900 group-hover:underline">
                     {m.title}
                   </h3>
-                  <p className="text-[11px] text-zinc-500 mt-1 leading-relaxed">{m.desc}</p>
+                  <p className="text-xs text-zinc-500 mt-1">{m.desc}</p>
                 </div>
               </div>
             </Link>

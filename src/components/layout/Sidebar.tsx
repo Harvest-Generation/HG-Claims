@@ -1,203 +1,231 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  FileText,
-  Plus,
-  CheckSquare,
-  Wallet,
-  BarChart3,
-  Settings,
-  Users,
-  Layers,
-  History,
-  Bell,
-  Building2,
-  ShieldCheck,
-  FileSpreadsheet
-} from "lucide-react";
-import { canUserApproveClaim } from "@/lib/auth/permissions";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Plus, Search, UserRound } from "lucide-react";
 import { useAuth } from "@/lib/auth/context";
 import { canUserCreateClaim } from "@/lib/auth/permissions";
-import { claimsClient, workspaceStore } from "@/lib/domains";
+import { currentUserRoles, formatRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils/cn";
 import { BrandLogo } from "@/components/BrandLogo";
+import { buttonVariants } from "@/components/ui/button";
+import { getNavigation, isNavItemActive, type NavItem } from "./navigation";
+import { useWorkspaceCounts } from "./useWorkspaceCounts";
 
-interface SidebarProps {
-  onNavigate?: () => void;
+export function Avatar({
+  name,
+  url,
+}: {
+  name?: string | null;
+  url?: string | null;
+}) {
+  const initials = (name || "U")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-300 text-xs font-semibold"
+    >
+      {url ? (
+        <img src={url} alt="" className="size-full object-cover" />
+      ) : (
+        initials
+      )}
+    </span>
+  );
 }
 
-export function Sidebar({ onNavigate }: SidebarProps) {
-  const pathname = usePathname();
-  const { user, hasRole, canCreateClaim } = useAuth();
-  const [approvalsCount, setApprovalsCount] = useState(0);
-  const [financeCount, setFinanceCount] = useState(0);
+function SidebarLink({ item, pathname }: { item: NavItem; pathname: string }) {
+  const active = isNavItemActive(item, pathname);
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+        active ? "bg-muted font-semibold" : "font-medium hover:bg-muted/60",
+      )}
+    >
+      <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+      <span className="truncate">{item.label}</span>
+      {!!item.count && (
+        <span className="ml-auto text-xs font-semibold tabular-nums text-primary">
+          {item.count}
+          <span className="sr-only"> waiting</span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function ProfileMenu() {
+  const { user, logout } = useAuth();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const roles = currentUserRoles(user?.roles);
 
   useEffect(() => {
-    if (!user) return;
-    const updateBadges = () => {
-      const all = claimsClient.getClaims(user);
-
-      const pendingApprovals = all.filter(c => canUserApproveClaim(user,c)).length;
-      setApprovalsCount(pendingApprovals);
-
-      const pendingFinance = all.filter(c =>
-        c.status === "PENDING_FINANCE_REVIEW" || c.status === "APPROVED_FOR_PAYMENT"
-      ).length;
-      setFinanceCount(pendingFinance);
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
     };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
-    updateBadges();
-    return workspaceStore.subscribeDomains(["claims", "master-data", "iam"], updateBadges);
-  }, [user]);
-
-  const isFinance = hasRole("FINANCE_OFFICER") || hasRole("SYSTEM_ADMIN");
-  const isAuditor = hasRole("AUDITOR");
-  const isApprover = isFinance || hasRole("TEAM_LEAD");
-  const isAdmin = hasRole("SYSTEM_ADMIN");
-  const canCreate = canCreateClaim() || canUserCreateClaim(user);
-
-  const navItem = (href: string, label: string, icon: React.ReactNode, badge?: number, exact = false) => {
-    const isActive = exact ? pathname === href : pathname.startsWith(href);
-    return (
-      <Link
-        key={href}
-        href={href}
-        aria-current={isActive ? "page" : undefined}
-        onClick={onNavigate}
-        className={cn(
-          "flex min-h-11 items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors group",
-          isActive
-            ? "bg-accent text-accent-foreground font-semibold"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground"
-        )}
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className={cn("transition-colors shrink-0", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")}>
-            {icon}
-          </span>
-          <span className="truncate">{label}</span>
-        </div>
-        {typeof badge === "number" && badge > 0 && (
-          <span
-            className={cn(
-              "px-1.5 py-0.5 text-[10px] font-semibold tabular-nums rounded-md shrink-0",
-              isActive
-                ? "bg-primary text-primary-foreground"
-                : "bg-rose-500 text-white"
-            )}
-          >
-            {badge}
-          </span>
-        )}
-      </Link>
-    );
-  };
+  const item =
+    "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors hover:bg-muted";
 
   return (
-    <aside className="flex flex-col h-full bg-card text-card-foreground border-r border-border p-3 select-none">
-      {/* Brand Header */}
-      <div className="px-3 py-2 mb-6 flex items-start justify-between">
-        <div>
-          <Link href="/dashboard" onClick={onNavigate} aria-label="Harvest Generation dashboard" className="block w-fit">
-            <BrandLogo priority className="text-[1.3125rem] text-foreground sm:text-[1.375rem]" />
+    <div ref={container} className="relative px-4 pb-3 pt-2">
+      {open && (
+        <div
+          id="profile-menu"
+          className="pop absolute inset-x-4 bottom-full origin-bottom-left rounded-xl bg-popover p-1.5 shadow-xl"
+        >
+          <p className="truncate px-3 pb-1.5 pt-2 text-xs text-muted-foreground">
+            {user?.email}
+          </p>
+          <Link href="/profile" onClick={() => setOpen(false)} className={item}>
+            <UserRound aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            My profile
           </Link>
-          <p className="mt-1 text-xs text-muted-foreground">Expense claims</p>
-        </div>
-        {onNavigate && (
           <button
             type="button"
-            onClick={onNavigate}
-            className="p-1.5 -mr-1 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
-            aria-label="Close menu"
+            className={item}
+            onClick={async () => {
+              setOpen(false);
+              await logout();
+              router.push("/login");
+            }}
           >
-            <span className="text-xl leading-none">&times;</span>
+            <LogOut aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            Sign Out
           </button>
-        )}
-      </div>
-
-      {/* Primary Action - Only for Claimants and Admins */}
-      {canCreate && (
-        <div className="px-1 mb-3">
-          <Link
-            href="/claims/new"
-            onClick={onNavigate}
-            className="flex min-h-11 items-center justify-center gap-1.5 w-full py-2 px-3 rounded-md bg-primary hover:brightness-90 text-primary-foreground text-sm font-medium transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Submit Claim</span>
-          </Link>
         </div>
       )}
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={`Account menu, ${user?.full_name ?? "profile"}`}
+        aria-expanded={open}
+        aria-controls="profile-menu"
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-14 w-full items-center gap-3 rounded-lg px-3 text-left transition-colors hover:bg-muted/60"
+      >
+        <Avatar name={user?.full_name} url={user?.avatar_url} />
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-sm font-semibold">
+            {user?.full_name}
+          </span>
+          <span className="block truncate text-xs text-muted-foreground">
+            {roles.length ? roles.map(formatRole).join(", ") : "Member"}
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+}
 
-      {/* Navigation Groups */}
-      <div className="flex-1 space-y-4 overflow-y-auto pr-0.5">
-        {/* Workspace */}
-        <div className="space-y-0.5">
-          <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            Workspace
-          </div>
-          {navItem("/dashboard", "Dashboard", <LayoutDashboard className="w-4 h-4" />, undefined, true)}
-          {navItem("/claims", "My Claims", <FileText className="w-4 h-4" />, undefined, true)}
-        </div>
+export function Sidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, hasRole, canCreateClaim } = useAuth();
+  const [query, setQuery] = useState("");
+  const counts = useWorkspaceCounts();
 
-        {/* Approver Inbox */}
-        {isApprover && (
-          <div className="space-y-0.5">
-            <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              Review
-            </div>
-            {navItem("/approvals", "Pending Approval", <CheckSquare className="w-4 h-4" />, approvalsCount)}
-          </div>
+  const isAdmin = hasRole("SYSTEM_ADMIN");
+  const isFinance = hasRole("FINANCE_OFFICER") || isAdmin;
+  const isAuditor = hasRole("AUDITOR");
+  const isApprover = isFinance || hasRole("TEAM_LEAD");
+  const canCreate = canCreateClaim() || canUserCreateClaim(user);
+  const { main, work } = getNavigation({
+    isFinance,
+    isAuditor,
+    isApprover,
+    isAdmin,
+    counts,
+  });
+  // The form has its own Submit button; a second one here would compete.
+  const onClaimForm = pathname === "/claims/new" || pathname.endsWith("/edit");
+
+  return (
+    <div className="sticky top-0 flex h-svh flex-col">
+      <nav
+        aria-label="Main"
+        className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-4 pb-3 pt-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <Link
+          href="/dashboard"
+          aria-label="Harvest Generation home"
+          className="mb-5 block w-fit rounded px-3"
+        >
+          <BrandLogo className="text-[1.1875rem] sm:text-[1.1875rem]" />
+        </Link>
+        {canCreate && !onClaimForm && (
+          <Link
+            href="/claims/new"
+            className={buttonVariants({ className: "!mb-3 w-full" })}
+          >
+            <Plus aria-hidden="true" className="size-[1.125rem]" />
+            Submit Claim
+          </Link>
         )}
-
-        {/* Finance / Auditing */}
-        {(isFinance || isAuditor) && (
-          <div className="space-y-0.5">
-            <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              {isFinance ? "Finance" : "Auditing & Reports"}
-            </div>
-            {navItem("/finance", isFinance ? "Finance Overview" : "Overview", <Wallet className="w-4 h-4" />, isFinance ? financeCount : undefined, true)}
-            {navItem("/finance/claims", "Reimbursements", <Layers className="w-4 h-4" />)}
-            {navItem("/finance/recurring", "Recurring payments", <FileSpreadsheet className="w-4 h-4" />)}
-            {navItem("/finance/batches", "Disbursement Batches", <FileSpreadsheet className="w-4 h-4" />)}
-            {navItem("/finance/reports", "Reports", <BarChart3 className="w-4 h-4" />)}
-          </div>
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const value = query.trim();
+            if (value) router.push(`/claims?search=${encodeURIComponent(value)}`);
+          }}
+          className="flex min-h-11 items-center gap-3 rounded-lg px-3 transition-colors focus-within:bg-muted hover:bg-muted/60"
+        >
+          <Search
+            aria-hidden="true"
+            className="size-5 shrink-0"
+            strokeWidth={1.75}
+          />
+          <input
+            type="search"
+            aria-label="Search claims"
+            placeholder="Search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="w-full rounded bg-transparent text-sm font-medium placeholder:text-foreground"
+          />
+        </form>
+        {main.map((item) => (
+          <SidebarLink key={item.href} item={item} pathname={pathname} />
+        ))}
+        {work.length > 0 && (
+          <>
+            <p className="px-3 pb-1.5 pt-5 text-xs text-muted-foreground">
+              {isFinance ? "Finance" : isAuditor ? "Reports" : "Team lead"}
+            </p>
+            {work.map((item) => (
+              <SidebarLink key={item.href} item={item} pathname={pathname} />
+            ))}
+          </>
         )}
-
-        {/* Administration */}
-        {isAdmin && (
-          <div className="space-y-0.5">
-            <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              Admin
-            </div>
-            {navItem("/admin", "Overview", <ShieldCheck className="w-4 h-4" />, undefined, true)}
-            {navItem("/admin/suppliers", "Suppliers", <Users className="w-4 h-4" />)}
-            {navItem("/admin/categories", "Expense classifications", <Layers className="w-4 h-4" />)}
-            {navItem("/admin/dropdowns", "Dropdown lists", <Layers className="w-4 h-4" />)}
-            {navItem("/admin/users", "Users & invitations", <Users className="w-4 h-4" />)}
-            {navItem("/admin/ministries", "Teams", <Building2 className="w-4 h-4" />)}
-            {navItem("/admin/audit", "Audit Trail", <History className="w-4 h-4" />)}
-            {navItem("/admin/settings", "Form & Settings", <Settings className="w-4 h-4" />)}
-          </div>
-        )}
-
-        {/* Account */}
-        <div className="space-y-0.5">
-          <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            Account
-          </div>
-          {navItem("/notifications", "Notifications", <Bell className="w-4 h-4" />)}
-        </div>
-      </div>
-
-      {/* Footer Org Info */}
-      <div className="pt-3 mt-auto border-t border-border px-2 flex items-center justify-between text-[11px] text-muted-foreground">
-        <span className="truncate">{user?.full_name}</span>
-      </div>
-    </aside>
+      </nav>
+      <ProfileMenu />
+    </div>
   );
 }

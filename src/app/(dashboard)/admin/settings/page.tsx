@@ -128,10 +128,10 @@ export default function SystemSettingsPage() {
     <AppLayout>
       <div className="space-y-6 max-w-5xl mx-auto pb-16">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-zinc-200/80">
           <div>
-            <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
-              <Sliders className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+            <h1 className="text-xl font-semibold text-zinc-900 flex items-center gap-2">
+              <Sliders className="w-5 h-5 text-zinc-900" />
               Claim Form Settings
             </h1>
             <p className="text-xs text-zinc-500 mt-0.5">
@@ -143,17 +143,17 @@ export default function SystemSettingsPage() {
             onClick={handleSaveAll}
             loading={isSaving}
             disabled={isSaving}
-            className="bg-zinc-900 hover:bg-zinc-800 text-white font-bold shadow-md px-6 text-xs"
+            className="bg-primary hover:bg-primary-hover text-white font-semibold shadow-md px-6 text-xs"
           >
             {isSaving ? "Saving Configuration..." : "Save All Configuration Changes"}
           </Button>
         </div>
 
         {saved && (
-          <div className="p-4 bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs font-semibold rounded-2xl flex items-center gap-3 shadow-2xs animate-in fade-in">
+          <div className="p-4 bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs font-semibold rounded-2xl flex items-center gap-3 animate-in fade-in">
             <CheckCircle2 className="w-5 h-5 text-zinc-900 shrink-0" />
             <div>
-              <p className="font-bold">Settings Saved Successfully!</p>
+              <p className="font-semibold">Settings Saved Successfully!</p>
               <p className="text-zinc-600 font-normal">All claim forms and printable templates have been updated dynamically.</p>
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function SystemSettingsPage() {
         {/* SECTION 1: CLAIM FORM FORMAT & RULES */}
         <Card className="border-zinc-200">
           <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-bold flex items-center gap-2 text-zinc-900">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-zinc-900">
               <FileText className="w-4 h-4 text-zinc-900" />
               1. Claim Form Format & Field Requirements
             </CardTitle>
@@ -173,8 +173,8 @@ export default function SystemSettingsPage() {
           <CardContent className="space-y-4 pt-4 text-xs">
             {/* Form Guidance Callout Banner */}
             <div className="space-y-1.5">
-              <label className="font-bold text-slate-800 flex items-center gap-1.5">
-                <HelpCircle className="w-3.5 h-3.5 text-zinc-900" />
+              <label className="font-semibold text-slate-800 flex items-center gap-1.5">
+                <HelpCircle className="w-4 h-4 text-zinc-900" />
                 Form Guidance & Help Banner (Displayed to Claimants)
               </label>
               <Input
@@ -182,7 +182,7 @@ export default function SystemSettingsPage() {
                 onChange={(e) => setGuidanceBanner(e.target.value)}
                 placeholder="e.g. Please ensure all receipts are clear, itemized and dated before submitting..."
               />
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs text-slate-400">
                 Shown as an informational banner at the top of the claim submission form.
               </span>
             </div>
@@ -198,11 +198,11 @@ export default function SystemSettingsPage() {
                   type="checkbox"
                   checked={requireVendor}
                   onChange={(e) => setRequireVendor(e.target.checked)}
-                  className="mt-0.5 rounded text-zinc-900 focus:ring-zinc-900 accent-zinc-900"
+                  className="mt-0.5 rounded text-zinc-900 accent-zinc-900"
                 />
                 <div>
                   <strong className="text-slate-800 block">Mandatory Merchant / Vendor Name</strong>
-                  <span className="text-[11px] text-slate-500">Require claimant to input vendor name for every expense row.</span>
+                  <span className="text-xs text-slate-500">Require claimant to input vendor name for every expense row.</span>
                 </div>
               </label>
 
@@ -211,11 +211,11 @@ export default function SystemSettingsPage() {
                   type="checkbox"
                   checked={requireReceipt}
                   onChange={(e) => setRequireReceipt(e.target.checked)}
-                  className="mt-0.5 rounded text-zinc-900 focus:ring-zinc-900 accent-zinc-900"
+                  className="mt-0.5 rounded text-zinc-900 accent-zinc-900"
                 />
                 <div>
                   <strong className="text-slate-800 block">Mandatory Receipt Attachments</strong>
-                  <span className="text-[11px] text-slate-500">Require at least one supporting receipt document before submission.</span>
+                  <span className="text-xs text-slate-500">Require at least one supporting receipt document before submission.</span>
                 </div>
               </label>
 
@@ -224,11 +224,11 @@ export default function SystemSettingsPage() {
                   type="checkbox"
                   checked={enableInternalRef}
                   onChange={(e) => setEnableInternalRef(e.target.checked)}
-                  className="mt-0.5 rounded text-zinc-900 focus:ring-zinc-900 accent-zinc-900"
+                  className="mt-0.5 rounded text-zinc-900 accent-zinc-900"
                 />
                 <div>
                   <strong className="text-slate-800 block">Enable Internal Reference Code</strong>
-                  <span className="text-[11px] text-slate-500">Display optional internal accounting tracking code in section B.</span>
+                  <span className="text-xs text-slate-500">Display optional internal accounting tracking code in section B.</span>
                 </div>
               </label>
             </div>
@@ -262,7 +262,7 @@ export default function SystemSettingsPage() {
         {/* SECTION 2: CLAIM NUMBERING FORMAT */}
         <Card>
           <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Hash className="w-4 h-4 text-slate-500" />
               2. Claim Numbering Sequence & Format
             </CardTitle>
@@ -277,7 +277,7 @@ export default function SystemSettingsPage() {
                 <Input
                   value={prefix}
                   onChange={(e) => setPrefix(e.target.value.toUpperCase())}
-                  className="font-mono font-bold"
+                  className="font-mono font-semibold"
                 />
               </div>
 
@@ -289,13 +289,13 @@ export default function SystemSettingsPage() {
                   max="8"
                   value={digits}
                   onChange={(e) => setDigits(Number(e.target.value))}
-                  className="font-mono font-bold"
+                  className="font-mono font-semibold"
                 />
               </div>
 
               <div className="space-y-1 sm:col-span-1 flex flex-col justify-end">
                 <span className="text-slate-400 block mb-1">Generated Preview:</span>
-                <span className="px-3 py-2 rounded-lg bg-zinc-900 text-zinc-100 font-mono font-bold text-sm text-center">
+                <span className="px-3 py-2 rounded-lg bg-zinc-900 text-zinc-100 font-mono font-semibold text-sm text-center">
                   {prefix}-{new Date().getFullYear()}-{"0".repeat(Math.min(5, Math.max(0, digits - 3)))}125
                 </span>
               </div>
@@ -306,7 +306,7 @@ export default function SystemSettingsPage() {
         {/* SECTION 3: CHURCH ORGANIZATION DETAILS */}
         <Card>
           <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Building2 className="w-4 h-4 text-slate-500" />
               3. Organization Information & Voucher Header
             </CardTitle>
@@ -362,7 +362,7 @@ export default function SystemSettingsPage() {
                 <Input
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-24 font-bold"
+                  className="w-24 font-semibold"
                 />
               </div>
             </div>
@@ -372,7 +372,7 @@ export default function SystemSettingsPage() {
         {/* SECTION 4: NOTIFICATIONS */}
         <Card>
           <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Bell className="w-4 h-4 text-slate-500" />
               4. Notification Channels
             </CardTitle>
@@ -383,7 +383,7 @@ export default function SystemSettingsPage() {
                 type="checkbox"
                 checked={notifEmail}
                 disabled
-                className="rounded text-zinc-900 focus:ring-zinc-900 accent-zinc-900"
+                className="rounded text-zinc-900 accent-zinc-900"
               />
               <span className="font-semibold text-slate-800">Claim email notifications (not configured)</span>
             </label>
@@ -393,7 +393,7 @@ export default function SystemSettingsPage() {
                 type="checkbox"
                 checked={notifInApp}
                 onChange={(e) => setNotifInApp(e.target.checked)}
-                className="rounded text-zinc-900 focus:ring-zinc-900 accent-zinc-900"
+                className="rounded text-zinc-900 accent-zinc-900"
               />
               <span className="font-semibold text-slate-800">Enable In-App Notification Bell & Center</span>
             </label>
@@ -406,7 +406,7 @@ export default function SystemSettingsPage() {
             onClick={handleSaveAll}
             loading={isSaving}
             disabled={isSaving}
-            className="bg-zinc-900 hover:bg-zinc-800 text-white font-bold px-8 shadow-md"
+            className="bg-primary hover:bg-primary-hover text-white font-semibold px-8 shadow-md"
           >
             {isSaving ? "Saving Configuration..." : "Save All Configuration Changes"}
           </Button>
