@@ -50,7 +50,7 @@ All greys move to one warm ramp. Remapping Tailwind's `zinc`, `slate` and `gray`
 
 ### Type
 
-Keep Bricolage Grotesque for headings and Inter for text. Page title 34 px (28 on mobile), section 20, body 15, secondary 14, minimum 13. Tighter tracking as size grows. Amounts use tabular figures.
+Keep Bricolage Grotesque for headings and Inter for text. Page title 34 px, section 20, body 15, secondary 14, minimum 13. Phones run about 5% smaller (title 27, body 14), but never below 13, and inputs stay at 16 so iOS does not zoom. Tighter tracking as size grows. Amounts use tabular figures.
 
 ### Layout
 
