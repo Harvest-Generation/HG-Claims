@@ -61,7 +61,7 @@ export default function FinanceClaimDetailPage() {
       <AppLayout>
         <div className="max-w-md mx-auto py-24 text-center space-y-4">
           <AlertCircle className="w-12 h-12 text-slate-400 mx-auto" />
-          <h2 className="text-lg font-bold text-slate-800">Claim Not Found</h2>
+          <h2 className="text-lg font-semibold text-slate-800">Claim Not Found</h2>
           <Link href="/finance/claims">
             <Button size="sm" variant="outline">Back to Finance Claims</Button>
           </Link>

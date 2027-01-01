@@ -217,10 +217,10 @@ export default function FinanceBatchesPage() {
       <div className="space-y-5">
         <Link href="/finance/jompay" className="inline-flex underline text-sm mb-4">Manage JomPAY bills separately</Link>
       {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-200/80 dark:border-zinc-800">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-200/80">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <FileSpreadsheet className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+            <h1 className="text-xl font-semibold text-zinc-900 flex items-center gap-2">
+              <FileSpreadsheet className="w-5 h-5 text-zinc-900" />
               Bank Batches
             </h1>
             <p className="text-xs text-zinc-500 mt-0.5">
@@ -257,7 +257,7 @@ export default function FinanceBatchesPage() {
                 : "border-transparent text-zinc-500 hover:text-zinc-800"
             }`}
           >
-            <Layers className="w-3.5 h-3.5 shrink-0" />
+            <Layers className="w-4 h-4 shrink-0" />
             <span>To reimburse ({eligibleClaims.length})</span>
           </button>
           <button
@@ -269,7 +269,7 @@ export default function FinanceBatchesPage() {
                 : "border-transparent text-zinc-500 hover:text-zinc-800"
             }`}
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
+            <FileSpreadsheet className="w-4 h-4 shrink-0" />
             <span>Batch history ({batches.length})</span>
           </button>
         </div>
@@ -278,62 +278,62 @@ export default function FinanceBatchesPage() {
           <div className="space-y-5">
             {/* Summary Metrics Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div className="p-3 rounded-xl border border-zinc-200 bg-white">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+              <div className="p-3 rounded-xl border border-zinc-200 bg-card">
+                <span className="text-xs font-semibold text-zinc-400 block">
                   Selected Claims
                 </span>
-                <span className="text-lg font-bold text-zinc-900 tabular-nums">
+                <span className="text-lg font-semibold text-zinc-900 tabular-nums">
                   {preview.totalSelectedClaims}
                 </span>
-                <span className="text-[10px] text-zinc-400 block">
+                <span className="text-xs text-zinc-400 block">
                   of {eligibleClaims.length} awaiting payout
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-zinc-200 bg-white">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+              <div className="p-3 rounded-xl border border-zinc-200 bg-card">
+                <span className="text-xs font-semibold text-zinc-400 block">
                   Bank Transfers
                 </span>
-                <span className="text-lg font-bold text-zinc-900 tabular-nums">
+                <span className="text-lg font-semibold text-zinc-900 tabular-nums">
                   {preview.totalTransfers}
                 </span>
-                <span className="text-[10px] text-zinc-400 block">
+                <span className="text-xs text-zinc-400 block">
                   Grouped by payee + bank
                 </span>
               </div>
 
               <div className="p-3 rounded-xl border border-zinc-200 bg-accent text-accent-foreground">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+                <span className="text-xs font-semibold text-zinc-400 block">
                   Batch Total (MYR)
                 </span>
-                <span className="text-lg font-bold font-mono text-primary tabular-nums">
+                <span className="text-lg font-semibold tabular-nums text-primary">
                   {formatCurrency(preview.totalAmount)}
                 </span>
-                <span className="text-[10px] text-zinc-400 block">
+                <span className="text-xs text-zinc-400 block">
                   Exact cent sum
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-zinc-200 bg-white">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+              <div className="p-3 rounded-xl border border-zinc-200 bg-card">
+                <span className="text-xs font-semibold text-zinc-400 block">
                   Excluded (Unchecked)
                 </span>
-                <span className="text-lg font-bold text-zinc-700 tabular-nums">
+                <span className="text-lg font-semibold text-zinc-700 tabular-nums">
                   {preview.excludedClaimIds.length}
                 </span>
-                <span className="text-[10px] text-zinc-400 block">
+                <span className="text-xs text-zinc-400 block">
                   Remains eligible later
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-zinc-200 bg-white">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+              <div className="p-3 rounded-xl border border-zinc-200 bg-card">
+                <span className="text-xs font-semibold text-zinc-400 block">
                   Blocked / Invalid
                 </span>
-                <span className="text-lg font-bold text-rose-600 tabular-nums">
+                <span className="text-lg font-semibold text-rose-600 tabular-nums">
                   {preview.evaluatedClaims.filter((c) => !c.eligible).length}
                 </span>
-                <span className="text-[10px] text-zinc-400 block">
+                <span className="text-xs text-zinc-400 block">
                   Needs bank details fix
                 </span>
               </div>
@@ -343,7 +343,7 @@ export default function FinanceBatchesPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div className="filter-bar grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1 max-w-xl">
                 <div className="space-y-1">
-                  <label htmlFor="batches-select-1" className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
+                  <label htmlFor="batches-select-1" className="text-xs font-medium text-zinc-400">
                     Filter Team
                   </label>
                   <Select id="batches-select-1"
@@ -361,17 +361,17 @@ export default function FinanceBatchesPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
+                  <label className="text-xs font-medium text-zinc-400">
                     Search Eligible Claims
                   </label>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4 text-zinc-400" />
                     <input
                       type="text"
                       placeholder="Voucher code (e.g. P260001), claim #, claimant, bank..."
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      className="h-8 w-full pl-8 pr-2.5 text-xs rounded-lg border border-zinc-200 bg-white"
+                      className="h-8 w-full pl-8 pr-2.5 text-xs rounded-lg border border-zinc-200 bg-card"
                     />
                   </div>
                 </div>
@@ -404,19 +404,19 @@ export default function FinanceBatchesPage() {
                   }}
                   className="min-h-11 gap-1.5"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
+                  <FileSpreadsheet className="w-4 h-4 shrink-0" />
                   <span>Generate .xls</span>
                 </Button>
               </div>
             </div>
 
             {/* Eligible Claims Selection Table */}
-            <Card className="border-zinc-200/80 shadow-2xs overflow-hidden">
+            <Card className="border-zinc-200/80 overflow-hidden">
               <CardHeader className="py-2.5 px-4 bg-zinc-50/70 border-b border-zinc-100 flex flex-row items-center justify-between">
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-zinc-800">
+                <CardTitle className="text-xs font-semibold text-zinc-800">
                   1. Select Approved Claims for Reimbursement
                 </CardTitle>
-                <span className="text-[11px] text-zinc-500">
+                <span className="text-xs text-zinc-500">
                   Uncheck any claim to exclude it from this run
                 </span>
               </CardHeader>
@@ -462,7 +462,7 @@ export default function FinanceBatchesPage() {
                                   {claim.claim_number}
                                 </Link>
                               </div>
-                              <span className="font-mono font-bold text-sm text-zinc-900 tabular-nums shrink-0">
+                              <span className="tabular-nums font-semibold text-sm text-zinc-900 shrink-0">
                                 {formatCurrency(claim.total_amount)}
                               </span>
                             </div>
@@ -471,20 +471,20 @@ export default function FinanceBatchesPage() {
                               <p className="font-medium text-zinc-900 truncate">
                                 {ev.beneficiaryName || claim.claimant_name}
                               </p>
-                              <p className="text-[11px] text-zinc-600 truncate">
+                              <p className="text-xs text-zinc-600 truncate">
                                 {claim.ministry?.name} &middot; {claim.purpose}
                               </p>
                               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <span className="font-mono text-[11px] text-zinc-700">
+                                <span className="font-mono text-xs text-zinc-700">
                                   {ev.bankName || ev.bankCode || "Bank not selected"} &middot; {ev.maskedAccountNumber}
                                 </span>
                                 {ev.eligible ? (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                                     <CheckCircle2 className="w-3 h-3" />
                                     Eligible
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-800 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-full">
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-800 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-full">
                                     <AlertTriangle className="w-3 h-3" />
                                     Blocked
                                   </span>
@@ -500,7 +500,7 @@ export default function FinanceBatchesPage() {
                     <div className="hidden sm:block overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-zinc-50/40 border-b border-zinc-100 text-zinc-400 text-[10px] font-semibold uppercase tracking-wider">
+                        <tr className="bg-zinc-50/40 border-b border-zinc-100 text-zinc-400 text-xs font-semibold">
                           <th className="py-2.5 px-3 w-10 text-center">
                             <input
                               type="checkbox"
@@ -563,7 +563,7 @@ export default function FinanceBatchesPage() {
                                 <div className="font-medium text-zinc-900">
                                   {ev.beneficiaryName || claim.claimant_name}
                                 </div>
-                                <div className="text-[10px] text-zinc-400">
+                                <div className="text-xs text-zinc-400">
                                   {claim.claimant_email || claim.submitted_by?.email}
                                 </div>
                               </td>
@@ -573,7 +573,7 @@ export default function FinanceBatchesPage() {
                                     <span className="font-medium text-zinc-800">
                                       {ev.bankName}
                                     </span>
-                                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 font-semibold">
+                                    <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 font-semibold">
                                       {ev.bankCode}
                                     </span>
                                   </div>
@@ -587,29 +587,29 @@ export default function FinanceBatchesPage() {
                                 {ev.maskedAccountNumber}
                               </td>
                               <td className="py-2.5 px-3 max-w-xs">
-                                <div className="text-[10px] font-semibold text-zinc-500">
+                                <div className="text-xs font-semibold text-zinc-500">
                                   {claim.ministry?.name}
                                 </div>
                                 <div className="truncate text-zinc-700">
                                   {claim.purpose}
                                 </div>
                               </td>
-                              <td className="py-2.5 px-3 text-right font-mono font-semibold text-zinc-900 tabular-nums">
+                              <td className="py-2.5 px-3 text-right tabular-nums font-semibold text-zinc-900">
                                 {formatCurrency(claim.total_amount)}
                               </td>
                               <td className="py-2.5 px-3 text-center">
                                 {ev.eligible ? (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                                     <CheckCircle2 className="w-3 h-3" />
                                     Eligible
                                   </span>
                                 ) : (
                                   <div className="text-left space-y-0.5">
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-800 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-full">
+                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-800 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-full">
                                       <AlertTriangle className="w-3 h-3" />
                                       Blocked
                                     </span>
-                                    <p className="text-[10px] text-rose-700 leading-tight">
+                                    <p className="text-xs text-rose-700 leading-tight">
                                       {ev.blockers.join(" ")}
                                     </p>
                                   </div>
@@ -628,15 +628,15 @@ export default function FinanceBatchesPage() {
 
             {/* Proposed Consolidated Bank Transfer Rows Preview */}
             {preview.proposedInstructions.length > 0 && (
-              <Card className="border-zinc-200/80 shadow-2xs overflow-hidden">
+              <Card className="border-zinc-200/80 overflow-hidden">
                 <CardHeader className="py-2.5 px-4 bg-accent text-accent-foreground flex flex-row items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Landmark className="w-4 h-4 text-primary" />
-                    <CardTitle className="text-xs font-semibold uppercase tracking-wider text-accent-foreground">
+                    <CardTitle className="text-xs font-semibold text-accent-foreground">
                       2. Proposed Alliance Bank Transfer Rows Preview ({preview.totalTransfers} Rows)
                     </CardTitle>
                   </div>
-                  <span className="text-[11px] font-mono text-primary">
+                  <span className="text-xs tabular-nums text-primary">
                     Total: {formatCurrency(preview.totalAmount)}
                   </span>
                 </CardHeader>
@@ -644,7 +644,7 @@ export default function FinanceBatchesPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 text-[10px] font-semibold uppercase tracking-wider">
+                        <tr className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 text-xs font-semibold">
                           <th className="py-2.5 px-3 w-8" />
                           <th className="py-2.5 px-3">Beneficiary Name</th>
                           <th className="py-2.5 px-3">Masked Account</th>
@@ -684,32 +684,32 @@ export default function FinanceBatchesPage() {
                                   <span className="font-mono font-semibold text-zinc-900">
                                     {inst.beneficiaryBankCode}
                                   </span>{" "}
-                                  <span className="text-[11px] text-zinc-500">
+                                  <span className="text-xs text-zinc-500">
                                     ({inst.beneficiaryBankName})
                                   </span>
                                 </td>
                                 <td className="py-2.5 px-3 font-mono text-zinc-600">
                                   {inst.paymentDescription}{" "}
-                                  <span className="text-[10px] text-zinc-400">
+                                  <span className="text-xs text-zinc-400">
                                     (assigned on finalize)
                                   </span>
                                 </td>
                                 <td className="py-2.5 px-3 text-center">
-                                  <Badge className="bg-accent text-accent-foreground text-[10px]">
+                                  <Badge className="bg-accent text-accent-foreground text-xs">
                                     {inst.claimIds.length}{" "}
                                     {inst.claimIds.length === 1
                                       ? "Claim"
                                       : "Claims"}
                                   </Badge>
                                 </td>
-                                <td className="py-2.5 px-3 text-right font-mono font-bold text-zinc-900 tabular-nums">
+                                <td className="py-2.5 px-3 text-right tabular-nums font-semibold text-zinc-900">
                                   {formatCurrency(inst.amount)}
                                 </td>
                               </tr>
                               {isExpanded && (
                                 <tr className="bg-zinc-50/70">
                                   <td colSpan={7} className="p-3 pl-10">
-                                    <div className="text-[11px] font-semibold text-zinc-600 mb-1.5">
+                                    <div className="text-xs font-semibold text-zinc-600 mb-1.5">
                                       Source Claims Combined into Transfer Row #{inst.lineOrder}:
                                     </div>
                                     <div className="flex flex-wrap gap-2">
@@ -717,7 +717,7 @@ export default function FinanceBatchesPage() {
                                         <Link
                                           key={cid}
                                           href={`/finance/claims/${cid}`}
-                                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-zinc-200 text-xs font-mono hover:border-zinc-400"
+                                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card border border-zinc-200 text-xs font-mono hover:border-zinc-400"
                                         >
                                           <span>{inst.claimNumbers[idx] || cid}</span>
                                           <ArrowRight className="w-3 h-3 text-zinc-400" />
@@ -742,17 +742,17 @@ export default function FinanceBatchesPage() {
         {activeTab === "batches" && (
           <div className="space-y-4">
             <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4 text-zinc-400" />
               <input
                 type="text"
                 placeholder="Search voucher (e.g. P260001), batch #, beneficiary..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-8 w-full pl-8 pr-2.5 text-xs rounded-lg border border-zinc-200 bg-white"
+                className="h-8 w-full pl-8 pr-2.5 text-xs rounded-lg border border-zinc-200 bg-card"
               />
             </div>
 
-            <Card className="border-zinc-200/80 shadow-2xs overflow-hidden">
+            <Card className="border-zinc-200/80 overflow-hidden">
               <CardContent className="p-0">
                 {filteredBatches.length === 0 ? (
                   <div className="py-16 text-center text-xs text-zinc-400">
@@ -768,20 +768,20 @@ export default function FinanceBatchesPage() {
                           <div>
                             <Link
                               href={`/finance/batches/${b.id}`}
-                              className="font-mono font-bold text-xs text-zinc-900 hover:underline block"
+                              className="font-mono font-semibold text-xs text-zinc-900 hover:underline block"
                             >
                               {b.batch_number}
                             </Link>
-                            <span className="text-[11px] text-zinc-500">
+                            <span className="text-xs text-zinc-500">
                               {formatDate(b.created_at)} &middot; {b.claim_count} claims &rarr; {b.transfer_count} transfers
                             </span>
                           </div>
                           <div className="text-right">
-                            <span className="font-mono font-bold text-sm text-zinc-900 tabular-nums block">
+                            <span className="tabular-nums font-semibold text-sm text-zinc-900 block">
                               {formatCurrency(b.total_amount)}
                             </span>
                             <Badge
-                              className={`text-[10px] mt-0.5 ${
+                              className={`text-xs mt-0.5 ${
                                 b.status === "SETTLED"
                                   ? "bg-emerald-600 text-white"
                                   : b.status === "VOIDED" || b.status === "REJECTED"
@@ -802,7 +802,7 @@ export default function FinanceBatchesPage() {
                           {b.status !== "VOIDED" && (
                             <a
                               href={`/api/v1/finance/batches/${b.id}/export`}
-                              className="inline-flex items-center gap-1 min-h-11 px-2 rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800"
+                              className="inline-flex items-center gap-1 min-h-11 px-2 rounded-md border border-zinc-200 bg-card hover:bg-zinc-50 text-xs font-medium text-zinc-800"
                             >
                               <Download className="w-3 h-3" />
                               <span>Download</span>
@@ -817,7 +817,7 @@ export default function FinanceBatchesPage() {
                               className="h-7 text-xs bg-emerald-700 hover:bg-emerald-800 text-white gap-1 font-semibold px-2"
                             >
                               {disbursingBatchId !== b.id && (
-                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <CheckCircle2 className="w-4 h-4" />
                               )}
                               <span>Confirm payment</span>
                             </Button>
@@ -836,7 +836,7 @@ export default function FinanceBatchesPage() {
                   <div className="hidden sm:block overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-zinc-50/60 border-b border-zinc-100 text-zinc-400 text-[10px] font-semibold uppercase tracking-wider">
+                      <tr className="bg-zinc-50/60 border-b border-zinc-100 text-zinc-400 text-xs font-semibold">
                         <th className="py-2.5 px-4">Batch #</th>
                         <th className="py-2.5 px-4">Created</th>
                         <th className="py-2.5 px-4 text-center">Claims</th>
@@ -859,7 +859,7 @@ export default function FinanceBatchesPage() {
                           </td>
                           <td className="py-3 px-4 text-zinc-600">
                             <div>{formatDate(b.created_at)}</div>
-                            <div className="text-[10px] text-zinc-400">
+                            <div className="text-xs text-zinc-400">
                               by {b.creator?.full_name || "Finance"}
                             </div>
                           </td>
@@ -869,12 +869,12 @@ export default function FinanceBatchesPage() {
                           <td className="py-3 px-4 text-center font-mono">
                             {b.transfer_count}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-zinc-900 tabular-nums">
+                          <td className="py-3 px-4 text-right tabular-nums font-semibold text-zinc-900">
                             {formatCurrency(b.total_amount)}
                           </td>
                           <td className="py-3 px-4 text-center">
                             <Badge
-                              className={`text-[10px] ${
+                              className={`text-xs ${
                                 b.status === "SETTLED"
                                   ? "bg-emerald-600 text-white"
                                   : b.status === "VOIDED" || b.status === "REJECTED"
@@ -894,7 +894,7 @@ export default function FinanceBatchesPage() {
                               {b.status !== "VOIDED" && (
                                 <a
                                   href={`/api/v1/finance/batches/${b.id}/export`}
-                                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-800"
+                                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-zinc-200 bg-card hover:bg-zinc-50 text-xs font-medium text-zinc-800"
                                 >
                                   <Download className="w-3 h-3" />
                                   <span>Download .xls</span>
@@ -909,7 +909,7 @@ export default function FinanceBatchesPage() {
                                   className="h-7 text-xs bg-emerald-700 hover:bg-emerald-800 text-white gap-1 font-semibold"
                                 >
                                   {disbursingBatchId !== b.id && (
-                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    <CheckCircle2 className="w-4 h-4" />
                                   )}
                                   <span>Mark .xls as Processed</span>
                                 </Button>
@@ -943,13 +943,13 @@ export default function FinanceBatchesPage() {
             <DialogTitle>Finalize & Freeze Reimbursement Batch</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 my-2 text-xs">
-            <p className="text-zinc-600 leading-relaxed">
+            <p className="text-zinc-600">
               You are about to reserve{" "}
               <strong>{preview.totalSelectedClaims} approved claim(s)</strong> into{" "}
               <strong>{preview.totalTransfers} consolidated bank transfer instruction(s)</strong>{" "}
               totalling <strong>{formatCurrency(preview.totalAmount)}</strong>.
             </p>
-            <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 space-y-1.5 text-[11px] text-zinc-700">
+            <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 space-y-1.5 text-xs text-zinc-700">
               <div>
                 &bull; Allocates permanent annual running <code>Payment Description</code> IDs (e.g. <code>P260001</code>).
               </div>

@@ -86,9 +86,9 @@ export default function ProfilePage() {
   return (
     <AppLayout>
       <div className="space-y-4 max-w-2xl mx-auto pb-12">
-        <div className="pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <User className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+        <div className="pb-2 border-b border-zinc-200/80">
+          <h1 className="text-xl font-semibold text-zinc-900 flex items-center gap-2">
+            <User className="w-5 h-5 text-zinc-900" />
             My Profile
           </h1>
           <p className="text-xs text-zinc-500">
@@ -97,34 +97,34 @@ export default function ProfilePage() {
         </div>
 
         {saved && (
-          <div className="p-2.5 bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-medium rounded-lg flex items-center gap-2 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-300">
-            <Check className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="p-2.5 bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-medium rounded-lg flex items-center gap-2">
+            <Check className="w-4 h-4 text-emerald-600" />
             <span>Profile details updated successfully.</span>
           </div>
         )}
 
         {/* Personal Card */}
-        <Card className="border-zinc-200/80 shadow-2xs">
-          <CardHeader className="py-3 px-4 border-b border-zinc-100 dark:border-zinc-800">
-            <CardTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+        <Card className="border-zinc-200/80">
+          <CardHeader className="py-3 px-4 border-b border-zinc-100">
+            <CardTitle className="text-sm font-semibold text-zinc-900">
               Personal information
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-3 text-xs">
             <div className="grid gap-3 [overflow-wrap:anywhere] sm:grid-cols-2">
               <div>
-                <span className="text-[10px] text-zinc-400 uppercase tracking-wider block mb-0.5">
+                <span className="text-xs text-zinc-400 block mb-0.5">
                   Full Name
                 </span>
-                <strong className="text-zinc-900 dark:text-zinc-100 text-xs font-medium">
+                <strong className="text-zinc-900 text-xs font-medium">
                   {user?.full_name}
                 </strong>
               </div>
               <div>
-                <span className="text-[10px] text-zinc-400 uppercase tracking-wider block mb-0.5">
+                <span className="text-xs text-zinc-400 block mb-0.5">
                   Email Address
                 </span>
-                <strong className="text-zinc-900 dark:text-zinc-100 text-xs font-medium">
+                <strong className="text-zinc-900 text-xs font-medium">
                   {user?.email}
                 </strong>
               </div>
@@ -140,29 +140,29 @@ export default function ProfilePage() {
                 autoComplete="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+                className="h-8 text-xs bg-card border-zinc-200"
               />
             </div>
           </CardContent>
         </Card>
 
         {/* Default Banking Card */}
-        <Card className="border-zinc-200/80 shadow-2xs">
-          <CardHeader className="py-3 px-4 border-b border-zinc-100 dark:border-zinc-800 flex flex-row items-center justify-between">
+        <Card className="border-zinc-200/80">
+          <CardHeader className="py-3 px-4 border-b border-zinc-100 flex flex-row items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Landmark className="w-4 h-4 text-zinc-900 dark:text-zinc-100" />
-              <CardTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              <Landmark className="w-4 h-4 text-zinc-900" />
+              <CardTitle className="text-sm font-semibold text-zinc-900">
                 Default reimbursement bank account
               </CardTitle>
             </div>
             {selectedBank && (
-              <span className="text-[10px] font-mono font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-0.5 rounded">
+              <span className="text-xs font-mono font-semibold bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded">
                 {selectedBank.swiftCode}
               </span>
             )}
           </CardHeader>
           <CardContent className="p-4 space-y-3 text-xs">
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-xs text-zinc-500">
               Used for Alliance Bank bulk reimbursement payouts and automatically prefilled when you click &quot;Fill with my details&quot; on claim forms.
             </p>
 
@@ -196,7 +196,7 @@ export default function ProfilePage() {
                   value={bankAccountHolderName}
                   onChange={(e) => setBankAccountHolderName(e.target.value)}
                   placeholder="Exact legal name on bank account"
-                  className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+                  className="h-8 text-xs bg-card border-zinc-200"
                 />
               </div>
 
@@ -232,7 +232,7 @@ export default function ProfilePage() {
                     value={bankAccountNumber}
                     onChange={(e) => setBankAccountNumber(e.target.value)}
                     placeholder="e.g. 514012345678"
-                    className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 font-mono tracking-wider"
+                    className="h-8 text-xs bg-card border-zinc-200 font-mono"
                   />
                 ) : (
                   <button
@@ -243,7 +243,7 @@ export default function ProfilePage() {
                     aria-label="Reveal bank account number for editing"
                   >
                     <span>{maskBankAccountNumber(bankAccountNumber)}</span>
-                    <span className="text-[10px] font-sans text-zinc-400">Click to edit</span>
+                    <span className="text-xs font-sans text-zinc-400">Click to edit</span>
                   </button>
                 )}
               </div>
@@ -259,7 +259,7 @@ export default function ProfilePage() {
                   value={beneficiaryNewIc}
                   onChange={(e) => setBeneficiaryNewIc(e.target.value)}
                   placeholder="Optional for standard transfer"
-                  className="h-8 text-xs font-mono bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+                  className="h-8 text-xs font-mono bg-card border-zinc-200"
                 />
               </div>
 
@@ -272,7 +272,7 @@ export default function ProfilePage() {
                   value={beneficiaryAddress}
                   onChange={(e) => setBeneficiaryAddress(e.target.value)}
                   placeholder="Optional"
-                  className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+                  className="h-8 text-xs bg-card border-zinc-200"
                 />
               </div>
             </div>
@@ -282,7 +282,7 @@ export default function ProfilePage() {
                 onClick={handleSave}
                 loading={isSaving}
                 disabled={isSaving}
-                className="h-8 bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs px-4 shadow-2xs"
+                className="h-8 bg-primary hover:bg-primary-hover text-white font-medium text-xs px-4"
               >
                 {isSaving ? "Saving..." : "Save Changes"}
               </Button>

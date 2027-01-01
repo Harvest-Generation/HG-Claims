@@ -149,7 +149,7 @@ function SignupContent() {
               <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
               <div>
                 <h2 className="text-sm font-semibold text-amber-900">Invitation Required</h2>
-                <p className="text-xs text-amber-700 mt-1 leading-relaxed">
+                <p className="text-xs text-amber-700 mt-1">
                   {inviteData?.error || "Registration is by invitation only. Please contact a Harvest Generation administrator to request an invitation link."}
                 </p>
               </div>
@@ -241,7 +241,7 @@ function SignupContent() {
                     <span>Confirm password</span>
                   </span>
                   {passwordsMismatch && (
-                    <span className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
+                    <span className="text-xs font-semibold text-rose-600 flex items-center gap-1">
                       <AlertCircle className="w-3 h-3" />
                       Passwords do not match
                     </span>
@@ -258,9 +258,9 @@ function SignupContent() {
                     disabled={busy}
                     className={`h-11 pr-10 text-xs ${
                       passwordsMismatch
-                        ? "border-rose-300 focus-visible:ring-rose-500"
+                        ? "border-rose-300 "
                         : passwordsMatch
-                        ? "border-emerald-300 focus-visible:ring-emerald-500"
+                        ? "border-emerald-300 "
                         : ""
                     }`}
                   />
@@ -314,7 +314,7 @@ function SignupContent() {
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-xs text-slate-500">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-svh flex items-center justify-center text-xs text-slate-500">Loading...</div>}>
       <SignupContent />
     </Suspense>
   );

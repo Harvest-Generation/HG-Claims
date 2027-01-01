@@ -616,20 +616,20 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
           {/* Metadata Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Payee & Submitter Card */}
-            <Card className="border-zinc-200/80 shadow-2xs">
+            <Card className="border-zinc-200/80">
               <CardContent className="p-4 space-y-3 text-sm">
-                <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-zinc-400 block">
                   Payee & Submitter
                 </span>
                 <div>
-                  <p className="text-[10px] text-zinc-400">Pay to</p>
-                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                  <p className="text-xs text-zinc-400">Pay to</p>
+                  <p className="font-semibold text-zinc-900">
                     {claimantName}
                   </p>
-                  <p className="text-[11px] text-zinc-500 font-mono">
+                  <p className="text-xs text-zinc-500 font-mono">
                     {claim.claimant_email || "-"}
                   </p>
-                  <p className="text-[11px] text-zinc-500 font-mono">
+                  <p className="text-xs text-zinc-500 font-mono">
                     {claim.claimant_phone || "-"}
                   </p>
                   {claim.jompay_details && (
@@ -645,22 +645,22 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                     </div>
                   )}
                   {(claim.bank_name || claim.bank_account_number) && (
-                    <div className="mt-1.5 pt-1.5 border-t border-zinc-100 dark:border-zinc-800">
-                      <span className="text-[10px] text-zinc-400 block">
+                    <div className="mt-1.5 pt-1.5 border-t border-zinc-100">
+                      <span className="text-xs text-zinc-400 block">
                         Bank Account:
                       </span>
-                      <p className="font-medium text-zinc-800 dark:text-zinc-200">
+                      <p className="font-medium text-zinc-800">
                         {claim.bank_name || "Bank unspecified"}
                       </p>
-                      <p className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
+                      <p className="font-mono text-emerald-700 font-semibold">
                         {claim.bank_account_number || "-"}
                       </p>
                     </div>
                   )}
                 </div>
-                <div className="pt-1.5 border-t border-zinc-100 dark:border-zinc-800">
-                  <p className="text-[10px] text-zinc-400">Submitted by</p>
-                  <p className="font-medium text-zinc-800 dark:text-zinc-200">
+                <div className="pt-1.5 border-t border-zinc-100">
+                  <p className="text-xs text-zinc-400">Submitted by</p>
+                  <p className="font-medium text-zinc-800">
                     {submitterName}
                   </p>
                 </div>
@@ -668,39 +668,39 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
             </Card>
 
             {/* Ministry Context Card */}
-            <Card className="border-zinc-200/80 shadow-2xs">
+            <Card className="border-zinc-200/80">
               <CardContent className="p-4 space-y-3 text-sm">
-                <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-zinc-400 block">
                   Team & Reference
                 </span>
                 <div>
-                  <p className="text-[10px] text-zinc-400">Team</p>
-                  <p className="font-medium text-zinc-900 dark:text-zinc-100">
+                  <p className="text-xs text-zinc-400">Team</p>
+                  <p className="font-medium text-zinc-900">
                     {claim.ministry?.name}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-zinc-400">Submission Date</p>
-                  <p className="font-mono text-zinc-800 dark:text-zinc-200">
+                  <p className="text-xs text-zinc-400">Submission Date</p>
+                  <p className="font-mono text-zinc-800">
                     {formatDate(claim.claim_date)}
                   </p>
                 </div>
                 {claim.disbursement_voucher && (
                   <div>
-                    <p className="text-[10px] text-zinc-400">
+                    <p className="text-xs text-zinc-400">
                       Disbursement Voucher
                     </p>
-                    <p className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                    <p className="font-mono font-semibold text-zinc-900">
                       {claim.disbursement_voucher}
                     </p>
                   </div>
                 )}
                 {claim.batch_number && (
                   <div>
-                    <p className="text-[10px] text-zinc-400">
+                    <p className="text-xs text-zinc-400">
                       Bank payment file
                     </p>
-                    <p className="font-mono text-zinc-800 dark:text-zinc-200">
+                    <p className="font-mono text-zinc-800">
                       {claim.active_batch_id ? (
                         <Link
                           href={`/finance/batches/${claim.active_batch_id}`}
@@ -716,18 +716,18 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                 )}
                 {claim.internal_reference && (
                   <div>
-                    <p className="text-[10px] text-zinc-400">Reference Code</p>
-                    <p className="font-mono text-zinc-800 dark:text-zinc-200">
+                    <p className="text-xs text-zinc-400">Reference Code</p>
+                    <p className="font-mono text-zinc-800">
                       {claim.internal_reference}
                     </p>
                   </div>
                 )}
                 {claim.payment && (
-                  <div className="pt-1.5 border-t border-zinc-100 dark:border-zinc-800">
-                    <p className="text-emerald-700 text-[10px] font-semibold">
+                  <div className="pt-1.5 border-t border-zinc-100">
+                    <p className="text-emerald-700 text-xs font-semibold">
                       Payment Settled
                     </p>
-                    <p className="font-mono text-zinc-900 dark:text-zinc-100 text-[11px]">
+                    <p className="font-mono text-zinc-900 text-xs">
                       Ref: {claim.payment.payment_reference} (
                       {formatDate(claim.payment.payment_date)})
                     </p>
@@ -739,13 +739,13 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
             {/* Total Banner */}
             <Card className="border-border bg-muted/40 shadow-none">
               <CardContent className="p-4">
-                <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold block">
+                <span className="text-xs text-zinc-400 font-semibold block">
                   Total Claim Amount
                 </span>
                 <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground">
                   {formatCurrency(claim.total_amount)}
                 </p>
-                <p className="text-[10px] text-zinc-400 mt-1">
+                <p className="text-xs text-zinc-400 mt-1">
                   {claim.expenses?.length || 0} expense{" "}
                   {claim.expenses?.length === 1 ? "item" : "items"}
                 </p>
@@ -755,14 +755,14 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
 
           {/* Ministry Purpose */}
           {claim.purpose && (
-            <Card className="border-zinc-200/80 shadow-2xs">
-              <CardHeader className="py-2.5 px-4 border-b border-zinc-100 dark:border-zinc-800">
-                <CardTitle className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
+            <Card className="border-zinc-200/80">
+              <CardHeader className="py-2.5 px-4 border-b border-zinc-100">
+                <CardTitle className="text-xs text-zinc-400 font-semibold">
                   Claim purpose
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-3.5">
-                <p className="text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
+                <p className="text-xs text-zinc-800">
                   {claim.purpose}
                 </p>
               </CardContent>
@@ -770,18 +770,18 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
           )}
 
           {/* Expense Breakdown Table */}
-          <Card className="border-zinc-200/80 shadow-2xs overflow-hidden">
+          <Card className="border-zinc-200/80 overflow-hidden">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4">
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+              <CardTitle className="text-xs font-semibold text-zinc-900">
                 Expense items
               </CardTitle>
-              <span className="text-xs font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+              <span className="text-xs tabular-nums font-semibold text-zinc-900">
                 Subtotal: {formatCurrency(claim.total_amount)}
               </span>
             </CardHeader>
             <CardContent className="p-0">
               {/* Mobile Card List for Receipts */}
-              <div className="md:hidden divide-y divide-zinc-200/80 dark:divide-zinc-800">
+              <div className="md:hidden divide-y divide-zinc-200/80">
                 {(claim.expenses || []).map((exp, idx) => {
                   const expAttachment = (claim.attachments || []).find(
                     (a) => a.expense_id === exp.id,
@@ -790,11 +790,11 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                     <div key={exp.id || idx} className="p-3.5 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex min-w-0 items-start gap-2">
-                          <span className="h-5 w-5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center text-[10px] font-bold font-mono">
+                          <span className="h-5 w-5 rounded bg-zinc-100 text-zinc-700 flex items-center justify-center text-xs font-semibold font-mono">
                             {idx + 1}
                           </span>
                           <div>
-                            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                            <p className="text-xs font-semibold text-zinc-900">
                               {exp.description ||
                                 exp.expense_category?.name ||
                                 "Expense item"}
@@ -807,7 +807,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                                   : ""}
                               </p>
                             )}
-                            <p className="text-[11px] text-zinc-500 font-mono">
+                            <p className="text-xs text-zinc-500 font-mono">
                               {formatDate(exp.expense_date)}
                             </p>
                           </div>
@@ -817,11 +817,11 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-zinc-500 pt-1">
+                      <div className="flex items-center justify-between text-xs text-zinc-500 pt-1">
                         {exp.vendor && (
                           <span>
                             Merchant:{" "}
-                            <strong className="text-zinc-700 dark:text-zinc-300">
+                            <strong className="text-zinc-700">
                               {exp.vendor}
                             </strong>
                           </span>
@@ -835,7 +835,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                             onClick={() => setPreviewAttachment(expAttachment)}
                             className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-input px-3 py-2 text-left text-sm font-medium hover:bg-muted"
                           >
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="w-4 h-4" />
                             <span className="min-w-0 break-all">
                               View receipt: {expAttachment.original_filename}
                             </span>
@@ -851,7 +851,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="bg-zinc-50/50 border-b border-zinc-100 dark:bg-zinc-900/50 dark:border-zinc-800 text-zinc-400 text-[10px] font-semibold uppercase tracking-wider">
+                    <tr className="bg-zinc-50/50 border-b border-zinc-100 text-zinc-400 text-xs font-semibold">
                       <th className="py-2 px-4 w-8">#</th>
                       <th className="py-2 px-4 w-24">Date</th>
                       <th className="py-2 px-4">Description</th>
@@ -860,7 +860,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                       <th className="py-2 px-4 w-28 text-right">Amount (RM)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                  <tbody className="divide-y divide-zinc-100">
                     {(claim.expenses || []).map((exp, idx) => {
                       const expAttachment = (claim.attachments || []).find(
                         (a) => a.expense_id === exp.id,
@@ -868,15 +868,15 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                       return (
                         <tr
                           key={exp.id || idx}
-                          className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/40"
+                          className="hover:bg-zinc-50/50"
                         >
-                          <td className="py-2.5 px-4 text-zinc-400 font-mono text-[11px]">
+                          <td className="py-2.5 px-4 text-zinc-400 font-mono text-xs">
                             {idx + 1}
                           </td>
-                          <td className="py-2.5 px-4 text-zinc-500 font-mono text-[11px]">
+                          <td className="py-2.5 px-4 text-zinc-500 font-mono text-xs">
                             {formatDate(exp.expense_date)}
                           </td>
-                          <td className="py-2.5 px-4 text-zinc-900 dark:text-zinc-100">
+                          <td className="py-2.5 px-4 text-zinc-900">
                             <span>{exp.description}</span>
                             {exp.expense_category?.name && (
                               <span className="block text-xs">
@@ -887,7 +887,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                               </span>
                             )}
                             {exp.notes && (
-                              <span className="text-[10px] text-zinc-400 block">
+                              <span className="text-xs text-zinc-400 block">
                                 {exp.notes}
                               </span>
                             )}
@@ -902,18 +902,18 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                                 onClick={() =>
                                   setPreviewAttachment(expAttachment)
                                 }
-                                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-muted"
                               >
                                 <Eye className="w-3 h-3" />
                                 <span>View</span>
                               </button>
                             ) : (
-                              <span className="text-[10px] text-zinc-400">
+                              <span className="text-xs text-zinc-400">
                                 -
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
+                          <td className="py-2.5 px-4 text-right tabular-nums font-semibold text-zinc-900">
                             {Number(exp.amount).toFixed(2)}
                           </td>
                         </tr>
@@ -921,14 +921,14 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                     })}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-zinc-200 dark:border-zinc-800 font-semibold bg-zinc-50/50 dark:bg-zinc-900/50">
+                    <tr className="border-t border-zinc-200 font-semibold bg-zinc-50/50">
                       <td
                         colSpan={5}
-                        className="py-2.5 px-4 text-right text-[10px] uppercase tracking-wider text-zinc-500"
+                        className="py-2.5 px-4 text-right text-xs text-zinc-500"
                       >
                         Total Amount:
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono text-xs text-zinc-900 dark:text-zinc-100">
+                      <td className="py-2.5 px-4 text-right tabular-nums text-xs text-zinc-900">
                         {formatCurrency(claim.total_amount)}
                       </td>
                     </tr>
@@ -939,9 +939,9 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
           </Card>
 
           {/* Attached Receipts Gallery */}
-          <Card className="border-zinc-200/80 shadow-2xs">
-            <CardHeader className="py-2.5 px-4 border-b border-zinc-100 dark:border-zinc-800">
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+          <Card className="border-zinc-200/80">
+            <CardHeader className="py-2.5 px-4 border-b border-zinc-100">
+              <CardTitle className="text-xs font-semibold text-zinc-900">
                 Receipts & Documents ({claim.attachments?.length || 0})
               </CardTitle>
             </CardHeader>
@@ -958,22 +958,22 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                       aria-label={`View ${att.original_filename}`}
                       key={att.id}
                       onClick={() => setPreviewAttachment(att)}
-                      className="group flex min-w-0 items-center justify-between p-3 text-left focus-visible:ring-2 focus-visible:ring-ring rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-400 cursor-pointer transition-all shadow-2xs"
+                      className="group flex min-w-0 items-center justify-between p-3 text-left rounded-lg border border-zinc-200/80 bg-card hover:border-zinc-400 cursor-pointer transition-colors"
                     >
                       <div className="flex items-center gap-2.5 truncate pr-2">
-                        <div className="h-7 w-7 rounded bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
-                          <FileText className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400" />
+                        <div className="h-7 w-7 rounded bg-zinc-100 flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4 text-zinc-600" />
                         </div>
                         <div className="truncate">
-                          <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200 truncate group-hover:underline">
+                          <p className="text-xs font-medium text-zinc-800 truncate group-hover:underline">
                             {att.original_filename}
                           </p>
-                          <p className="text-[10px] text-zinc-400 font-mono">
+                          <p className="text-xs text-zinc-400 font-mono">
                             {formatFileSize(att.file_size)}
                           </p>
                         </div>
                       </div>
-                      <Eye className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 shrink-0" />
+                      <Eye className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -985,9 +985,9 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
 
       {/* TAB 2: WORKFLOW TIMELINE */}
       {activeTab === "workflow" && (
-        <Card className="border-zinc-200/80 shadow-2xs">
-          <CardHeader className="py-3 px-4 border-b border-zinc-100 dark:border-zinc-800">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+        <Card className="border-zinc-200/80">
+          <CardHeader className="py-3 px-4 border-b border-zinc-100">
+            <CardTitle className="text-xs font-semibold text-zinc-900">
               Approval Progress & Timeline
             </CardTitle>
           </CardHeader>
@@ -1003,7 +1003,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
 
       {/* TAB 3: COMMENTS */}
       {activeTab === "comments" && (
-        <Card className="border-zinc-200/80 shadow-2xs">
+        <Card className="border-zinc-200/80">
           <CardContent className="p-4">
             <ClaimComments
               comments={claim.comments || []}
@@ -1039,9 +1039,9 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
         </section>
       )}
       {activeTab === "audit" && isSystemAdmin && (
-        <Card className="border-zinc-200/80 shadow-2xs overflow-hidden">
-          <CardHeader className="py-3 px-4 border-b border-zinc-100 dark:border-zinc-800">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+        <Card className="border-zinc-200/80 overflow-hidden">
+          <CardHeader className="py-3 px-4 border-b border-zinc-100">
+            <CardTitle className="text-xs font-semibold text-zinc-900">
               Security Audit Trail
             </CardTitle>
           </CardHeader>
@@ -1049,24 +1049,24 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-zinc-50/50 border-b border-zinc-100 dark:bg-zinc-900/50 dark:border-zinc-800 text-zinc-400 text-[10px] font-semibold uppercase tracking-wider">
+                  <tr className="bg-zinc-50/50 border-b border-zinc-100 text-zinc-400 text-xs font-semibold">
                     <th className="py-2.5 px-4">Timestamp</th>
                     <th className="py-2.5 px-4">Actor</th>
                     <th className="py-2.5 px-4">Action</th>
                     <th className="py-2.5 px-4">Notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                <tbody className="divide-y divide-zinc-100">
                   {(claim.approval_actions || []).map((act) => (
                     <tr key={act.id} className="hover:bg-zinc-50/50">
-                      <td className="py-2.5 px-4 text-zinc-500 font-mono text-[11px]">
+                      <td className="py-2.5 px-4 text-zinc-500 font-mono text-xs">
                         {formatDateTime(act.created_at)}
                       </td>
-                      <td className="py-2.5 px-4 font-medium text-zinc-800 dark:text-zinc-200">
+                      <td className="py-2.5 px-4 font-medium text-zinc-800">
                         {act.actor?.full_name || "User"} (
                         {formatRole(act.actor_role)})
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-zinc-900 dark:text-zinc-100 font-semibold text-[11px]">
+                      <td className="py-2.5 px-4 font-mono text-zinc-900 font-semibold text-xs">
                         {act.action}
                       </td>
                       <td className="py-2.5 px-4 text-zinc-500">

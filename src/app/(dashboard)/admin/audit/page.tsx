@@ -32,7 +32,7 @@ export default function AuditTrailPage() {
       <AppLayout>
         <div className="max-w-md mx-auto py-12 text-center space-y-3">
           <ShieldCheck className="w-10 h-10 text-rose-500 mx-auto" />
-          <h2 className="text-lg font-bold text-zinc-900">Access Restricted</h2>
+          <h2 className="text-lg font-semibold text-zinc-900">Access Restricted</h2>
           <p className="text-xs text-zinc-500">
             The security audit trail is available to Finance.
           </p>
@@ -54,10 +54,10 @@ export default function AuditTrailPage() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-zinc-200/80">
           <div>
-            <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
-              <History className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+            <h1 className="text-xl font-semibold text-zinc-900 flex items-center gap-2">
+              <History className="w-5 h-5 text-zinc-900" />
               Security Audit Trail
             </h1>
             <p className="text-xs text-zinc-500 mt-0.5">
@@ -66,13 +66,13 @@ export default function AuditTrailPage() {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search action, actor..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9 w-full pl-9 pr-3 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="h-9 w-full pl-9 pr-3 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"
             />
           </div>
         </div>
@@ -91,14 +91,14 @@ export default function AuditTrailPage() {
                     <div key={l.id} className="p-4 space-y-2">
                       <div className="space-y-1.5 [overflow-wrap:anywhere]">
                         <div>
-                          <span className="font-mono font-bold text-xs text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          <span className="font-mono font-semibold text-xs text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                             {l.action}
                           </span>
                           <p className="text-xs font-semibold text-slate-900 mt-1.5">
-                            {l.actor_name} <span className="text-[11px] text-slate-400 font-normal">({l.actor_email})</span>
+                            {l.actor_name} <span className="text-xs text-slate-400 font-normal">({l.actor_email})</span>
                           </p>
                         </div>
-                        <span className="block text-[11px] text-slate-500 font-mono">
+                        <span className="block text-xs text-slate-500 font-mono">
                           {formatDateTime(l.created_at)}
                         </span>
                       </div>
@@ -108,7 +108,7 @@ export default function AuditTrailPage() {
                       </div>
 
                       {l.after_data && (
-                        <div className="p-2 rounded bg-slate-50 text-[10px] font-mono text-slate-600 break-all">
+                        <div className="p-2 rounded bg-slate-50 text-xs font-mono text-slate-600 break-all">
                           {JSON.stringify(l.after_data)}
                         </div>
                       )}
@@ -120,7 +120,7 @@ export default function AuditTrailPage() {
                 <div className="hidden sm:block overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-slate-50/75 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
+                      <tr className="bg-slate-50/75 border-b border-slate-200 text-slate-500 font-semibold">
                         <th className="py-3 px-4">Timestamp</th>
                         <th className="py-3 px-4">Actor</th>
                         <th className="py-3 px-4">Action</th>
@@ -136,15 +136,15 @@ export default function AuditTrailPage() {
                           </td>
                           <td className="py-3 px-4">
                             <strong className="text-slate-800 block">{l.actor_name}</strong>
-                            <span className="text-[10px] text-slate-400">{l.actor_email}</span>
+                            <span className="text-xs text-slate-400">{l.actor_email}</span>
                           </td>
-                          <td className="py-3 px-4 font-mono font-bold text-emerald-800">
+                          <td className="py-3 px-4 font-mono font-semibold text-emerald-800">
                             {l.action}
                           </td>
-                          <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
+                          <td className="py-3 px-4 font-mono text-xs text-slate-600">
                             {l.entity_type} #{l.entity_id.slice(-8)}
                           </td>
-                          <td className="py-3 px-4 text-slate-500 font-mono text-[10px] max-w-xs truncate">
+                          <td className="py-3 px-4 text-slate-500 font-mono text-xs max-w-xs truncate">
                             {l.after_data ? JSON.stringify(l.after_data) : "-"}
                           </td>
                         </tr>

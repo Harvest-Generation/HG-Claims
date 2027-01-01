@@ -743,7 +743,7 @@ export function ClaimForm({
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+            <h1 className="text-xl sm:text-2xl font-semibold text-zinc-900">
               {isEditMode
                 ? `Edit claim ${initialClaim?.claim_number || ""}`
                 : "Submit Claim"}
@@ -1050,7 +1050,7 @@ export function ClaimForm({
 
         {/* 3. Optional Additional Details (Date & Internal Ref) */}
         <details className="rounded-xl border bg-card p-4 sm:p-5">
-          <summary className="cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <summary className="cursor-pointer text-sm font-medium text-zinc-700">
             Additional claim details (optional)
           </summary>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1081,8 +1081,8 @@ export function ClaimForm({
         {/* 4. Total and Submission Section */}
         <section className="rounded-xl border bg-card p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">Claim total</span>
-            <strong className="text-xl tabular-nums text-emerald-700 dark:text-emerald-400">
+            <span className="font-medium text-zinc-900">Claim total</span>
+            <strong className="text-xl tabular-nums text-emerald-700">
               {formatCurrency(totalAmount)}
             </strong>
           </div>
@@ -1129,7 +1129,7 @@ export function ClaimForm({
           onSubmit={handleSaveNewBankProfile}
           className="space-y-3.5 my-2 text-xs"
         >
-          <p className="text-zinc-500 leading-relaxed">
+          <p className="text-zinc-500">
             Save the supplier’s bank details. Finance will review new payment
             details.
           </p>
@@ -1259,7 +1259,7 @@ export function ClaimForm({
                 value={newProfileAccountNumber}
                 onChange={(e) => setNewProfileAccountNumber(e.target.value)}
                 disabled={isSavingProfile}
-                className="h-9 text-xs font-mono tracking-wider"
+                className="h-9 text-xs font-mono"
                 required
               />
             </div>
@@ -1285,9 +1285,9 @@ export function ClaimForm({
               type="submit"
               loading={isSavingProfile}
               disabled={isSavingProfile}
-              className="bg-zinc-900 hover:bg-zinc-800 text-white gap-1.5"
+              className="bg-primary hover:bg-primary-hover text-white gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>{isSavingProfile ? "Saving..." : "Save supplier"}</span>
             </Button>
           </DialogFooter>

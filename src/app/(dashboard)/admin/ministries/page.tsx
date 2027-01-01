@@ -230,17 +230,17 @@ export default function TeamManagementPage() {
       <div className="space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold tracking-tight">Teams</h1>
+            <h1 className="text-xl font-semibold">Teams</h1>
             <p className="text-sm text-muted-foreground">Configure church teams and assign Team Leads.</p>
           </div>
-          <Button onClick={handleOpenCreate} className="bg-zinc-900 hover:bg-zinc-800 text-white gap-1.5 h-9 text-xs">
-            <Plus className="w-3.5 h-3.5" />
+          <Button onClick={handleOpenCreate} className="bg-primary hover:bg-primary-hover text-white gap-1.5 h-9 text-xs">
+            <Plus className="w-4 h-4" />
             <span>New Team</span>
           </Button>
         </header>
 
         <div className="space-y-4">
-        <Card className="rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950 shadow-2xs overflow-hidden">
+        <Card className="rounded-xl border border-zinc-200/80 bg-card overflow-hidden">
           <CardContent className="p-0">
             {/* Mobile Ministries Card List */}
             <div className="sm:hidden divide-y divide-border">
@@ -260,13 +260,13 @@ export default function TeamManagementPage() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="break-words font-semibold text-foreground text-sm">{m.name}</span>
-                          <span className="font-mono text-[11px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+                          <span className="font-mono text-xs font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
                             {m.code}
                           </span>
                         </div>
                       </div>
 
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                         m.is_active ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"
                       }`}>
                         {m.is_active ? "Active" : "Inactive"}
@@ -275,26 +275,26 @@ export default function TeamManagementPage() {
 
                     {/* Team Leads Info */}
                     <div className="text-xs space-y-1">
-                      <div className="flex items-center gap-1 text-zinc-500 text-[11px]">
+                      <div className="flex items-center gap-1 text-zinc-500 text-xs">
                         <Users className="w-3 h-3" />
                         <span>Team Leads ({leadNames.length}):</span>
                       </div>
-                      <p className="font-medium text-zinc-800 dark:text-zinc-200">
+                      <p className="font-medium text-zinc-800">
                         {leadNames.length > 0 ? leadNames.join(", ") : "None assigned"}
                       </p>
                     </div>
 
                     {/* Budget Info */}
-                    <div className="p-2 rounded bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 text-xs space-y-1">
-                      <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                    <div className="p-2 rounded bg-zinc-50 border border-zinc-200/60 text-xs space-y-1">
+                      <div className="flex items-center justify-between text-xs text-zinc-500">
                         <span>{currentCalendarYear} Budget:</span>
-                        <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                        <span className="font-mono font-semibold text-zinc-900">
                           {currentBudget ? formatCurrency(currentBudget.amount) : "Not set"}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                      <div className="flex items-center justify-between text-xs text-zinc-500">
                         <span>YTD Claims Spent:</span>
-                        <span className="font-mono font-medium text-zinc-700 dark:text-zinc-300">
+                        <span className="tabular-nums font-medium text-zinc-700">
                           {formatCurrency(spending.totalAmount)}
                         </span>
                       </div>
@@ -380,10 +380,10 @@ export default function TeamManagementPage() {
 
                     return (
                       <tr key={m.id} className="hover:bg-muted/40">
-                        <td className="py-3.5 px-4 font-mono font-bold text-foreground">{m.code}</td>
+                        <td className="py-3.5 px-4 font-mono font-semibold text-foreground">{m.code}</td>
                         <td className="py-3.5 px-4 font-semibold text-foreground">
                           <div>{m.name}</div>
-                          {m.description && <div className="text-[11px] text-muted-foreground line-clamp-1">{m.description}</div>}
+                          {m.description && <div className="text-xs text-muted-foreground line-clamp-1">{m.description}</div>}
                         </td>
                         <td className="py-3.5 px-4 text-muted-foreground max-w-xs">
                           {leadNames.length > 0 ? (
@@ -391,7 +391,7 @@ export default function TeamManagementPage() {
                               {leadNames.map((name, idx) => (
                                 <span
                                   key={idx}
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 text-[10px] font-medium"
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-800 text-xs font-medium"
                                 >
                                   {name}
                                 </span>
@@ -404,8 +404,8 @@ export default function TeamManagementPage() {
                         <td className="py-3.5 px-4 min-w-[200px]">
                           {currentBudget ? (
                             <div className="space-y-1">
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="font-semibold text-zinc-900">
                                   {formatCurrency(currentBudget.amount)}
                                 </span>
                                 <span className="text-zinc-500">
@@ -413,7 +413,7 @@ export default function TeamManagementPage() {
                                 </span>
                               </div>
                               {pct !== null && (
-                                <div className="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-1.5 overflow-hidden">
+                                <div className="w-full bg-zinc-200 rounded-full h-1.5 overflow-hidden">
                                   <div
                                     className={`h-1.5 rounded-full ${
                                       pct > 90 ? "bg-red-500" : pct > 75 ? "bg-amber-500" : "bg-emerald-500"
@@ -424,13 +424,13 @@ export default function TeamManagementPage() {
                               )}
                             </div>
                           ) : (
-                            <div className="text-zinc-400 text-[11px]">
+                            <div className="text-zinc-400 text-xs">
                               <span>Not configured &middot; Spent: {formatCurrency(spending.totalAmount)}</span>
                             </div>
                           )}
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                             m.is_active ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"
                           }`}>
                             {m.is_active ? "Active" : "Inactive"}
@@ -520,7 +520,7 @@ export default function TeamManagementPage() {
               className="h-8 text-xs"
             />
 
-            <div className="max-h-60 overflow-y-auto border border-zinc-200 dark:border-zinc-800 rounded-lg divide-y divide-zinc-100 dark:divide-zinc-800">
+            <div className="max-h-60 overflow-y-auto border border-zinc-200 rounded-lg divide-y divide-zinc-100">
               {profiles
                 .filter(
                   (p) =>
@@ -534,13 +534,13 @@ export default function TeamManagementPage() {
                   return (
                     <label
                       key={p.id}
-                      className={`flex items-center justify-between p-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-900 cursor-pointer transition-colors ${
-                        isChecked ? "bg-indigo-50/50 dark:bg-indigo-950/20" : ""
+                      className={`flex items-center justify-between p-2.5 hover:bg-zinc-50 cursor-pointer transition-colors ${
+                        isChecked ? "bg-indigo-50/50 " : ""
                       }`}
                     >
                       <div className="min-w-0 pr-2">
-                        <div className="font-semibold text-zinc-900 dark:text-zinc-100">{p.full_name}</div>
-                        <div className="text-[11px] text-zinc-500 truncate">{p.email}</div>
+                        <div className="font-semibold text-zinc-900">{p.full_name}</div>
+                        <div className="text-xs text-zinc-500 truncate">{p.email}</div>
                       </div>
                       <input
                         type="checkbox"
@@ -552,13 +552,13 @@ export default function TeamManagementPage() {
                             setSelectedTeamLeadIds(selectedTeamLeadIds.filter((id) => id !== p.id));
                           }
                         }}
-                        className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-600 size-4"
+                        className="rounded border-zinc-300 text-indigo-600 size-4"
                       />
                     </label>
                   );
                 })}
             </div>
-            <div className="text-[11px] text-zinc-500">
+            <div className="text-xs text-zinc-500">
               Selected: <strong className="text-zinc-900">{selectedTeamLeadIds.length}</strong> team lead(s)
             </div>
           </div>
@@ -627,32 +627,32 @@ export default function TeamManagementPage() {
               const remaining = bAmount - sp.totalAmount;
               const pct = bAmount > 0 ? Math.round((sp.totalAmount / bAmount) * 100) : 0;
               return (
-                <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                  <div className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
+                <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 space-y-2">
+                  <div className="text-xs font-semibold text-zinc-700">
                     {budgetYear} Spending vs. Budget Analysis:
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-100">
-                      <div className="text-[10px] text-zinc-400">Claims Incurred</div>
-                      <div className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                    <div className="p-1.5 rounded bg-card border border-zinc-100">
+                      <div className="text-xs text-zinc-400">Claims Incurred</div>
+                      <div className="font-mono font-semibold text-zinc-900">
                         {sp.claimCount} claims
                       </div>
                     </div>
-                    <div className="p-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-100">
-                      <div className="text-[10px] text-zinc-400">Total Spent</div>
-                      <div className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                    <div className="p-1.5 rounded bg-card border border-zinc-100">
+                      <div className="text-xs text-zinc-400">Total Spent</div>
+                      <div className="tabular-nums font-semibold text-zinc-900">
                         {formatCurrency(sp.totalAmount)}
                       </div>
                     </div>
-                    <div className="p-1.5 rounded bg-white dark:bg-zinc-950 border border-zinc-100">
-                      <div className="text-[10px] text-zinc-400">Remaining</div>
-                      <div className={`font-mono font-bold ${remaining < 0 ? "text-red-600" : "text-emerald-600"}`}>
+                    <div className="p-1.5 rounded bg-card border border-zinc-100">
+                      <div className="text-xs text-zinc-400">Remaining</div>
+                      <div className={`font-mono font-semibold ${remaining < 0 ? "text-red-600" : "text-emerald-600"}`}>
                         {formatCurrency(remaining)}
                       </div>
                     </div>
                   </div>
                   {bAmount > 0 && (
-                    <div className="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-1.5 overflow-hidden">
+                    <div className="w-full bg-zinc-200 rounded-full h-1.5 overflow-hidden">
                       <div
                         className={`h-1.5 rounded-full ${
                           pct > 90 ? "bg-red-500" : pct > 75 ? "bg-amber-500" : "bg-emerald-500"
@@ -704,7 +704,7 @@ export default function TeamManagementPage() {
                 <Input
                   value={formData.code}
                   onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                  className="font-mono font-bold"
+                  className="font-mono font-semibold"
                   placeholder="CODE"
                   required
                 />
@@ -741,7 +741,7 @@ export default function TeamManagementPage() {
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                className="rounded text-zinc-900 focus:ring-zinc-900 accent-zinc-900"
+                className="rounded text-zinc-900 accent-zinc-900"
               />
               <span className="font-semibold text-foreground">Team Active & Available in Claim Forms</span>
             </label>
@@ -752,7 +752,7 @@ export default function TeamManagementPage() {
             <Button variant="outline" onClick={() => { setIsCreating(false); setEditingMin(null); }} disabled={isSaving}>
               Cancel
             </Button>
-            <Button onClick={handleSave} loading={isSaving} disabled={isSaving} className="bg-zinc-900 hover:bg-zinc-800 text-white">
+            <Button onClick={handleSave} loading={isSaving} disabled={isSaving} className="bg-primary hover:bg-primary-hover text-white">
               {isSaving ? "Saving..." : isCreating ? "Create Team" : "Save Changes"}
             </Button>
           </DialogFooter>

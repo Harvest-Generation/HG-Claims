@@ -240,7 +240,7 @@ export default function FinanceBatchDetailPage() {
     <AppLayout>
       <div className="space-y-5">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-200/80 dark:border-zinc-800">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-200/80">
           <div className="flex items-center gap-3">
             <Link href="/finance/batches">
               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -249,11 +249,11 @@ export default function FinanceBatchDetailPage() {
             </Link>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
+                <h1 className="text-xl font-semibold font-mono text-zinc-900">
                   {batch.batch_number}
                 </h1>
                 <Badge
-                  className={`text-[10px] ${
+                  className={`text-xs ${
                     batch.status === "SETTLED"
                       ? "bg-emerald-600 text-white"
                       : batch.status === "VOIDED" || batch.status === "REJECTED"
@@ -284,7 +284,7 @@ export default function FinanceBatchDetailPage() {
                 onClick={handleDownloadXls}
                 className="h-8 text-xs gap-1.5"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-4 h-4" />
                 <span>Download Alliance Bank .xls (BIFF8)</span>
               </Button>
             )}
@@ -297,7 +297,7 @@ export default function FinanceBatchDetailPage() {
                 onClick={() => setConfirmCompletionOpen(true)}
                 className="h-8 bg-emerald-700 hover:bg-emerald-800 text-white text-xs gap-1.5 font-semibold"
               >
-                {!busy && <CheckCircle2 className="w-3.5 h-3.5" />}
+                {!busy && <CheckCircle2 className="w-4 h-4" />}
                 <span>Confirm payment completion</span>
               </Button>
             )}
@@ -312,7 +312,7 @@ export default function FinanceBatchDetailPage() {
                 }}
                 className="h-8 text-xs gap-1.5"
               >
-                <UploadCloud className="w-3.5 h-3.5" />
+                <UploadCloud className="w-4 h-4" />
                 <span>Record Bank Upload</span>
               </Button>
             )}
@@ -327,7 +327,7 @@ export default function FinanceBatchDetailPage() {
                 }}
                 className="h-8 text-xs text-rose-600 border-rose-200 hover:bg-rose-50 gap-1.5"
               >
-                <Ban className="w-3.5 h-3.5" />
+                <Ban className="w-4 h-4" />
                 <span>Void & Release Claims</span>
               </Button>
             )}
@@ -345,44 +345,44 @@ export default function FinanceBatchDetailPage() {
 
         {/* Batch Metadata Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-white">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+          <div className="p-3.5 rounded-xl border border-zinc-200 bg-card">
+            <span className="text-xs font-semibold text-zinc-400 block">
               Source Claims
             </span>
-            <span className="text-lg font-bold text-zinc-900 tabular-nums">
+            <span className="text-lg font-semibold text-zinc-900 tabular-nums">
               {batch.claim_count}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-white">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+          <div className="p-3.5 rounded-xl border border-zinc-200 bg-card">
+            <span className="text-xs font-semibold text-zinc-400 block">
               Bank Transfer Rows
             </span>
-            <span className="text-lg font-bold text-zinc-900 tabular-nums">
+            <span className="text-lg font-semibold text-zinc-900 tabular-nums">
               {batch.transfer_count}
             </span>
           </div>
 
           <div className="p-3.5 rounded-xl border border-zinc-200 bg-accent text-accent-foreground">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+            <span className="text-xs font-semibold text-zinc-400 block">
               Frozen Total (MYR)
             </span>
-            <span className="text-lg font-bold font-mono text-primary tabular-nums">
+            <span className="text-lg font-semibold tabular-nums text-primary">
               {formatCurrency(batch.total_amount)}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-white">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
+          <div className="p-3.5 rounded-xl border border-zinc-200 bg-card">
+            <span className="text-xs font-semibold text-zinc-400 block">
               Export SHA-256 / Bank Ref
             </span>
-            <span className="text-[11px] font-mono text-zinc-700 block truncate">
+            <span className="text-xs font-mono text-zinc-700 block truncate">
               {batch.exported_file_hash_sha256
                 ? `SHA256: ${batch.exported_file_hash_sha256.slice(0, 16)}...`
                 : "Not exported yet"}
             </span>
             {batch.bank_upload_reference && (
-              <span className="text-[10px] font-mono text-emerald-700 block truncate mt-0.5">
+              <span className="text-xs font-mono text-emerald-700 block truncate mt-0.5">
                 Bank Portal Ref: {batch.bank_upload_reference}
               </span>
             )}
@@ -390,22 +390,22 @@ export default function FinanceBatchDetailPage() {
         </div>
 
         {/* Payment Instructions & Reconciliation Table */}
-        <Card className="border-zinc-200/80 shadow-2xs overflow-hidden">
+        <Card className="border-zinc-200/80 overflow-hidden">
           <CardHeader className="py-3 px-4 bg-zinc-50 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <FileSpreadsheet className="w-4 h-4 text-zinc-700" />
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
+              <CardTitle className="text-xs font-semibold text-zinc-900">
                 Frozen Payment Instructions (Sheet1 Rows)
               </CardTitle>
             </div>
             <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4 text-zinc-400" />
               <input
                 type="text"
                 placeholder="Search voucher (e.g. P260001), beneficiary, claim #..."
                 value={instructionSearch}
                 onChange={(e) => setInstructionSearch(e.target.value)}
-                className="h-7 w-full pl-8 pr-2.5 text-xs rounded-md border border-zinc-200 bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                className="h-7 w-full pl-8 pr-2.5 text-xs rounded-md border border-zinc-200 bg-card"
               />
             </div>
           </CardHeader>
@@ -424,22 +424,22 @@ export default function FinanceBatchDetailPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-mono text-xs text-zinc-400">#{inst.line_order}</span>
-                        <span className="inline-flex items-center gap-1 bg-zinc-100 px-2 py-0.5 rounded font-mono font-bold text-xs text-zinc-900">
+                        <span className="inline-flex items-center gap-1 bg-zinc-100 px-2 py-0.5 rounded font-mono font-semibold text-xs text-zinc-900">
                           <Hash className="w-3 h-3 text-zinc-400" />
                           {inst.payment_description}
                         </span>
                       </div>
                       <p className="font-semibold text-xs text-zinc-900">{inst.beneficiary_name}</p>
-                      <p className="font-mono text-[11px] text-zinc-600">
+                      <p className="font-mono text-xs text-zinc-600">
                         {inst.beneficiary_bank_code} &middot; {maskBankAccountNumber(inst.beneficiary_account_number)}
                       </p>
                     </div>
                     <div className="text-right">
-                      <span className="font-mono font-bold text-sm text-zinc-900 tabular-nums block">
+                      <span className="tabular-nums font-semibold text-sm text-zinc-900 block">
                         {formatCurrency(inst.amount)}
                       </span>
                       <Badge
-                        className={`text-[10px] mt-0.5 ${
+                        className={`text-xs mt-0.5 ${
                           inst.status === "PAID"
                             ? "bg-emerald-600 text-white"
                             : inst.status === "FAILED" || inst.status === "VOIDED"
@@ -458,7 +458,7 @@ export default function FinanceBatchDetailPage() {
                         <Link
                           key={ic.id}
                           href={`/finance/claims/${ic.claim_id}`}
-                          className="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono text-[10px] text-zinc-800"
+                          className="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono text-xs text-zinc-800"
                         >
                           {ic.claim?.claim_number || ic.claim_id.slice(0, 8)}
                         </Link>
@@ -480,7 +480,7 @@ export default function FinanceBatchDetailPage() {
                         }}
                         className="flex-1 h-8 text-xs bg-emerald-700 hover:bg-emerald-800 text-white gap-1"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <CheckCircle2 className="w-4 h-4" />
                         <span>Confirm Payment Completion</span>
                       </Button>
                       <Button
@@ -496,7 +496,7 @@ export default function FinanceBatchDetailPage() {
                         }}
                         className="flex-1 h-8 text-xs text-rose-600 border-rose-200 hover:bg-rose-50 gap-1"
                       >
-                        <XCircle className="w-3.5 h-3.5" />
+                        <XCircle className="w-4 h-4" />
                         <span>Failed</span>
                       </Button>
                     </div>
@@ -509,7 +509,7 @@ export default function FinanceBatchDetailPage() {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-zinc-50/40 border-b border-zinc-100 text-zinc-400 text-[10px] font-semibold uppercase tracking-wider">
+                  <tr className="bg-zinc-50/40 border-b border-zinc-100 text-zinc-400 text-xs font-semibold">
                     <th className="py-2.5 px-3">#</th>
                     <th className="py-2.5 px-3">Payment Desc</th>
                     <th className="py-2.5 px-3">Beneficiary Name</th>
@@ -527,7 +527,7 @@ export default function FinanceBatchDetailPage() {
                       <td className="py-3 px-3 font-mono text-zinc-400">
                         {inst.line_order}
                       </td>
-                      <td className="py-3 px-3 font-mono font-bold text-zinc-900">
+                      <td className="py-3 px-3 font-mono font-semibold text-zinc-900">
                         <span className="inline-flex items-center gap-1 bg-zinc-100 px-2 py-0.5 rounded">
                           <Hash className="w-3 h-3 text-zinc-400" />
                           {inst.payment_description}
@@ -543,7 +543,7 @@ export default function FinanceBatchDetailPage() {
                         <div className="font-mono font-semibold text-zinc-900">
                           {inst.beneficiary_bank_code}
                         </div>
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-xs text-zinc-400">
                           {inst.beneficiary_bank_name}
                         </div>
                       </td>
@@ -553,7 +553,7 @@ export default function FinanceBatchDetailPage() {
                             <Link
                               key={ic.id}
                               href={`/finance/claims/${ic.claim_id}`}
-                              className="inline-flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono text-[10px] text-zinc-800"
+                              className="inline-flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono text-xs text-zinc-800"
                             >
                               <span>{ic.claim?.claim_number || ic.claim_id.slice(0, 8)}</span>
                               {ic.claim?.total_amount != null && (
@@ -565,13 +565,13 @@ export default function FinanceBatchDetailPage() {
                           ))}
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-zinc-900 tabular-nums">
+                      <td className="py-3 px-3 text-right tabular-nums font-semibold text-zinc-900">
                         {formatCurrency(inst.amount)}
                       </td>
                       <td className="py-3 px-3 text-center">
                         <div>
                           <Badge
-                            className={`text-[10px] ${
+                            className={`text-xs ${
                               inst.status === "PAID"
                                 ? "bg-emerald-600 text-white"
                                 : inst.status === "FAILED" ||
@@ -584,12 +584,12 @@ export default function FinanceBatchDetailPage() {
                           </Badge>
                         </div>
                         {inst.bank_reference && (
-                          <div className="text-[10px] font-mono text-emerald-700 mt-0.5">
+                          <div className="text-xs font-mono text-emerald-700 mt-0.5">
                             Ref: {inst.bank_reference}
                           </div>
                         )}
                         {inst.failure_reason && (
-                          <div className="text-[10px] text-rose-600 mt-0.5 max-w-[160px] mx-auto truncate">
+                          <div className="text-xs text-rose-600 mt-0.5 max-w-[160px] mx-auto truncate">
                             {inst.failure_reason}
                           </div>
                         )}
@@ -610,7 +610,7 @@ export default function FinanceBatchDetailPage() {
                                       outcome: "PAID",
                                     });
                                   }}
-                                  className="h-7 text-[11px] bg-emerald-700 hover:bg-emerald-800 text-white gap-1 px-2"
+                                  className="h-7 text-xs bg-emerald-700 hover:bg-emerald-800 text-white gap-1 px-2"
                                 >
                                   <CheckCircle2 className="w-3 h-3" />
                                   <span>Confirm Payment Completion</span>
@@ -626,7 +626,7 @@ export default function FinanceBatchDetailPage() {
                                       outcome: "FAILED",
                                     });
                                   }}
-                                  className="h-7 text-[11px] text-rose-600 border-rose-200 hover:bg-rose-50 gap-1 px-2"
+                                  className="h-7 text-xs text-rose-600 border-rose-200 hover:bg-rose-50 gap-1 px-2"
                                 >
                                   <XCircle className="w-3 h-3" />
                                   <span>Failed</span>
@@ -634,7 +634,7 @@ export default function FinanceBatchDetailPage() {
                               </>
                             )}
                           {!isFinanceOrAdmin && (
-                            <span className="text-zinc-400 text-[11px] italic pr-2">
+                            <span className="text-zinc-400 text-xs italic pr-2">
                               Audit view
                             </span>
                           )}
@@ -726,7 +726,7 @@ export default function FinanceBatchDetailPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-500">Transfer Amount:</span>
-                  <strong className="font-mono text-zinc-900">
+                  <strong className="tabular-nums text-zinc-900">
                     {formatCurrency(reconcileTarget.instruction.amount)}
                   </strong>
                 </div>
@@ -773,7 +773,7 @@ export default function FinanceBatchDetailPage() {
                     className="h-9 text-xs"
                     required
                   />
-                  <p className="text-[11px] text-zinc-500 pt-1">
+                  <p className="text-xs text-zinc-500 pt-1">
                     Marking this transfer failed will release its{" "}
                     {reconcileTarget.instruction.claim_count} linked claim(s)
                     from this batch so their banking details can be corrected
@@ -821,7 +821,7 @@ export default function FinanceBatchDetailPage() {
             <DialogTitle>Void Reimbursement Batch & Release Claims</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 my-2 text-xs">
-            <p className="text-zinc-600 leading-relaxed">
+            <p className="text-zinc-600">
               Voiding <strong>{batch.batch_number}</strong> permanently cancels
               this batch and releases all {batch.claim_count} linked claim(s)
               back into the eligible reimbursement queue. If the <code>.xls</code>{" "}

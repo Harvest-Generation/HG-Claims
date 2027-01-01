@@ -88,9 +88,9 @@ export function PaymentModal({
 
       <div className="space-y-4 my-2">
         {/* Payee Snapshot Details Card */}
-        <div className="rounded-xl bg-zinc-50 p-3 text-xs border border-zinc-200 dark:bg-zinc-800/60 dark:border-zinc-700 space-y-2">
-          <span className="font-semibold text-zinc-900 dark:text-zinc-100 block mb-0.5">Payment Beneficiary:</span>
-          <div className="grid grid-cols-2 gap-2 text-zinc-700 dark:text-zinc-300">
+        <div className="rounded-xl bg-zinc-50 p-3 text-xs border border-zinc-200 space-y-2">
+          <span className="font-semibold text-zinc-900 block mb-0.5">Payment Beneficiary:</span>
+          <div className="grid grid-cols-2 gap-2 text-zinc-700">
             <div>Claimant / Payee: <strong>{claimantName}</strong></div>
             <div>Submitted By: <strong>{submitterName}</strong></div>
             {claim.claimant_email && <div>Email: <span className="font-mono">{claim.claimant_email}</span></div>}
@@ -98,13 +98,13 @@ export function PaymentModal({
           </div>
 
           {(claim.bank_name || claim.bank_account_number) && (
-            <div className="pt-2 mt-1 border-t border-zinc-200 dark:border-zinc-700 flex items-center justify-between bg-emerald-50/70 dark:bg-emerald-950/30 p-2.5 rounded-lg">
+            <div className="pt-2 mt-1 border-t border-zinc-200 flex items-center justify-between bg-emerald-50/70 p-2.5 rounded-lg">
               <div className="space-y-0.5">
-                <span className="text-[10px] uppercase font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
+                <span className="text-xs font-semibold text-emerald-800 flex items-center gap-1">
                   <Landmark className="w-3 h-3" /> Reimbursement Bank Account
                 </span>
-                <p className="font-semibold text-zinc-900 dark:text-zinc-100">{claim.bank_name || "Bank unspecified"}</p>
-                <p className="font-mono text-emerald-900 dark:text-emerald-300 font-bold tracking-wider text-xs">
+                <p className="font-semibold text-zinc-900">{claim.bank_name || "Bank unspecified"}</p>
+                <p className="font-mono text-emerald-900 font-semibold text-xs">
                   {claim.bank_account_number || "-"}
                 </p>
               </div>
@@ -113,10 +113,10 @@ export function PaymentModal({
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-7 text-xs gap-1 border-emerald-300 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:text-emerald-300"
+                  className="h-7 text-xs gap-1 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
                   onClick={handleCopyAccount}
                 >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                   <span>{copied ? "Copied" : "Copy"}</span>
                 </Button>
               )}
@@ -127,8 +127,8 @@ export function PaymentModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Payment Date */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+            <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1">
+              <Calendar className="w-4 h-4 text-zinc-400" />
               Payment Date *
             </label>
             <Input
@@ -141,8 +141,8 @@ export function PaymentModal({
 
           {/* Payment Method */}
           <div className="space-y-1">
-            <label htmlFor="claims-select-1" className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
-              <CreditCard className="w-3.5 h-3.5 text-zinc-400" />
+            <label htmlFor="claims-select-1" className="text-xs font-semibold text-zinc-700 flex items-center gap-1">
+              <CreditCard className="w-4 h-4 text-zinc-400" />
               Payment Method *
             </label>
             <Select id="claims-select-1"
@@ -160,8 +160,8 @@ export function PaymentModal({
 
           {/* Payment Reference */}
           <div className="sm:col-span-2 space-y-1">
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
-              <Hash className="w-3.5 h-3.5 text-zinc-400" />
+            <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1">
+              <Hash className="w-4 h-4 text-zinc-400" />
               Payment Transaction Reference *
             </label>
             <Input
@@ -175,7 +175,7 @@ export function PaymentModal({
 
           {/* Internal Notes */}
           <div className="sm:col-span-2 space-y-1">
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+            <label className="text-xs font-semibold text-zinc-700">
               Finance Notes
             </label>
             <Input
@@ -198,7 +198,7 @@ export function PaymentModal({
           onClick={handleConfirm}
           loading={loading}
           disabled={loading || !paymentRef.trim()}
-          className="bg-zinc-900 hover:bg-zinc-800 text-white"
+          className="bg-primary hover:bg-primary-hover text-white"
         >
           {loading ? "Processing..." : "Confirm & Confirm Payment Completion"}
         </Button>
