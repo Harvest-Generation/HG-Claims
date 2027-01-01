@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { XCircle } from "lucide-react";
 import {
   Dialog,
   DialogHeader,
@@ -32,9 +31,7 @@ export function RejectModal({
 
   const handleConfirm = async () => {
     if (!reason.trim() || reason.trim().length < 3) {
-      setError(
-        "Please provide a mandatory explanation for rejecting this claim.",
-      );
+      setError("Give a reason.");
       return;
     }
     setError("");
@@ -45,46 +42,31 @@ export function RejectModal({
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onCancel()}>
       <DialogHeader>
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
-            <XCircle className="w-5 h-5" />
-          </div>
-          <div>
-            <DialogTitle>Reject Expense Claim</DialogTitle>
-            <DialogDescription>
-              Claim {claimNumber || ""} will be permanently marked as Rejected.
-            </DialogDescription>
-          </div>
-        </div>
+        <DialogTitle>Reject {claimNumber || "claim"}?</DialogTitle>
+        <DialogDescription>
+          This is final. To ask for changes, use Return instead.
+        </DialogDescription>
       </DialogHeader>
 
-      <div className="space-y-4 my-2">
-        <div className="rounded-lg bg-red-50 p-3 text-xs text-red-900 border border-red-200">
-          Rejecting a claim stops the approval workflow and renders it
-          read-only. Provide a clear reason so the claimant understands the
-          church policy decision.
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="reject-claim-reason" className="text-sm font-medium">
-            Reason for Rejection *
+      <div className="mt-4">
+        <div className="space-y-2">
+          <label htmlFor="reject-claim-reason" className="block text-sm font-medium">
+            Reason
           </label>
           <Textarea
             id="reject-claim-reason"
             aria-invalid={!!error}
             aria-describedby={error ? "reject-claim-error" : undefined}
             rows={4}
-            placeholder="Explain why this claim cannot be approved."
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="text-sm"
             required
           />
           {error && (
             <p
               id="reject-claim-error"
               role="alert"
-              className="text-sm text-red-600"
+              className="text-sm text-destructive"
             >
               {error}
             </p>
@@ -95,7 +77,6 @@ export function RejectModal({
       <DialogFooter>
         <Button
           variant="outline"
-          className="min-h-11"
           onClick={onCancel}
           disabled={loading}
         >
@@ -105,7 +86,7 @@ export function RejectModal({
           onClick={handleConfirm}
           loading={loading}
           disabled={loading || !reason.trim()}
-          className="min-h-11 bg-red-600 hover:bg-red-700 text-white"
+          variant="destructive"
         >
           {loading ? "Rejecting..." : "Confirm Rejection"}
         </Button>

@@ -6,9 +6,10 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { ClaimDetailView } from "@/components/claims/ClaimDetailView";
 import { claimsClient, workspaceStore } from "@/lib/domains";
 import { Claim } from "@/lib/types/database";
-import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import {
+  ClaimLoading,
+  ClaimNotFound,
+} from "@/components/claims/ClaimPageState";
 
 export default function ApprovalDetailPage() {
   const params = useParams();
@@ -49,9 +50,7 @@ export default function ApprovalDetailPage() {
   if (loading) {
     return (
       <AppLayout>
-        <div className="flex items-center justify-center py-24">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
-        </div>
+        <ClaimLoading />
       </AppLayout>
     );
   }
@@ -59,13 +58,7 @@ export default function ApprovalDetailPage() {
   if (!claim) {
     return (
       <AppLayout>
-        <div className="max-w-md mx-auto py-24 text-center space-y-4">
-          <AlertCircle className="w-12 h-12 text-slate-400 mx-auto" />
-          <h2 className="text-lg font-semibold text-slate-800">Claim Not Found</h2>
-          <Link href="/approvals">
-            <Button size="sm" variant="outline">Back to Approvals Inbox</Button>
-          </Link>
-        </div>
+        <ClaimNotFound back={{ href: "/approvals", label: "To approve" }} />
       </AppLayout>
     );
   }

@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils/cn";
 
 interface DialogProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  /** Leave out for a dialog that must be completed. */
+  onOpenChange?: (open: boolean) => void;
   children: React.ReactNode;
 }
 
@@ -38,7 +39,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
         event.defaultPrevented ||
         (event.target instanceof Element && event.target.closest("[data-themed-select-content]"))
       ) return;
-      if (event.key === "Escape") close.current(false);
+      if (event.key === "Escape") close.current?.(false);
       if (event.key !== "Tab") return;
       const elements = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]') || []).filter(element => element.tabIndex >= 0 && element.getClientRects().length);
       const first = elements[0];
@@ -65,18 +66,20 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
       <div
         data-state={state}
         className="scrim fixed inset-0 bg-zinc-950/40"
-        onClick={() => onOpenChange(false)}
+        onClick={() => onOpenChange?.(false)}
       />
       <div ref={panel} data-state={state} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="sheet relative z-50 max-h-[calc(100svh-2.5rem)] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-card-foreground shadow-2xl sm:max-h-[88svh] sm:max-w-lg sm:rounded-2xl sm:p-6">
-        <button
-          type="button"
-          onClick={() => onOpenChange(false)}
-          className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="Close dialog"
-        >
-          <X className="h-5 w-5" />
-          <span className="sr-only">Close</span>
-        </button>
+        {onOpenChange && (
+          <button
+            type="button"
+            onClick={() => onOpenChange?.(false)}
+            className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Close dialog"
+          >
+            <X className="h-5 w-5" />
+            <span className="sr-only">Close</span>
+          </button>
+        )}
         <DialogTitleContext.Provider value={titleId}>{open ? children : content.current}</DialogTitleContext.Provider>
       </div>
     </div>

@@ -1,12 +1,23 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { BrandLogo } from "@/components/BrandLogo";
+import { AuthShell } from "@/components/layout/AuthShell";
+import { buttonVariants } from "@/components/ui/button";
 
 export function AccountRecovery() {
-  return <main className="auth-page"><div className="auth-content">
-    <BrandLogo className="mb-8" />
-    <h1 className="text-2xl font-semibold mb-3">Account access</h1>
-    <p className="text-sm text-zinc-600">Use the password recovery form to regain access to your account.</p>
-    <Link href="/login" className="inline-flex items-center gap-2 text-sm text-emerald-700 font-medium mt-6"><ArrowLeft className="h-4 w-4" />Back to sign in</Link>
-  </div></main>;
+  return (
+    <AuthShell>
+        <h1 className="page-title">Account access</h1>
+        <Link
+          href="/forgot-password"
+          className={buttonVariants({ size: "lg", className: "mt-8 w-full" })}
+        >
+          Reset password
+        </Link>
+        <Link
+          href="/login"
+          className="mt-4 inline-flex min-h-11 items-center rounded font-medium text-muted-foreground hover:text-foreground"
+        >
+          Back to sign in
+        </Link>
+    </AuthShell>
+  );
 }

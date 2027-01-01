@@ -1,27 +1,13 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
-import {
-  Plus,
-  Trash2,
-  Copy,
-  UploadCloud,
-  FileText,
-  Image as ImageIcon,
-  File,
-  Eye,
-  X,
-  Camera,
-  RefreshCw,
-} from "lucide-react";
+import { Camera, FileText, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { needsBeneficiary } from "@/lib/claims-v2";
 import { Select } from "@/components/ui/select";
 import { ExpenseCategory, ClaimAttachment } from "@/lib/types/database";
-import { formatCurrency, formatFileSize } from "@/lib/utils/formatters";
-import { calculateTotalAmount } from "@/lib/utils/calculations";
 import { saveReceipt } from "@/lib/data/receipts";
 
 const ReceiptViewerModal = dynamic(
@@ -76,6 +62,7 @@ interface ExpenseReceiptCardProps {
   isUploading: boolean;
   isDragOver: boolean;
   uploadError?: string;
+  previewUrl?: string;
   hasRetryableFile?: boolean;
   maxFileSizeMb: number;
   onUpdateField: (
@@ -94,15 +81,20 @@ interface ExpenseReceiptCardProps {
   registerCameraInput: (index: number, el: HTMLInputElement | null) => void;
   triggerFileInput: (index: number) => void;
   triggerCameraInput: (index: number) => void;
-  cardRef?: (el: HTMLDivElement | null) => void;
+  cardRef?: (el: HTMLElement | null) => void;
 }
 
-function getFileIcon(mime: string, name: string) {
-  if (mime?.includes("pdf") || name?.endsWith(".pdf"))
-    return <FileText className="w-5 h-5 text-rose-600 shrink-0" />;
-  if (mime?.startsWith("image/") || name?.match(/\.(jpg|jpeg|png)$/i))
-    return <ImageIcon className="w-5 h-5 text-emerald-600 shrink-0" />;
-  return <File className="w-5 h-5 text-zinc-500 shrink-0" />;
+/** The attached image itself, or a plain file mark for documents. */
+function ReceiptThumb({ url, mime }: { url?: string; mime: string }) {
+  return (
+    <span className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-zinc-500">
+      {url && mime?.startsWith("image/") ? (
+        <img src={url} alt="" className="size-full object-cover" />
+      ) : (
+        <FileText aria-hidden="true" className="size-6" strokeWidth={1.5} />
+      )}
+    </span>
+  );
 }
 
 const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
@@ -114,6 +106,7 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
   isUploading,
   isDragOver,
   uploadError,
+  previewUrl,
   hasRetryableFile,
   maxFileSizeMb,
   onUpdateField,
@@ -136,33 +129,43 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
   const showBeneficiary = needsBeneficiary(selectedCategory);
 
   return (
-    <div
+    <section
       ref={cardRef}
       data-testid={`expense-item-${index + 1}`}
-      className="expense-item-card rounded-xl border border-zinc-200 bg-card p-4 sm:p-5 transition-colors hover:border-zinc-300 space-y-4"
+      aria-labelledby={`expense-${index}-title`}
+      className="expense-item-card scroll-mt-8 space-y-5"
     >
-      {/* 0. Card Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800">
-            {index + 1}
-          </span>
-          <h3 className="text-sm font-semibold text-zinc-900">
-            Expense Item {index + 1}
-          </h3>
-        </div>
-        <span className="text-xs text-zinc-500">
-          {item.attachment ? "Receipt attached" : "Attach receipt below"}
-        </span>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <h2 id={`expense-${index}-title`} className="section-title">
+          Expense {index + 1}
+        </h2>
+        {!disabled && (
+          <div className="-mr-2 flex">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => onDuplicate(index)}
+              className="px-2 font-medium text-muted-foreground"
+              aria-label={`Duplicate expense ${index + 1}`}
+            >
+              Duplicate
+            </Button>
+            {canDelete && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => onDelete(index)}
+                className="px-2 font-medium text-muted-foreground hover:text-destructive"
+                aria-label={`Remove expense ${index + 1}`}
+              >
+                Remove
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* 1. Receipt / Invoice Upload Section (Prominent at Top) */}
-      <div className="receipt-upload-section space-y-2">
-        <label className="text-xs font-medium text-zinc-700 block">
-          Receipt / Invoice Upload
-        </label>
-
-        {/* Hidden inputs for file selection and mobile camera */}
+      <div>
         <input
           type="file"
           ref={(el) => registerFileInput(index, el)}
@@ -180,82 +183,85 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
         />
 
         {item.attachment ? (
-          /* Attached Receipt Preview Card */
-          <div className="flex items-center justify-between p-3 rounded-lg border border-emerald-200 bg-emerald-50/40 text-xs">
-            <div className="flex items-center gap-3 min-w-0 pr-2">
-              <div className="h-9 w-9 rounded-md bg-card flex items-center justify-center shrink-0 border border-emerald-100">
-                {getFileIcon(
-                  item.attachment.mime_type,
-                  item.attachment.original_filename,
+          <div className="flex items-center gap-4">
+            <ReceiptThumb url={previewUrl} mime={item.attachment.mime_type} />
+            <div className="min-w-0 flex-1">
+              <p
+                className="truncate font-medium"
+                title={item.attachment.original_filename}
+              >
+                {item.attachment.original_filename}
+              </p>
+              <div className="-ml-2 flex flex-wrap">
+                <Button
+                  type="button"
+                  variant="link"
+                  className="px-2"
+                  onClick={() =>
+                    onPreviewAttachment(
+                      item.attachment as unknown as ClaimAttachment,
+                    )
+                  }
+                >
+                  View
+                </Button>
+                {!disabled && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="px-2"
+                      loading={isUploading}
+                      disabled={isUploading}
+                      onClick={() => triggerFileInput(index)}
+                    >
+                      Replace
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="px-2 text-muted-foreground"
+                      onClick={() => onRemoveAttachment(index)}
+                      aria-label={`Remove ${item.attachment.original_filename}`}
+                    >
+                      Remove
+                    </Button>
+                  </>
                 )}
               </div>
-              <div className="min-w-0">
-                <p className="font-semibold text-zinc-900 truncate text-xs" title={item.attachment.original_filename}>
-                  {item.attachment.original_filename}
-                </p>
-                <p className="text-xs text-zinc-500 font-mono mt-0.5">
-                  {formatFileSize(item.attachment.file_size)} &middot; Ready for review
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  onPreviewAttachment(
-                    item.attachment as unknown as ClaimAttachment,
-                  )
-                }
-                className="h-8 px-2.5 text-xs font-medium text-emerald-700 hover:text-emerald-800 hover:bg-emerald-100/70"
-                title="Preview attachment"
-              >
-                <Eye className="w-4 h-4 mr-1" />
-                <span>Preview</span>
-              </Button>
-              {!disabled && (
-                <>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => triggerFileInput(index)}
-                    className="h-8 px-2 text-xs text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100"
-                    title="Replace receipt"
-                  >
-                    <RefreshCw className="w-4 h-4 mr-1" />
-                    <span>Replace</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onRemoveAttachment(index)}
-                    className="h-8 w-8 p-0 text-zinc-400 hover:text-rose-600 hover:bg-rose-50"
-                    title={`Remove ${item.attachment.original_filename}`}
-                    aria-label={`Remove ${item.attachment.original_filename}`}
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                </>
-              )}
             </div>
           </div>
         ) : (
-          /* Prominent Drag & Drop Upload Zone */
-          <div className="space-y-2">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label={`Upload receipt for item ${index + 1}`}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  triggerFileInput(index);
-                }
-              }}
+          <>
+            {/* Touch: the camera first. */}
+            <div className="grid grid-cols-2 gap-2.5 sm:hidden">
+              <Button
+                type="button"
+                variant="soft"
+                className="h-14"
+                loading={isUploading}
+                disabled={disabled || isUploading}
+                onClick={() => triggerCameraInput(index)}
+              >
+                {!isUploading && (
+                  <Camera aria-hidden="true" className="size-5" />
+                )}
+                {isUploading ? "Uploading" : "Take photo"}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-14"
+                disabled={disabled || isUploading}
+                onClick={() => triggerFileInput(index)}
+              >
+                Choose file
+              </Button>
+            </div>
+            <button
+              type="button"
+              aria-label={`Upload receipt for expense ${index + 1}`}
+              disabled={disabled || isUploading}
               onDragOver={(e) => {
                 e.preventDefault();
                 onDragOverChange(index);
@@ -267,232 +273,166 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
                 onFileUpload(index, e.dataTransfer.files);
               }}
               onClick={() => triggerFileInput(index)}
-              className={`cursor-pointer rounded-lg border-2 border-dashed p-4 text-center transition-colors ${
+              className={`hidden w-full items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-7 transition-colors sm:flex ${
                 isDragOver
-                  ? "border-emerald-600 bg-emerald-50/50 "
-                  : "border-zinc-300 hover:border-emerald-500 hover:bg-emerald-50/20 "
+                  ? "border-primary bg-rose-50"
+                  : "border-input hover:bg-zinc-50"
               }`}
             >
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
-                  <UploadCloud className="w-5 h-5" />
-                </div>
-                <div className="text-center sm:text-left">
-                  <p className="text-xs sm:text-sm font-semibold text-zinc-800">
-                    {isUploading
-                      ? "Uploading receipt..."
-                      : "Click to upload receipt or drag & drop"}
-                  </p>
-                  <p className="text-xs text-zinc-500 mt-0.5">
-                    PDF, JPG, PNG, Excel or Word (up to {maxFileSizeMb}MB)
-                  </p>
-                </div>
-              </div>
+              <Upload
+                aria-hidden="true"
+                className="size-5 shrink-0"
+                strokeWidth={1.75}
+              />
+              <span className="font-semibold">
+                {isUploading ? "Uploading..." : "Add receipt"}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Photo, PDF, Excel or Word, up to {maxFileSizeMb} MB
+              </span>
+            </button>
+          </>
+        )}
 
-              {/* Mobile Quick Actions: Take Photo / Choose File */}
-              {!disabled && !isUploading && (
-                <div className="mt-3 flex items-center justify-center gap-2 pt-2 border-t border-zinc-100 sm:hidden">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      triggerCameraInput(index);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 text-xs font-medium text-zinc-700 hover:bg-zinc-200"
-                  >
-                    <Camera className="w-4 h-4 text-emerald-600" />
-                    <span>Take photo</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      triggerFileInput(index);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 text-xs font-medium text-zinc-700 hover:bg-zinc-200"
-                  >
-                    <UploadCloud className="w-4 h-4 text-emerald-600" />
-                    <span>Browse files</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {uploadError && (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50/80 px-3 py-2 text-xs text-rose-700"
+        {uploadError && (
+          <div
+            role="alert"
+            className="mt-2 flex flex-wrap items-center justify-between gap-x-4 text-sm text-destructive"
+          >
+            <span className="min-w-0 break-words">{uploadError}</span>
+            {hasRetryableFile && !isUploading && (
+              <Button
+                type="button"
+                variant="link"
+                className="-ml-2 px-2"
+                onClick={() => onRetryUpload(index)}
               >
-                <span className="font-medium">{uploadError}</span>
-                {hasRetryableFile && !isUploading && (
-                  <button
-                    type="button"
-                    onClick={() => onRetryUpload(index)}
-                    className="inline-flex items-center gap-1 rounded bg-card px-2 py-1 text-xs font-semibold text-rose-700 border border-rose-200 hover:bg-rose-50"
-                  >
-                    Retry Upload
-                  </button>
-                )}
-              </div>
+                Retry Upload
+              </Button>
             )}
           </div>
         )}
       </div>
 
-      {/* 2. Expense Details Section */}
-      <div className="expense-details-section pt-3 border-t border-zinc-100 space-y-4">
-        <h4 className="text-xs font-semibold text-zinc-800">
-          Expense Details
-        </h4>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
+        <div className="space-y-2">
+          <label htmlFor={`receipt-${index}-amount`}>Amount (RM)</label>
+          <Input
+            type="number"
+            inputMode="decimal"
+            step="0.01"
+            min="0.01"
+            id={`receipt-${index}-amount`}
+            value={item.amount}
+            disabled={disabled}
+            onChange={(e) => onUpdateField(index, "amount", e.target.value)}
+            placeholder="0.00"
+            className="tabular-nums"
+            required
+          />
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1">
-            <label htmlFor={`receipt-${index}-amount`}>Amount (RM) *</label>
-            <Input
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0.01"
-              id={`receipt-${index}-amount`}
-              value={item.amount}
-              disabled={disabled}
-              onChange={(e) => onUpdateField(index, "amount", e.target.value)}
-              placeholder="0.00"
-              required
-            />
-          </div>
+        <div className="space-y-2">
+          <label htmlFor={`receipt-${index}-date`}>Date</label>
+          <Input
+            type="date"
+            id={`receipt-${index}-date`}
+            value={item.expense_date}
+            disabled={disabled}
+            onChange={(e) =>
+              onUpdateField(index, "expense_date", e.target.value)
+            }
+            required
+          />
+        </div>
 
-          <div className="space-y-1">
-            <label htmlFor={`receipt-${index}-date`}>Date *</label>
-            <Input
-              type="date"
-              id={`receipt-${index}-date`}
-              value={item.expense_date}
-              disabled={disabled}
-              onChange={(e) =>
-                onUpdateField(index, "expense_date", e.target.value)
-              }
-              required
-            />
-          </div>
+        <div className="col-span-2 space-y-2">
+          <label htmlFor={`receipt-${index}-category`}>What was it?</label>
+          <Select
+            className="w-full"
+            id={`receipt-${index}-category`}
+            value={item.expense_category_id || ""}
+            disabled={disabled}
+            onValueChange={(nextValue) =>
+              onUpdateField(index, "expense_category_id", nextValue)
+            }
+            required
+          >
+            <option value="">Choose an expense type</option>
+            {categories
+              .filter(
+                (c) =>
+                  (c.is_active && c.code.startsWith("V2_")) ||
+                  c.id === item.expense_category_id,
+              )
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+          </Select>
+        </div>
 
-          <div className="sm:col-span-2 space-y-1">
-            <label htmlFor={`receipt-${index}-category`}>What was it? *</label>
+        {showBeneficiary && (
+          <div className="col-span-2 space-y-2">
+            <label htmlFor={`receipt-${index}-beneficiary`}>
+              Who was it for?
+            </label>
             <Select
               className="w-full"
-              id={`receipt-${index}-category`}
-              value={item.expense_category_id || ""}
+              id={`receipt-${index}-beneficiary`}
+              value={item.beneficiary_type || "INTERNAL"}
               disabled={disabled}
               onValueChange={(nextValue) =>
-                onUpdateField(index, "expense_category_id", nextValue)
+                onUpdateField(index, "beneficiary_type", nextValue)
               }
               required
             >
-              <option value="">Choose an expense type</option>
-              {categories
-                .filter(
-                  (c) =>
-                    (c.is_active && c.code.startsWith("V2_")) ||
-                    c.id === item.expense_category_id,
-                )
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+              <option value="INTERNAL">Internal</option>
+              <option value="EXTERNAL">External</option>
             </Select>
           </div>
+        )}
 
-          {showBeneficiary && (
-            <div className="sm:col-span-2 space-y-1">
-              <label htmlFor={`receipt-${index}-beneficiary`}>
-                Who was it for? *
-              </label>
-              <Select
-                className="w-full"
-                id={`receipt-${index}-beneficiary`}
-                value={item.beneficiary_type || "INTERNAL"}
-                disabled={disabled}
-                onValueChange={(nextValue) =>
-                  onUpdateField(index, "beneficiary_type", nextValue)
-                }
-                required
-              >
-                <option value="INTERNAL">Internal</option>
-                <option value="EXTERNAL">External</option>
-              </Select>
-            </div>
-          )}
+        <div className="col-span-2 space-y-2">
+          <label htmlFor={`receipt-${index}-description`}>
+            Description{" "}
+            {selectedCategory?.code !== "V2_OTHER" && (
+              <span className="font-normal text-muted-foreground">
+                (optional)
+              </span>
+            )}
+          </label>
+          <Input
+            id={`receipt-${index}-description`}
+            value={item.description}
+            disabled={disabled}
+            required={selectedCategory?.code === "V2_OTHER"}
+            onChange={(e) =>
+              onUpdateField(index, "description", e.target.value)
+            }
+          />
+        </div>
 
-          <div className="space-y-1">
-            <label htmlFor={`receipt-${index}-invoice`}>
-              Receipt / invoice number (optional)
-            </label>
-            <Input
-              id={`receipt-${index}-invoice`}
-              value={item.invoice_number || ""}
-              disabled={disabled}
-              placeholder="e.g. INV-10492"
-              onChange={(e) =>
-                onUpdateField(index, "invoice_number", e.target.value)
-              }
-            />
-          </div>
-
-          <div className="sm:col-span-2 space-y-1">
-            <label htmlFor={`receipt-${index}-description`}>
-              {selectedCategory?.code === "V2_OTHER"
-                ? "Description *"
-                : "Description (optional)"}
-            </label>
-            <Input
-              id={`receipt-${index}-description`}
-              value={item.description}
-              disabled={disabled}
-              required={selectedCategory?.code === "V2_OTHER"}
-              onChange={(e) =>
-                onUpdateField(index, "description", e.target.value)
-              }
-              placeholder="Add a short explanation if needed"
-            />
-          </div>
+        <div className="col-span-2 space-y-2">
+          <label htmlFor={`receipt-${index}-invoice`}>
+            Receipt number{" "}
+            <span className="font-normal text-muted-foreground">
+                (optional)
+              </span>
+          </label>
+          <Input
+            id={`receipt-${index}-invoice`}
+            value={item.invoice_number || ""}
+            disabled={disabled}
+            className="ref"
+            onChange={(e) =>
+              onUpdateField(index, "invoice_number", e.target.value)
+            }
+          />
         </div>
       </div>
-
-      {/* 3. Actions Section (At the Bottom) */}
-      <div className="expense-actions-section pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
-        <div>
-          {!disabled && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onDuplicate(index)}
-              className="text-xs h-8 text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 gap-1.5"
-              title="Duplicate receipt (copies attachment for another expense)"
-            >
-              <Copy className="w-4 h-4 text-zinc-500" />
-              <span>Duplicate</span>
-            </Button>
-          )}
-        </div>
-        <div>
-          {!disabled && canDelete && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onDelete(index)}
-              className="text-xs h-8 text-rose-600 hover:text-rose-700 hover:bg-rose-50 gap-1.5"
-              title="Remove this expense item"
-            >
-              <Trash2 className="w-4 h-4 text-rose-500" />
-              <span>Remove item</span>
-            </Button>
-          )}
-        </div>
-      </div>
-    </div>
+    </section>
   );
 });
 
@@ -514,9 +454,20 @@ export function ExpenseItemsEditor({
     {},
   );
   const [scrollTargetId, setScrollTargetId] = useState<string | null>(null);
+  // Images picked on this page, so the receipt itself can be shown.
+  const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
+  const previewUrlsRef = useRef(previewUrls);
+  previewUrlsRef.current = previewUrls;
+  useEffect(
+    () => () =>
+      Object.values(previewUrlsRef.current).forEach((url) =>
+        URL.revokeObjectURL(url),
+      ),
+    [],
+  );
   const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const cameraInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
-  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
 
   const expensesRef = useRef(expenses);
   expensesRef.current = expenses;
@@ -706,6 +657,14 @@ export function ExpenseItemsEditor({
           uploaded_by: userId,
         };
 
+        if (file.type.startsWith("image/")) {
+          const url = URL.createObjectURL(file);
+          setPreviewUrls((prev) => ({
+            ...prev,
+            [newAttachment.storage_path]: url,
+          }));
+        }
+
         const updated = [...current];
         updated[index] = { ...currentItem, attachment: newAttachment };
         onChangeRef.current(updated);
@@ -762,22 +721,10 @@ export function ExpenseItemsEditor({
     onChangeRef.current(updated);
   }, []);
 
-  const total = useMemo(() => calculateTotalAmount(expenses), [expenses]);
   const canDelete = (expenses || []).length > 1;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between text-sm text-muted-foreground pb-1">
-        <span>
-          {expenses.length} expense {expenses.length === 1 ? "item" : "items"}
-        </span>
-        <span className="font-semibold text-zinc-900">
-          Subtotal: {formatCurrency(total)}
-        </span>
-      </div>
-
-      {/* Expense Item Cards */}
-      <div className="space-y-4">
+    <div className="space-y-10">
         {(expenses || []).map((item, idx) => {
           const key = item.id || item.temp_id || `item-${idx}`;
           return (
@@ -791,6 +738,11 @@ export function ExpenseItemsEditor({
               isUploading={uploadingIdx === idx}
               isDragOver={dragOverIdx === idx}
               uploadError={uploadErrors[idx]}
+              previewUrl={
+                item.attachment
+                  ? previewUrls[item.attachment.storage_path]
+                  : undefined
+              }
               hasRetryableFile={Boolean(retryableFiles[idx])}
               maxFileSizeMb={maxFileSizeMb}
               onUpdateField={updateField}
@@ -812,21 +764,17 @@ export function ExpenseItemsEditor({
             />
           );
         })}
-      </div>
 
-      {/* Add Expense Item Button */}
       {!disabled && (
-        <div className="pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={addReceipt}
-            className="w-full h-11 border-dashed border-zinc-300 hover:border-emerald-600 hover:bg-emerald-50/50 hover:text-emerald-700 text-zinc-700 text-xs font-semibold gap-2 transition-colors"
-          >
-            <Plus className="w-4 h-4 text-emerald-600" />
-            <span>Add expense item</span>
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={addReceipt}
+          className="h-12 w-full"
+        >
+          <Plus aria-hidden="true" className="size-[1.125rem]" />
+          Add another expense
+        </Button>
       )}
 
       {/* Viewer Modal */}

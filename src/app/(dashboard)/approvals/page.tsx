@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Search, ArrowRight, Inbox } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { ClaimLink } from "@/components/claims/ClaimLink";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SearchField } from "@/components/finance/SearchField";
 import { ClaimStatusBadge } from "@/components/claims/ClaimStatusBadge";
 import { MobileClaimList } from "@/components/claims/MobileClaimList";
 import { canUserApproveClaim } from "@/lib/auth/permissions";
@@ -72,37 +73,27 @@ export default function ApprovalsInboxPage() {
 
   return (
     <AppLayout>
-      <div className="claim-page mx-auto w-full max-w-6xl space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-200/80">
-          <div>
-            <h1 className="text-xl font-semibold text-zinc-900">
-              Pending Approval
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Review claims awaiting your decision and track claims from your
-              teams.
-            </p>
-          </div>
+      <div className="claim-page space-y-6">
+        <PageHeader
+          title="To approve"
+          detail={
+            pendingApprovals.length > 0 &&
+            `${formatCurrency(totalPendingAmount)} waiting`
+          }
+        />
 
-          <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-zinc-100 px-3 py-1.5 text-xs text-zinc-600">
-              <span>Pending Total: </span>
-              <strong className="text-zinc-900 tabular-nums font-semibold ml-1">
-                {formatCurrency(totalPendingAmount)}
-              </strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div role="group" aria-label="Approval views" className="claim-tabs">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div
+            role="group"
+            aria-label="Approval views"
+            className="segmented w-full md:max-w-md"
+          >
             <button
               type="button"
               aria-pressed={activeTab === "pending"}
               onClick={() => setActiveTab("pending")}
             >
-              Needs Approval ({pendingApprovals.length})
+              Waiting ({pendingApprovals.length})
             </button>
             <button
               type="button"
@@ -116,131 +107,97 @@ export default function ApprovalsInboxPage() {
               aria-pressed={activeTab === "history"}
               onClick={() => setActiveTab("history")}
             >
-              Reviewed History ({reviewedHistory.length})
+              Reviewed ({reviewedHistory.length})
             </button>
           </div>
-          <div className="relative w-full sm:max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="search"
-              aria-label="Search approval claims"
-              placeholder="Claim number, payee, team or purpose"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className="h-11 w-full rounded-lg border border-input bg-card pl-10 pr-3 text-sm"
-            />
-          </div>
+          <SearchField
+            label="Search approval claims"
+            value={search}
+            onChange={setSearch}
+            className="md:w-56"
+          />
         </div>
 
-        {/* Approval Items Table */}
-        <div className="rounded-xl border border-zinc-200/80 bg-card overflow-hidden">
-          {displayedList.length === 0 ? (
-            <div className="py-16 text-center space-y-2.5">
-              <Inbox className="w-8 h-8 text-zinc-300 mx-auto" />
-              <p className="text-xs font-medium text-zinc-700">
-                {search.trim()
-                  ? "No claims match your search."
-                  : activeTab === "pending"
-                    ? "No claims waiting for approval."
-                    : activeTab === "team"
-                      ? "No submitted claims for your teams yet."
-                      : "No review history yet."}
-              </p>
-              <p className="text-xs text-zinc-400">
-                Claims for your assigned teams appear here automatically.
-              </p>
-            </div>
-          ) : (
-            <>
-              <MobileClaimList
-                claims={displayedList}
-                baseHref="/approvals"
-                showPayee
-              />
-              <div className="hidden xl:block overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-zinc-50/50 border-b border-zinc-100 text-zinc-400 text-xs font-semibold">
-                      <th className="py-2.5 px-4">Claim #</th>
-                      <th className="py-2.5 px-4">Claimant</th>
-                      <th className="py-2.5 px-4">Team & Purpose</th>
-                      <th className="py-2.5 px-4">Submitted</th>
-                      <th className="py-2.5 px-4 text-right">Amount</th>
-                      <th className="py-2.5 px-4 text-center">Status</th>
-                      <th className="py-2.5 px-4 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-100">
-                    {(displayedList || []).map((c) => {
-                      const activeStep = c.workflow_steps?.find(
-                        (s) => s.status === "IN_PROGRESS",
-                      );
-                      return (
-                        <tr
-                          key={c.id}
-                          className="hover:bg-zinc-50/70 transition-colors"
+        {displayedList.length === 0 ? (
+          <EmptyState
+            title={
+              search.trim()
+                ? "No matching claims"
+                : activeTab === "pending"
+                  ? "Nothing to approve"
+                  : activeTab === "team"
+                    ? "No team claims yet"
+                    : "Nothing reviewed yet"
+            }
+          />
+        ) : (
+          <>
+            <MobileClaimList
+              claims={displayedList}
+              baseHref="/approvals"
+              showPayee
+            />
+            <table className="data-table hidden table-fixed xl:table">
+              <thead>
+                <tr>
+                  <th scope="col">Claim</th>
+                  <th scope="col" className="w-[23%]">
+                    Pay to
+                  </th>
+                  <th scope="col" className="w-[11%]">
+                    Submitted
+                  </th>
+                  <th scope="col" className="w-[13%]">
+                    Status
+                  </th>
+                  <th scope="col" className="w-[14%] text-right">
+                    Amount
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {displayedList.map((c) => {
+                  const payee = c.claimant_name || c.claimant?.full_name;
+                  const submitter = c.submitted_by?.full_name;
+                  return (
+                    <tr key={c.id}>
+                      <td>
+                        <Link
+                          href={`/approvals/${c.id}`}
+                          className="block truncate rounded font-semibold hover:text-primary hover:underline"
                         >
-                          <td className="py-3 px-4 font-mono font-medium text-zinc-900">
-                            <Link
-                              href={`/approvals/${c.id}`}
-                              className="hover:underline hover:text-emerald-700"
-                            >
-                              {c.claim_number}
-                            </Link>
-                          </td>
-                          <td className="py-3 px-4">
-                            <span className="font-medium text-zinc-800 block">
-                              {c.claimant_name || c.claimant?.full_name}
-                            </span>
-                            <span className="mt-1 block text-xs text-muted-foreground">
-                              Submitted by {c.submitted_by?.full_name || "-"}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 max-w-xs">
-                            <span className="font-medium text-zinc-800 block line-clamp-2">
-                              {c.purpose}
-                            </span>
-                            <span className="mt-1 block text-xs text-muted-foreground">
-                              {c.ministry?.name}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-zinc-500 font-mono text-xs">
-                            {formatDate(c.submitted_at)}
-                          </td>
-                          <td className="py-3 px-4 text-right tabular-nums font-semibold text-zinc-900">
-                            {formatCurrency(c.total_amount)}
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <ClaimStatusBadge
-                              status={c.status}
-                              reimbursementStatus={c.reimbursement_status}
-                            />
-                            {activeStep && (
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                {activeStep.step_name}
-                              </p>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <ClaimLink
-                              href={`/approvals/${c.id}`}
-                              variant={
-                                activeTab === "pending" ? "default" : "outline"
-                              }
-                            >
-                              {activeTab === "pending" ? "Review" : "View"}
-                              <ArrowRight className="size-4" />
-                            </ClaimLink>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-        </div>
+                          {c.purpose || "No details yet"}
+                        </Link>
+                        <span className="ref mt-0.5 block truncate text-xs text-muted-foreground">
+                          {[c.claim_number, c.ministry?.name]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </td>
+                      <td>
+                        {payee || "-"}
+                        {submitter && submitter !== payee && (
+                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                            Submitted by {submitter}
+                          </span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap text-muted-foreground">
+                        {formatDate(c.submitted_at, "d MMM")}
+                      </td>
+                      <td>
+                        <ClaimStatusBadge status={c.status} />
+                      </td>
+                      <td className="text-right font-semibold tabular-nums">
+                        {formatCurrency(c.total_amount)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </>
+        )}
       </div>
     </AppLayout>
   );

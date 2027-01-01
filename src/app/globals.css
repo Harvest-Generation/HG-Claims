@@ -55,6 +55,22 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    /* Focused fields stop above the floating bar on phones. */
+    scroll-padding-bottom: 7rem;
+  }
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-bottom: 1rem;
+    }
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
   body {
     @apply bg-card text-sm text-foreground lg:bg-background;
@@ -220,17 +236,29 @@
     overflow-wrap: anywhere;
   }
 
-  .auth-page {
-    @apply flex min-h-svh flex-col bg-background p-6 sm:p-8;
+  /* Signed-out panel: a receipt feeding out of a slot. */
+  .receipt-slot {
+    @apply relative mt-7 w-[17rem] md:mt-[17svh] md:w-[25rem] md:max-w-[78%] 2xl:w-[29rem];
+    /* Clip at the slot, but let the paper's shadow show on the other sides. */
+    clip-path: inset(5px -4rem -6rem);
   }
-  .auth-brand {
-    @apply flex items-center gap-3 text-sm font-semibold;
+  .receipt-slot::before {
+    content: "";
+    @apply absolute -inset-x-5 top-0 z-10 h-2.5 rounded-full;
+    background: rgb(92 28 14);
   }
-  .auth-content {
-    @apply m-auto w-full max-w-[400px] py-12 sm:py-16;
+  .receipt {
+    filter: drop-shadow(0 18px 28px rgb(92 28 14 / 0.38));
   }
-  .auth-footer {
-    @apply text-xs text-muted-foreground;
+  .receipt-paper {
+    @apply bg-card px-6 pb-9 pt-8 md:px-8 md:pb-12 md:pt-12 lg:px-10 lg:pb-14 lg:pt-14;
+    /* Torn edge. */
+    --tooth: 14px;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / var(--tooth) 100% repeat-x;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / var(--tooth) 100% repeat-x;
+  }
+  .receipt-print {
+    animation: receipt-print 1100ms cubic-bezier(0.3, 0.7, 0.2, 1) 150ms backwards;
   }
 
   /* Bars that float over scrolling content. */
@@ -270,6 +298,12 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="h
     min-height: 44px;
   }
 }
+/* Select wraps its trigger in a display:contents span, which margins skip. */
+.space-y-1 > .contents:not(:first-child) > .form-select { margin-top: 0.25rem; }
+.space-y-1\.5 > .contents:not(:first-child) > .form-select { margin-top: 0.375rem; }
+.space-y-2 > .contents:not(:first-child) > .form-select { margin-top: 0.5rem; }
+label.space-y-2 > .contents > .form-select,
+label.space-y-2 > :is(input, textarea):first-child { margin-top: 0.5rem; }
 .workspace-content .grid > * {
   min-width: 0;
 }
@@ -303,6 +337,9 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="h
 }
 @keyframes pop-out {
   to { opacity: 0; transform: scale(0.96); }
+}
+@keyframes receipt-print {
+  from { transform: translateY(-101%); }
 }
 .scrim { animation: scrim-in 200ms ease-out; }
 .scrim[data-state="closed"] { animation: scrim-out 180ms ease-in forwards; }
