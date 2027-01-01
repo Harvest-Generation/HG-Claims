@@ -511,6 +511,24 @@ test("new administration pages are centered and usable on narrow screens", async
   await expect(dialog).toHaveCount(0);
 });
 
+test("optional event/outreach name appears before the payee and survives a draft save", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await page.goto("/claims/new");
+  const name = page.getByLabel("Event/Outreach Name (optional)", { exact: true });
+  await expect(name).toHaveValue("");
+  await expect(name).not.toHaveAttribute("required");
+  const nameBox = await name.boundingBox();
+  const payeeBox = await page.getByRole("combobox", { name: "Who should receive the payment?" }).boundingBox();
+  expect(nameBox!.y).toBeLessThan(payeeBox!.y);
+  await name.fill("Community Outreach");
+  await page.getByRole("button", { name: "Save Draft", exact: true }).click();
+  await page.waitForURL(/\/claims\/[a-f0-9-]+$/);
+  await expect(page.getByText("Community Outreach", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Edit Draft", exact: true }).click();
+  await expect(name).toHaveValue("Community Outreach");
+});
+
 test("bank-transfer recurring title starts blank and dropdown Escape keeps the dialog open", async ({
   page,
 }) => {

@@ -185,6 +185,20 @@ export function ClaimForm({
     "";
   const [claimDate, setClaimDate] = useState(initialClaim?.claim_date || today);
   const [purpose] = useState(initialClaim?.purpose || "");
+  const [contextName, setContextName] = useState(initialClaim?.context_name || "");
+  const contextData = {
+    context_name: contextName.trim() || null,
+    context_kind: contextName.trim()
+      ? initialClaim?.context_kind ||
+        ministries.find((m) => m.id === derivedMinistryId)?.context_kind ||
+        "EVENT"
+      : null,
+    context_value_id:
+      contextName.trim() && contextName.trim() === initialClaim?.context_name
+        ? initialClaim.context_value_id || null
+        : null,
+  };
+
   const [internalRef, setInternalRef] = useState(
     initialClaim?.internal_reference || "",
   );
@@ -540,9 +554,7 @@ export function ClaimForm({
         bank_account_number:
           bankAccountNumber.replace(/[\s\-]/g, "") || undefined,
         ministry_id: derivedMinistryId || undefined,
-        context_kind: initialClaim?.context_kind || null,
-        context_value_id: initialClaim?.context_value_id || null,
-        context_name: initialClaim?.context_name || null,
+        ...contextData,
         claim_date: claimDate,
         purpose: purpose || "",
         internal_reference: internalRef || undefined,
@@ -628,9 +640,7 @@ export function ClaimForm({
           bankAccountHolderName.trim() || claimantName.trim(),
         bank_account_number: bankAccountNumber.replace(/[\s\-]/g, ""),
         ministry_id: derivedMinistryId || undefined,
-        context_kind: initialClaim?.context_kind || null,
-        context_value_id: initialClaim?.context_value_id || null,
-        context_name: initialClaim?.context_name || null,
+        ...contextData,
         claim_date: claimDate,
         purpose: purpose.trim(),
         internal_reference: internalRef.trim() || undefined,
@@ -743,6 +753,18 @@ export function ClaimForm({
           <CardHeader className="p-4 sm:p-5 pb-3">
             <h2 className="text-base font-semibold">Pay to</h2>
           </CardHeader>
+          <div className="px-4 pb-4 sm:px-5">
+            <label htmlFor="eventOutreachName">Event/Outreach Name (optional)</label>
+            <Input
+              id="eventOutreachName"
+              className="mt-1"
+              value={contextName}
+              onChange={(e) => {
+                setContextName(e.target.value);
+                setDirty(true);
+              }}
+            />
+          </div>
           {initialClaim?.recurring_schedule_id ? (
             <CardContent className="p-4 sm:p-5 pt-0 space-y-1 break-words text-sm">
               <p className="font-medium">{claimantName}</p>
