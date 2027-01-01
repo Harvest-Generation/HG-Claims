@@ -337,7 +337,9 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
             </p>
             {claim.context_name && (
               <p className="text-sm">
-                {claim.context_kind?.toLowerCase()}:{" "}
+                {claim.context_kind === "EVENT" || claim.context_kind === "MISSION"
+                  ? "Event/Outreach Name"
+                  : claim.context_kind?.toLowerCase()}:{" "}
                 <strong>{claim.context_name}</strong>
               </p>
             )}

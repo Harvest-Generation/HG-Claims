@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  CONTEXT_LABELS,
   needsBeneficiary,
-  teamContextKind,
   validateItemClassification,
 } from "@/lib/claims-v2";
 import type { AttachmentDraft } from "./ExpenseItemsEditor";
@@ -182,20 +180,22 @@ export function ClaimForm({
       p.status === "ACTIVE" &&
       p.full_name.toLowerCase().includes(profileSearchQuery.toLowerCase()),
   );
-  const selectedSupplier = payToSupplier
-    ? profiles.find((p) => p.id === selectedPayeeProfileId) || null
-    : null;
-  const supplierPaymentSummary = (supplier: Profile) => {
+  // May be missing for an existing claim whose supplier is no longer listed.
+  const selectedSupplier = profiles.find(
+    (p) => p.id === selectedPayeeProfileId,
+  );
+  const supplierPaymentSummary = () => {
     // Existing claims keep their saved payment snapshot until refreshed.
     const useSnapshot =
-      initialClaim?.claimant_id === supplier.id && !refreshPayeeDetails.current;
+      initialClaim?.claimant_id === selectedPayeeProfileId &&
+      !refreshPayeeDetails.current;
     const method = useSnapshot
       ? initialClaim?.payee_payment_method
-      : supplier.payment_method;
+      : selectedSupplier?.payment_method;
     if (method === "JOMPAY") {
       const biller = useSnapshot
         ? initialClaim?.jompay_details?.biller_name
-        : supplier.jompay_biller_name;
+        : selectedSupplier?.jompay_biller_name;
       return ["JomPAY", biller].filter(Boolean).join(" · ");
     }
     const bank = resolveCanonicalBank(bankCode || bankName)?.name || bankName;
@@ -216,32 +216,23 @@ export function ClaimForm({
     "";
   const [claimDate, setClaimDate] = useState(initialClaim?.claim_date || today);
   const [purpose] = useState(initialClaim?.purpose || "");
+  const [contextName, setContextName] = useState(initialClaim?.context_name || "");
+  const contextData = {
+    context_name: contextName.trim() || null,
+    context_kind: contextName.trim()
+      ? initialClaim?.context_kind ||
+        ministries.find((m) => m.id === derivedMinistryId)?.context_kind ||
+        "EVENT"
+      : null,
+    context_value_id:
+      contextName.trim() && contextName.trim() === initialClaim?.context_name
+        ? initialClaim.context_value_id || null
+        : null,
+  };
+
   const [internalRef, setInternalRef] = useState(
     initialClaim?.internal_reference || "",
   );
-  // Optional event / outreach / speaker / meeting name. The label follows the
-  // team's context kind; teams without one can still name an event.
-  const contextKind =
-    initialClaim?.context_kind ||
-    teamContextKind(ministries.find((m) => m.id === derivedMinistryId)) ||
-    "EVENT";
-  const [contextName, setContextName] = useState(
-    initialClaim?.context_name || "",
-  );
-  const contextOptions = workspaceStore
-    .getState()
-    .managedClaimValues.filter((v) => v.kind === contextKind && v.is_active);
-  const contextPayload = () => {
-    const name = contextName.trim();
-    if (!name) {
-      return { context_kind: null, context_value_id: null, context_name: null };
-    }
-    return {
-      context_kind: contextKind,
-      context_value_id: contextOptions.find((v) => v.name === name)?.id || null,
-      context_name: name,
-    };
-  };
 
   // 03: Expense Items State
   // Default "Who was it for?" to INTERNAL on newly created items
@@ -594,7 +585,7 @@ export function ClaimForm({
         bank_account_number:
           bankAccountNumber.replace(/[\s\-]/g, "") || undefined,
         ministry_id: derivedMinistryId || undefined,
-        ...contextPayload(),
+        ...contextData,
         claim_date: claimDate,
         purpose: purpose || "",
         internal_reference: internalRef || undefined,
@@ -680,7 +671,7 @@ export function ClaimForm({
           bankAccountHolderName.trim() || claimantName.trim(),
         bank_account_number: bankAccountNumber.replace(/[\s\-]/g, ""),
         ministry_id: derivedMinistryId || undefined,
-        ...contextPayload(),
+        ...contextData,
         claim_date: claimDate,
         purpose: purpose.trim(),
         internal_reference: internalRef.trim() || undefined,
@@ -793,6 +784,18 @@ export function ClaimForm({
           <CardHeader className="p-4 sm:p-5 pb-3">
             <h2 className="text-base font-semibold">Pay to</h2>
           </CardHeader>
+          <div className="px-4 pb-4 sm:px-5">
+            <label htmlFor="eventOutreachName">Event/Outreach Name (optional)</label>
+            <Input
+              id="eventOutreachName"
+              className="mt-1"
+              value={contextName}
+              onChange={(e) => {
+                setContextName(e.target.value);
+                setDirty(true);
+              }}
+            />
+          </div>
           {initialClaim?.recurring_schedule_id ? (
             <CardContent className="p-4 sm:p-5 pt-0 space-y-1 break-words text-sm">
               <p className="font-medium">{claimantName}</p>
@@ -832,15 +835,15 @@ export function ClaimForm({
               </Select>
             </div>
             {payToSupplier ? (
-              selectedSupplier ? (
+              selectedPayeeProfileId ? (
                 <div className="rounded-lg border p-4 text-sm">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium break-words">
-                        {selectedSupplier.full_name}
+                        {claimantName}
                       </p>
                       <p className="mt-1 text-muted-foreground break-words">
-                        {supplierPaymentSummary(selectedSupplier)}
+                        {supplierPaymentSummary()}
                       </p>
                     </div>
                     <Button
@@ -857,6 +860,7 @@ export function ClaimForm({
                     </Button>
                   </div>
                   {isEditMode &&
+                    selectedSupplier &&
                     initialClaim?.claimant_id === selectedSupplier.id &&
                     !refreshPayeeDetails.current && (
                       <Button
@@ -1015,41 +1019,6 @@ export function ClaimForm({
           </CardContent>
           )}
 
-        </Card>
-
-        {/* Event / outreach name (optional) */}
-        <Card className="claim-section">
-          <CardHeader className="p-4 sm:p-5 pb-3">
-            <h2 className="text-base font-semibold">
-              <label htmlFor="contextName">
-                Event / outreach name{" "}
-                <span className="font-normal text-muted-foreground">
-                  (optional)
-                </span>
-              </label>
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              If this claim is for an event, outreach, speaker or meeting, name
-              it here.
-            </p>
-          </CardHeader>
-          <CardContent className="p-4 sm:p-5 pt-0">
-            <Input
-              id="contextName"
-              list="contextNameOptions"
-              placeholder={`e.g. ${CONTEXT_LABELS[contextKind].toLowerCase()}`}
-              value={contextName}
-              onChange={(e) => {
-                setContextName(e.target.value);
-                setDirty(true);
-              }}
-            />
-            <datalist id="contextNameOptions">
-              {contextOptions.map((v) => (
-                <option key={v.id} value={v.name} />
-              ))}
-            </datalist>
-          </CardContent>
         </Card>
 
         {/* 2. Primary Expense Items Card (Receipt Upload + Expense Details in each item) */}
