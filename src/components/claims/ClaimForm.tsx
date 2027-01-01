@@ -1017,6 +1017,41 @@ export function ClaimForm({
 
         </Card>
 
+        {/* Event / outreach name (optional) */}
+        <Card className="claim-section">
+          <CardHeader className="p-4 sm:p-5 pb-3">
+            <h2 className="text-base font-semibold">
+              <label htmlFor="contextName">
+                Event / outreach name{" "}
+                <span className="font-normal text-muted-foreground">
+                  (optional)
+                </span>
+              </label>
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              If this claim is for an event, outreach, speaker or meeting, name
+              it here.
+            </p>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-5 pt-0">
+            <Input
+              id="contextName"
+              list="contextNameOptions"
+              placeholder={`e.g. ${CONTEXT_LABELS[contextKind].toLowerCase()}`}
+              value={contextName}
+              onChange={(e) => {
+                setContextName(e.target.value);
+                setDirty(true);
+              }}
+            />
+            <datalist id="contextNameOptions">
+              {contextOptions.map((v) => (
+                <option key={v.id} value={v.name} />
+              ))}
+            </datalist>
+          </CardContent>
+        </Card>
+
         {/* 2. Primary Expense Items Card (Receipt Upload + Expense Details in each item) */}
         <Card className="claim-section">
           <CardHeader className="p-4 sm:p-5 pb-3">
@@ -1045,34 +1080,11 @@ export function ClaimForm({
         </Card>
 
         {/* 3. Optional Additional Details (Date & Internal Ref) */}
-        <details
-          className="rounded-xl border bg-card p-4 sm:p-5"
-          open={Boolean(initialClaim?.context_name) || undefined}
-        >
+        <details className="rounded-xl border bg-card p-4 sm:p-5">
           <summary className="cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300">
             Additional claim details (optional)
           </summary>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1 sm:col-span-2">
-              <label htmlFor="contextName">
-                {CONTEXT_LABELS[contextKind]} (optional)
-              </label>
-              <Input
-                id="contextName"
-                list="contextNameOptions"
-                placeholder={`e.g. the ${CONTEXT_LABELS[contextKind].toLowerCase()} this claim was for`}
-                value={contextName}
-                onChange={(e) => {
-                  setContextName(e.target.value);
-                  setDirty(true);
-                }}
-              />
-              <datalist id="contextNameOptions">
-                {contextOptions.map((v) => (
-                  <option key={v.id} value={v.name} />
-                ))}
-              </datalist>
-            </div>
             <div className="space-y-1">
               <label htmlFor="claimDate">Claim date *</label>
               <Input
