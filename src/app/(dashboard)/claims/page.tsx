@@ -10,12 +10,10 @@ import React, {
 } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Search, Trash2 } from "lucide-react";
+import { Plus, Search, FileText, Download, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { ClaimLink } from "@/components/claims/ClaimLink";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { EmptyState } from "@/components/ui/empty-state";
 import {
   Dialog,
   DialogHeader,
@@ -27,40 +25,20 @@ import { MobileClaimList } from "@/components/claims/MobileClaimList";
 import { useAuth } from "@/lib/auth/context";
 import { claimsClient, workspaceStore } from "@/lib/domains";
 import { Claim, ClaimStatus } from "@/lib/types/database";
-import {
-  claimStatusGroup,
-  formatCurrency,
-  formatDate,
-  type ClaimStatusGroup,
-} from "@/lib/utils/formatters";
+import { formatCurrency, formatDate } from "@/lib/utils/formatters";
 import { generateClaimsCsv, downloadCsv } from "@/lib/utils/export-csv";
 import { showToast } from "@/lib/utils/toast";
-
-type Filter = "all" | ClaimStatusGroup;
-
-const FILTERS: { value: Filter; label: string; short?: string }[] = [
-  { value: "all", label: "All" },
-  { value: "fix", label: "Needs a fix", short: "Fix" },
-  { value: "submitted", label: "Submitted" },
-  { value: "approved", label: "Approved" },
-  { value: "rejected", label: "Rejected" },
-];
-
-/** Links elsewhere use database statuses; each one opens its matching filter. */
-function filterFromParam(status: string | null): Filter {
-  if (!status || status === "ALL") return "all";
-  if (status === "IN_REVIEW") return "submitted";
-  return claimStatusGroup(status as ClaimStatus);
-}
 
 function ClaimsContent() {
   const { user, canCreateClaim } = useAuth();
   const searchParams = useSearchParams();
-  const initialStatus = filterFromParam(searchParams.get("status"));
+  const initialStatus = searchParams.get("status") as ClaimStatus | null;
   const initialSearch = searchParams.get("search") || "";
 
   const [claims, setClaims] = useState<Claim[]>([]);
-  const [selectedStatus, setSelectedStatus] = useState<Filter>(initialStatus);
+  const [selectedStatus, setSelectedStatus] = useState<string>(
+    initialStatus || "ALL",
+  );
   const [search, setSearch] = useState(initialSearch);
   const [sort, setSort] = useState<
     "newest" | "oldest" | "amount-high" | "amount-low"
@@ -71,7 +49,7 @@ function ClaimsContent() {
 
   useEffect(() => {
     setSearch(initialSearch);
-    setSelectedStatus(initialStatus);
+    setSelectedStatus(initialStatus || "ALL");
   }, [initialSearch, initialStatus]);
 
   useEffect(() => {
@@ -124,9 +102,13 @@ function ClaimsContent() {
   const filteredClaims = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase();
     return claims.filter((c) => {
-      const group = claimStatusGroup(c.status);
-      // Drafts have not been sent, so they only appear behind their own link.
-      if (selectedStatus === "all" ? group === "draft" && !q : group !== selectedStatus)
+      if (selectedStatus === "IN_REVIEW") {
+        if (!c.status.startsWith("PENDING_") && c.status !== "SUBMITTED")
+          return false;
+      } else if (selectedStatus === "APPROVED") {
+        if (c.status !== "APPROVED" && c.status !== "APPROVED_FOR_PAYMENT")
+          return false;
+      } else if (selectedStatus !== "ALL" && c.status !== selectedStatus)
         return false;
       if (q) {
         return (
@@ -182,201 +164,226 @@ function ClaimsContent() {
     );
   };
 
-  const counts = useMemo(() => {
-    const result: Record<Filter, number> = {
-      all: 0,
-      draft: 0,
-      submitted: 0,
-      fix: 0,
-      approved: 0,
-      rejected: 0,
-    };
-    for (const claim of claims) {
-      const group = claimStatusGroup(claim.status);
-      result[group]++;
-      if (group !== "draft") result.all++;
-    }
-    return result;
-  }, [claims]);
-
-  const showingDrafts = selectedStatus === "draft";
+  const statuses = [
+    { label: "All", value: "ALL" },
+    { label: "Drafts", value: "DRAFT" },
+    { label: "In review", value: "IN_REVIEW" },
+    { label: "Finance", value: "PENDING_FINANCE_REVIEW" },
+    { label: "Returned", value: "RETURNED_FOR_CLARIFICATION" },
+    { label: "Approved", value: "APPROVED" },
+    { label: "Processed", value: "PAID" },
+    { label: "Rejected", value: "REJECTED" },
+    { label: "Cancelled", value: "CANCELLED" },
+  ];
 
   return (
-    <div className="claim-page space-y-6">
-      <PageHeader title={showingDrafts ? "Drafts" : "My claims"}>
-        {(counts.draft > 0 || showingDrafts) && (
-          <Button
-            variant="link"
-            className="px-2"
-            onClick={() => setSelectedStatus(showingDrafts ? "all" : "draft")}
-          >
-            {showingDrafts ? "All claims" : `Drafts (${counts.draft})`}
-          </Button>
-        )}
-        <Button
-          variant="secondary"
-          onClick={handleExport}
-          className="max-sm:hidden"
-          disabled={!sortedClaims.length}
-        >
-          Export CSV
-        </Button>
-      </PageHeader>
+    <div className="claim-page mx-auto w-full max-w-6xl space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-200/80 dark:border-zinc-800">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            My Claims
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {filteredClaims.length} claim
+            {filteredClaims.length === 1 ? "" : "s"}
+          </p>
+        </div>
 
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        {!showingDrafts && (
-          <div
-            role="group"
-            aria-label="Filter claims"
-            className="grid grid-cols-[5fr_5fr_10.5fr_10fr_9.5fr] rounded-xl bg-muted p-[3px] lg:flex lg:gap-2 lg:bg-transparent lg:p-0"
+        <div className="flex flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            className="gap-2"
+            disabled={!sortedClaims.length}
           >
-            {FILTERS.map((filter) => (
-              <button
-                key={filter.value}
-                type="button"
-                aria-pressed={selectedStatus === filter.value}
-                aria-label={`${filter.label}, ${counts[filter.value]}`}
-                onClick={() => setSelectedStatus(filter.value)}
-                className="whitespace-nowrap rounded-lg text-xs font-semibold transition-colors aria-pressed:bg-card aria-pressed:shadow-sm lg:rounded-full lg:bg-muted lg:px-4 lg:text-sm lg:font-medium lg:hover:bg-zinc-200 lg:aria-pressed:bg-foreground lg:aria-pressed:text-card"
-              >
-                <span className="lg:hidden">{filter.short ?? filter.label}</span>
-                <span className="hidden lg:inline">
-                  {filter.label}{" "}
-                  <span className="tabular-nums">{counts[filter.value]}</span>
-                </span>
-              </button>
+            <Download className="size-4" /> Export CSV
+          </Button>
+          {canCreateClaim() && (
+            <ClaimLink href="/claims/new" variant="default">
+              <Plus className="size-4" /> Submit Claim
+            </ClaimLink>
+          )}
+        </div>
+      </div>
+
+      <div className="filter-bar grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_2fr_1fr]">
+        <div>
+          <label htmlFor="claims-status">Status</label>
+          <Select
+            id="claims-status"
+            value={selectedStatus}
+            onValueChange={(nextValue) => setSelectedStatus(nextValue)}
+            className="w-full"
+          >
+            {statuses.map((status) => (
+              <option key={status.value} value={status.value}>
+                {status.label}
+              </option>
             ))}
-          </div>
-        )}
-        <div className="flex gap-2 xl:ml-auto">
-          <div className="relative min-w-0 flex-1 xl:w-56">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground"
-            />
+          </Select>
+        </div>
+        <div className="sm:col-span-2 sm:row-start-1 xl:col-span-1 xl:row-auto">
+          <label htmlFor="claims-search">Search claims</label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               id="claims-search"
               type="search"
               aria-label="Filter my claims"
-              placeholder="Search"
+              placeholder="Claim number, payee, team or purpose"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className="w-full rounded-lg border border-input bg-popover pl-10 pr-3 text-sm"
+              className="h-11 w-full rounded-lg border border-input pl-10 pr-3"
             />
           </div>
+        </div>
+        <div>
+          <label htmlFor="claims-sort">Sort by</label>
           <Select
             id="claims-sort"
             aria-label="Sort claims"
             value={sort}
             onValueChange={(nextValue) => setSort(nextValue as typeof sort)}
-            className="w-[9.5rem] shrink-0"
+            className="w-full"
           >
-            <option value="newest">Newest</option>
-            <option value="oldest">Oldest</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
             <option value="amount-high">Highest amount</option>
             <option value="amount-low">Lowest amount</option>
           </Select>
         </div>
       </div>
 
-      {filteredClaims.length === 0 ? (
-        <EmptyState title={claims.length ? "No matching claims" : "No claims yet"}>
-          {search || selectedStatus !== "all" ? (
+      {/* Claims Table Container */}
+      <div className="rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950 shadow-2xs overflow-hidden">
+        {(filteredClaims || []).length === 0 ? (
+          <div className="py-16 text-center space-y-2.5">
+            <FileText className="w-8 h-8 text-zinc-300 mx-auto" />
+            <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              No claims match the filter
+            </p>
+            <p className="text-[11px] text-zinc-400">
+              Try changing status filter or clearing your search query.
+            </p>
             <Button
-              variant="secondary"
+              variant="outline"
               onClick={() => {
                 setSearch("");
-                setSelectedStatus("all");
+                setSelectedStatus("ALL");
               }}
             >
               Clear filters
             </Button>
-          ) : (
-            canCreateClaim() && (
-              <ClaimLink href="/claims/new" variant="default">
-                Submit Claim
-              </ClaimLink>
-            )
-          )}
-        </EmptyState>
-      ) : (
-        <>
-          <MobileClaimList claims={visibleClaims} onDelete={setDeletingClaim} />
-          <table className="data-table hidden table-fixed xl:table">
-            <thead>
-              <tr>
-                <th scope="col">Claim</th>
-                <th scope="col" className="w-[19%]">
-                  Pay to
-                </th>
-                <th scope="col" className="w-[9%]">
-                  Date
-                </th>
-                <th scope="col" className="w-[13%]">
-                  Status
-                </th>
-                <th scope="col" className="w-[14%] text-right">
-                  Amount
-                </th>
-                {showingDrafts && (
-                  <th scope="col" className="w-14">
-                    <span className="sr-only">Delete</span>
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {visibleClaims.map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    <Link
-                      href={`/claims/${c.id}`}
-                      className="block truncate rounded font-semibold hover:text-primary hover:underline"
+          </div>
+        ) : (
+          <>
+            <MobileClaimList
+              claims={visibleClaims}
+              onDelete={setDeletingClaim}
+            />
+            <div className="hidden xl:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-zinc-50/50 border-b border-zinc-100 dark:bg-zinc-900/50 dark:border-zinc-800 text-zinc-400 text-[10px] font-semibold uppercase tracking-wider">
+                    <th className="py-2.5 px-4">Claim #</th>
+                    <th className="py-2.5 px-4">Pay to</th>
+                    <th className="py-2.5 px-4">Team & Purpose</th>
+                    <th className="py-2.5 px-4 text-right">Amount</th>
+                    <th className="py-2.5 px-4 text-center">Status</th>
+                    <th className="py-2.5 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                  {visibleClaims.map((c) => (
+                    <tr
+                      key={c.id}
+                      className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/50 transition-colors"
                     >
-                      {c.purpose || "No details yet"}
-                    </Link>
-                    <span className="ref mt-0.5 block truncate text-xs text-muted-foreground">
-                      {[c.claim_number, c.ministry?.name]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </td>
-                  <td>{c.claimant_name || c.claimant?.full_name || "-"}</td>
-                  <td className="whitespace-nowrap text-muted-foreground">
-                    {formatDate(c.claim_date, "d MMM")}
-                  </td>
-                  <td>
-                    <ClaimStatusBadge status={c.status} />
-                  </td>
-                  <td className="text-right font-semibold tabular-nums">
-                    {formatCurrency(c.total_amount)}
-                  </td>
-                  {showingDrafts && (
-                    <td className="text-right">
-                      {!c.recurring_schedule_id && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setDeletingClaim(c)}
-                          className="text-muted-foreground hover:text-destructive"
-                          aria-label={`Delete ${c.claim_number || "draft claim"}`}
+                      <td className="py-3 px-4 font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                        <Link
+                          href={`/claims/${c.id}`}
+                          className="hover:underline hover:text-emerald-700 dark:hover:text-emerald-400"
                         >
-                          <Trash2 className="size-[1.125rem]" />
-                        </Button>
-                      )}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
+                          {c.claim_number || "DRAFT"}
+                        </Link>
+                        <p className="mt-1 text-xs font-normal text-muted-foreground">
+                          {formatDate(c.claim_date)}
+                        </p>
+                        {c.disbursement_voucher && (
+                          <p className="mt-1 text-xs font-normal text-muted-foreground">
+                            Voucher {c.disbursement_voucher}
+                            {c.disbursement_line_order
+                              ? ` · Row ${c.disbursement_line_order}`
+                              : ""}
+                          </p>
+                        )}
+                        {c.batch_number && (
+                          <p className="mt-1 text-xs font-normal text-muted-foreground">
+                            {c.batch_number}
+                          </p>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 font-medium text-zinc-800 dark:text-zinc-200">
+                        <div>
+                          {c.claimant_name || c.claimant?.full_name || "-"}
+                        </div>
+                        {c.submitted_by?.full_name && (
+                          <div className="mt-1 text-xs font-normal text-muted-foreground">
+                            Submitted by {c.submitted_by.full_name}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 max-w-xs">
+                        <span className="font-medium text-zinc-800 dark:text-zinc-200 block truncate">
+                          {c.purpose}
+                        </span>
+                        <span className="text-[10px] text-zinc-400">
+                          {c.ministry?.name}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
+                        {formatCurrency(c.total_amount)}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <ClaimStatusBadge
+                          status={c.status}
+                          reimbursementStatus={c.reimbursement_status}
+                        />
+                      </td>
+                      <td className="py-3 px-4 text-right w-px">
+                        <div className="table-actions">
+                          <ClaimLink href={`/claims/${c.id}`} variant="outline">
+                            View
+                          </ClaimLink>
+                          {!c.recurring_schedule_id &&
+                            (c.status === "DRAFT" ||
+                              c.status === "CANCELLED") && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setDeletingClaim(c)}
+                                className="w-11 px-0 text-red-600 hover:bg-red-50 hover:text-red-700"
+                                aria-label={`Delete ${c.claim_number || "draft claim"}`}
+                                title="Delete claim"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
 
       {pageCount > 1 && (
         <nav
           aria-label="Claims pages"
-          className="flex items-center justify-between gap-3 text-sm text-muted-foreground"
+          className="flex items-center justify-between gap-3 text-sm text-zinc-600"
         >
           <span>
             Page {currentPage} of {pageCount}
@@ -410,12 +417,29 @@ function ClaimsContent() {
         }
       >
         <DialogHeader>
-          <DialogTitle>
-            Delete {deletingClaim?.claim_number || "this draft"}?
+          <DialogTitle className="text-red-700 flex items-center gap-2">
+            <Trash2 className="w-5 h-5 text-red-600" />
+            Delete {deletingClaim?.status === "DRAFT" ? "Draft" : "Claim"}
           </DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-muted-foreground">This can&apos;t be undone.</p>
-        <DialogFooter>
+        <div className="space-y-3 my-2 text-sm text-slate-600">
+          <p>
+            Are you sure you want to permanently delete{" "}
+            {deletingClaim?.claim_number ? (
+              <strong className="font-mono text-slate-900">
+                {deletingClaim.claim_number}
+              </strong>
+            ) : (
+              "this draft"
+            )}
+            ?
+          </p>
+          <p className="text-xs text-red-600 bg-red-50 p-2.5 rounded border border-red-200">
+            This action cannot be undone. This claim and its expense items will
+            be removed. Other claims are not affected.
+          </p>
+        </div>
+        <DialogFooter className="mt-4">
           <Button
             variant="outline"
             onClick={() => setDeletingClaim(null)}
@@ -426,9 +450,9 @@ function ClaimsContent() {
           <Button
             onClick={handleConfirmDelete}
             loading={isDeletingClaim}
-            variant="destructive"
+            className="bg-red-600 hover:bg-red-700 text-white"
           >
-            Delete
+            Delete Permanently
           </Button>
         </DialogFooter>
       </Dialog>
@@ -441,7 +465,7 @@ export default function MyClaimsPage() {
     <AppLayout>
       <Suspense
         fallback={
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <div className="p-8 text-center text-xs">Loading claims...</div>
         }
       >
         <ClaimsContent />

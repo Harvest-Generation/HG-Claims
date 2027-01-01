@@ -6,10 +6,9 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { ClaimDetailView } from "@/components/claims/ClaimDetailView";
 import { claimsClient, workspaceStore } from "@/lib/domains";
 import { Claim } from "@/lib/types/database";
-import {
-  ClaimLoading,
-  ClaimNotFound,
-} from "@/components/claims/ClaimPageState";
+import { AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function ClaimPage() {
   const params = useParams();
@@ -50,7 +49,9 @@ export default function ClaimPage() {
   if (loading) {
     return (
       <AppLayout>
-        <ClaimLoading />
+        <div className="flex items-center justify-center py-24">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
+        </div>
       </AppLayout>
     );
   }
@@ -58,7 +59,14 @@ export default function ClaimPage() {
   if (!claim) {
     return (
       <AppLayout>
-        <ClaimNotFound back={{ href: "/claims", label: "My claims" }} />
+        <div className="max-w-md mx-auto py-24 text-center space-y-4">
+          <AlertCircle className="w-12 h-12 text-slate-400 mx-auto" />
+          <h2 className="text-lg font-bold text-slate-800">Claim Not Found</h2>
+          <p className="text-xs text-slate-500">The requested claim does not exist or you do not have permission to view it.</p>
+          <Link href="/claims">
+            <Button size="sm" variant="outline">Back to Claims List</Button>
+          </Link>
+        </div>
       </AppLayout>
     );
   }

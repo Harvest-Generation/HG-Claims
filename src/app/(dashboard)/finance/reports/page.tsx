@@ -2,18 +2,28 @@
 
 import { Select } from "@/components/ui/select";
 import React, { useState, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
+import {
+  FileSpreadsheet
+} from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { Figures } from "@/components/finance/Figures";
-import { ReportsTabs } from "@/components/finance/ReportsTabs";
-import { TeamSpend } from "@/components/finance/TeamSpend";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth/context";
 import { claimsClient, masterDataClient, workspaceStore } from "@/lib/domains";
 import { Claim } from "@/lib/types/database";
 import { formatCurrency } from "@/lib/utils/formatters";
 import { generateClaimsCsv, downloadCsv } from "@/lib/utils/export-csv";
+
+const FinanceReportChart = dynamic(
+  () => import("@/components/finance/FinanceReportChart"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-full w-full rounded-lg bg-zinc-50 dark:bg-zinc-900/40 animate-pulse" />
+    ),
+  }
+);
 
 export default function FinancialReportsPage() {
   const { user } = useAuth();
@@ -82,62 +92,110 @@ export default function FinancialReportsPage() {
 
   return (
     <AppLayout>
-      <div className="claim-page space-y-6">
-        <PageHeader title="Reports">
-          <Button variant="secondary" onClick={handleExportCsv}>
-            Export CSV
-          </Button>
-        </PageHeader>
-        <ReportsTabs active="claims" />
+      <div className="space-y-4">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              Financial Reporting
+            </h1>
+            <p className="text-xs text-zinc-500">
+              Audit spend allocations, export monthly reconciliation files, and analyze budget utilization.
+            </p>
+          </div>
 
-        <div className="filter-bar grid grid-cols-2 sm:grid-cols-3">
-          <div className="max-sm:col-span-2">
-            <label htmlFor="reports-select-1">Team</label>
-            <Select
-              id="reports-select-1"
+          <Button
+            onClick={handleExportCsv}
+            size="sm"
+            className="h-8 bg-zinc-900 hover:bg-zinc-800 text-white gap-1.5 shadow-2xs text-xs font-medium"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>Download CSV</span>
+          </Button>
+        </div>
+
+        {/* Filter Bar */}
+        <div className="filter-bar grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="space-y-1">
+            <label htmlFor="reports-select-1" className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">Team</label>
+            <Select id="reports-select-1"
               value={selectedMinistry}
               onValueChange={(nextValue) => setSelectedMinistry(nextValue)}
               className="w-full"
             >
-              <option value="ALL">All teams</option>
+              <option value="ALL">All Teams</option>
               {ministries.map((m) => (
                 <option key={m.id} value={m.id}>{m.name}</option>
               ))}
             </Select>
           </div>
-          <div>
-            <label htmlFor="report-start-date">From</label>
-            <Input
+
+          <div className="space-y-1">
+            <label htmlFor="report-start-date" className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">From Date</label>
+            <input
               id="report-start-date"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
+              className="h-8 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
             />
           </div>
-          <div>
-            <label htmlFor="report-end-date">To</label>
-            <Input
+
+          <div className="space-y-1">
+            <label htmlFor="report-end-date" className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">To Date</label>
+            <input
               id="report-end-date"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
+              className="h-8 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
             />
           </div>
         </div>
 
-        <div className="space-y-10 pt-2">
-          <Figures
-            items={[
-              { label: "Claims", value: filtered.length },
-              { label: "Total claimed", value: formatCurrency(totalClaimed) },
-              {
-                label: `Paid (${paidClaims.length})`,
-                value: formatCurrency(totalPaid),
-              },
-              { label: "Average claim", value: formatCurrency(averageClaim) },
-            ]}
-          />
-          <TeamSpend data={ministryChartData} />
+        {/* 4 Reporting Metric Summary Cards */}
+        <div className="report-metrics grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="p-3.5 rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900/80 shadow-2xs">
+            <span className="text-[11px] font-medium text-zinc-500 block mb-1">Total Claims</span>
+            <p className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 tabular-nums">{filtered.length}</p>
+            <span className="text-[10px] text-zinc-400 block mt-0.5">Matching filter</span>
+          </div>
+
+          <div className="p-3.5 rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900/80 shadow-2xs">
+            <span className="text-[11px] font-medium text-zinc-500 block mb-1">Total Claim Value</span>
+            <p className="text-xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-100 tabular-nums">{formatCurrency(totalClaimed)}</p>
+            <span className="text-[10px] text-zinc-400 block mt-0.5">Gross claimed amount</span>
+          </div>
+
+          <div className="p-3.5 rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900/80 shadow-2xs">
+            <span className="text-[11px] font-medium text-zinc-500 block mb-1">Processed</span>
+            <p className="text-xl font-bold font-mono tracking-tight text-emerald-800 dark:text-emerald-400 tabular-nums">{formatCurrency(totalPaid)}</p>
+            <span className="text-[10px] text-zinc-400 block mt-0.5">{paidClaims.length} vouchers reimbursed</span>
+          </div>
+
+          <div className="p-3.5 rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900/80 shadow-2xs">
+            <span className="text-[11px] font-medium text-zinc-500 block mb-1">Average Voucher</span>
+            <p className="text-xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-100 tabular-nums">{formatCurrency(averageClaim)}</p>
+            <span className="text-[10px] text-zinc-400 block mt-0.5">Per submission</span>
+          </div>
+        </div>
+
+        {/* Charts Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <Card className="min-w-0 lg:col-span-12 border-zinc-200/80 shadow-2xs">
+            <CardHeader className="py-3 px-4 border-b border-zinc-100 dark:border-zinc-800">
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+                Expenditure by Team
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4">
+              <div className="h-64 w-full overflow-hidden">
+                <FinanceReportChart data={ministryChartData} />
+              </div>
+            </CardContent>
+          </Card>
+
+
         </div>
       </div>
     </AppLayout>

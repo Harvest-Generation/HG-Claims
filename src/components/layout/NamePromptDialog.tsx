@@ -13,13 +13,19 @@ import {
 import {
   Dialog,
   DialogHeader,
-  DialogDescription,
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  User,
+  Phone,
+  UserCheck,
+  AlertCircle,
+  Landmark,
+  CreditCard,
+} from "lucide-react";
 import { showToast } from "@/lib/utils/toast";
 
 export function NamePromptDialog() {
@@ -139,28 +145,45 @@ export function NamePromptDialog() {
   };
 
   return (
-    <Dialog open>
+    <Dialog open={true} onOpenChange={() => {}}>
       <DialogHeader>
-        <DialogTitle>Finish setting up</DialogTitle>
-        <DialogDescription>
-          Approved claims are paid into this bank account.
-        </DialogDescription>
+        <div className="flex items-center gap-2 mb-1 text-zinc-900 dark:text-zinc-100">
+          <div className="p-2 rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <UserCheck className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+          </div>
+          <DialogTitle className="text-base font-bold">
+            Finish setting up
+          </DialogTitle>
+        </div>
+        <p className="text-xs text-slate-500 leading-relaxed">
+          Add the details needed to submit a claim.
+          {emailAlias && !hasValidName && (
+            <span className="block mt-1.5 text-[11px] text-amber-700 bg-amber-50 p-2 rounded border border-amber-200">
+              Note: Email username (<strong>{emailAlias}</strong>) cannot be
+              used as your official full name.
+            </span>
+          )}
+        </p>
       </DialogHeader>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} className="space-y-3.5 my-2 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="modal-fullname">
-              {isMultiUser ? "Account name" : "Full name"}
-            </Label>
+            <label
+              htmlFor="modal-fullname"
+              className="font-semibold text-slate-700 flex items-center gap-1.5"
+            >
+              <User className="w-3.5 h-3.5 text-slate-400" />
+              <span>
+                {isMultiUser ? "Account name *" : "Full Name *"}
+              </span>
+            </label>
             <Input
               id="modal-fullname"
               type="text"
               autoComplete="name"
               autoFocus
-              aria-describedby={
-                emailAlias && !hasValidName ? "modal-fullname-hint" : undefined
-              }
+              placeholder="e.g. Pastor David Tan"
               value={fullName}
               onChange={(e) => {
                 const val = e.target.value;
@@ -172,34 +195,53 @@ export function NamePromptDialog() {
               }}
               required
               disabled={isSaving}
+              className="h-9 text-xs"
             />
-            {emailAlias && !hasValidName && (
-              <p
-                id="modal-fullname-hint"
-                className="text-xs text-muted-foreground"
-              >
-                Your real name, not {emailAlias}
-              </p>
-            )}
           </div>
+
           <div className="space-y-1.5">
-            <Label htmlFor="modal-phone">Mobile phone (optional)</Label>
+            <label
+              htmlFor="modal-phone"
+              className="font-semibold text-slate-700 flex items-center gap-1.5"
+            >
+              <Phone className="w-3.5 h-3.5 text-slate-400" />
+              Mobile phone
+            </label>
             <Input
               id="modal-phone"
               type="tel"
               autoComplete="tel"
+              placeholder="e.g. +60 12-345 6789"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               disabled={isSaving}
+              className="h-9 text-xs"
             />
           </div>
         </div>
 
-        {/* Shared accounts have no bank details of their own. */}
+        {/* Bank Details Section (Only required when NOT a Multi-User account) */}
         {!isMultiUser && (
-          <>
+          <div className="pt-2 border-t border-slate-200/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                <Landmark className="w-3.5 h-3.5 text-zinc-900" />
+                <span>Reimbursement Bank Details</span>
+              </div>
+              {selectedBank && (
+                <span className="text-[10px] font-mono font-semibold bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded">
+                  {selectedBank.swiftCode}
+                </span>
+              )}
+            </div>
+
             <div className="space-y-1.5">
-              <Label htmlFor="modal-bank-code">Bank</Label>
+              <label
+                htmlFor="modal-bank-code"
+                className="font-semibold text-slate-700 block"
+              >
+                Beneficiary Bank *
+              </label>
               <Select
                 id="modal-bank-code"
                 value={bankCode}
@@ -212,7 +254,7 @@ export function NamePromptDialog() {
                 className="w-full"
               >
                 <option value="" disabled>
-                  Choose a bank
+                  Select Bank from Directory...
                 </option>
                 {MALAYSIAN_BANKS.map((bank) => (
                   <option key={bank.swiftCode} value={bank.swiftCode}>
@@ -221,31 +263,40 @@ export function NamePromptDialog() {
                 ))}
               </Select>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="modal-bank-holder">Account holder name</Label>
+                <label
+                  htmlFor="modal-bank-holder"
+                  className="font-semibold text-slate-700 block"
+                >
+                  Account Holder Legal Name *
+                </label>
                 <Input
                   id="modal-bank-holder"
                   type="text"
-                  aria-describedby="modal-holder-hint"
+                  placeholder="Exact name on bank account"
                   value={bankAccountHolderName}
                   onChange={(e) => setBankAccountHolderName(e.target.value)}
                   required={!isMultiUser}
                   disabled={isSaving}
+                  className="h-9 text-xs"
                 />
-                <p
-                  id="modal-holder-hint"
-                  className="text-xs text-muted-foreground"
-                >
-                  Exactly as your bank has it
-                </p>
               </div>
+
               <div className="space-y-1.5">
-                <Label htmlFor="modal-bank-account">Account number</Label>
+                <label
+                  htmlFor="modal-bank-account"
+                  className="font-semibold text-slate-700 flex items-center gap-1"
+                >
+                  <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Bank Account Number *</span>
+                </label>
                 <Input
                   id="modal-bank-account"
                   type="text"
                   inputMode="numeric"
+                  placeholder="e.g. 514012345678"
                   value={bankAccountNumber}
                   onChange={(e) => {
                     setBankAccountNumber(e.target.value);
@@ -253,27 +304,28 @@ export function NamePromptDialog() {
                   }}
                   required={!isMultiUser}
                   disabled={isSaving}
-                  className="ref"
+                  className="h-9 text-xs font-mono tracking-wider"
                 />
               </div>
             </div>
-          </>
+          </div>
         )}
 
         {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
+          <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 flex items-start gap-2 animate-in fade-in">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-500" />
+            <span>{error}</span>
+          </div>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="mt-5 pt-2">
           <Button
             type="submit"
             loading={isSaving}
-            loadingText="Saving…"
-            disabled={!fullName.trim()}
+            disabled={isSaving || !fullName.trim()}
+            className="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs shadow-md h-10"
           >
-            Save profile
+            {isSaving ? "Saving…" : "Save profile"}
           </Button>
         </DialogFooter>
       </form>

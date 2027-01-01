@@ -3,11 +3,12 @@
 import { Select } from "@/components/ui/select";
 import React, { useState, useEffect } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/context";
 import { iamClient } from "@/lib/domains";
+import { Check, User, Landmark, Eye, EyeOff } from "lucide-react";
 import { showToast } from "@/lib/utils/toast";
 import {
   MALAYSIAN_BANKS,
@@ -84,34 +85,90 @@ export default function ProfilePage() {
 
   return (
     <AppLayout>
-      <div>
-        <div className="space-y-10">
-        <PageHeader
-          title={user?.full_name || "My profile"}
-          detail={user?.email}
-        />
-
-        <div className="space-y-2 sm:w-[calc(50%-0.625rem)]">
-          <label htmlFor="profile-phone" className="block text-sm font-medium">
-            Phone
-          </label>
-          <Input
-            id="profile-phone"
-            type="tel"
-            autoComplete="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
+      <div className="space-y-4 max-w-2xl mx-auto pb-12">
+        <div className="pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
+          <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <User className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+            My Profile
+          </h1>
+          <p className="text-xs text-zinc-500">
+            Keep your contact details and verified reimbursement banking destination current.
+          </p>
         </div>
 
-        <section aria-labelledby="profile-bank-title" className="space-y-5">
-          <h2 id="profile-bank-title" className="section-title">
-            Bank account
-          </h2>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label htmlFor="profile-bank" className="block text-sm font-medium">
-                Bank
+        {saved && (
+          <div className="p-2.5 bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-medium rounded-lg flex items-center gap-2 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-300">
+            <Check className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Profile details updated successfully.</span>
+          </div>
+        )}
+
+        {/* Personal Card */}
+        <Card className="border-zinc-200/80 shadow-2xs">
+          <CardHeader className="py-3 px-4 border-b border-zinc-100 dark:border-zinc-800">
+            <CardTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              Personal information
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-3 text-xs">
+            <div className="grid gap-3 [overflow-wrap:anywhere] sm:grid-cols-2">
+              <div>
+                <span className="text-[10px] text-zinc-400 uppercase tracking-wider block mb-0.5">
+                  Full Name
+                </span>
+                <strong className="text-zinc-900 dark:text-zinc-100 text-xs font-medium">
+                  {user?.full_name}
+                </strong>
+              </div>
+              <div>
+                <span className="text-[10px] text-zinc-400 uppercase tracking-wider block mb-0.5">
+                  Email Address
+                </span>
+                <strong className="text-zinc-900 dark:text-zinc-100 text-xs font-medium">
+                  {user?.email}
+                </strong>
+              </div>
+            </div>
+
+            <div className="space-y-1 pt-1">
+              <label htmlFor="profile-phone" className="text-sm font-medium text-zinc-600">
+                Mobile phone number
+              </label>
+              <Input
+                id="profile-phone"
+                type="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Default Banking Card */}
+        <Card className="border-zinc-200/80 shadow-2xs">
+          <CardHeader className="py-3 px-4 border-b border-zinc-100 dark:border-zinc-800 flex flex-row items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <Landmark className="w-4 h-4 text-zinc-900 dark:text-zinc-100" />
+              <CardTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Default reimbursement bank account
+              </CardTitle>
+            </div>
+            {selectedBank && (
+              <span className="text-[10px] font-mono font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 px-2 py-0.5 rounded">
+                {selectedBank.swiftCode}
+              </span>
+            )}
+          </CardHeader>
+          <CardContent className="p-4 space-y-3 text-xs">
+            <p className="text-[11px] text-zinc-500">
+              Used for Alliance Bank bulk reimbursement payouts and automatically prefilled when you click &quot;Fill with my details&quot; on claim forms.
+            </p>
+
+            <div className="space-y-1">
+              <label htmlFor="profile-bank" className="text-sm font-medium text-zinc-600">
+                Beneficiary bank
               </label>
               <Select
                 id="profile-bank"
@@ -119,7 +176,7 @@ export default function ProfilePage() {
                 onValueChange={(nextValue) => setBankCode(nextValue)}
                 className="w-full"
               >
-                <option value="">Choose bank</option>
+                <option value="">Select Bank from Directory...</option>
                 {MALAYSIAN_BANKS.map((bank) => (
                   <option key={bank.swiftCode} value={bank.swiftCode}>
                     {bank.name}
@@ -127,87 +184,111 @@ export default function ProfilePage() {
                 ))}
               </Select>
             </div>
-            <div className="space-y-2">
-              <label htmlFor="profile-holder" className="block text-sm font-medium">
-                Account holder name
-              </label>
-              <Input
-                id="profile-holder"
-                autoComplete="name"
-                value={bankAccountHolderName}
-                onChange={(e) => setBankAccountHolderName(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label
-                htmlFor="profile-account"
-                className="block text-sm font-medium"
-              >
-                Account number
-              </label>
-              {showRawAccount || !user?.bank_account_number ? (
-                <Input
-                  id="profile-account"
-                  inputMode="text"
-                  autoComplete="off"
-                  value={bankAccountNumber}
-                  onChange={(e) => setBankAccountNumber(e.target.value)}
-                  className="ref"
-                />
-              ) : (
-                <button
-                  type="button"
-                  id="profile-account"
-                  onClick={() => setShowRawAccount(true)}
-                  className="flex h-11 w-full items-center justify-between rounded-lg border border-input bg-popover px-3.5 text-left"
-                  aria-label="Show and edit account number"
-                >
-                  <span className="ref">
-                    {maskBankAccountNumber(bankAccountNumber)}
-                  </span>
-                  <span className="font-semibold text-primary">Edit</span>
-                </button>
-              )}
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="profile-new-ic" className="block text-sm font-medium">
-                IC number{" "}
-                <span className="font-normal text-muted-foreground">
-                  (optional)
-                </span>
-              </label>
-              <Input
-                id="profile-new-ic"
-                className="ref"
-                value={beneficiaryNewIc}
-                onChange={(e) => setBeneficiaryNewIc(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <label htmlFor="profile-address" className="block text-sm font-medium">
-                Address{" "}
-                <span className="font-normal text-muted-foreground">
-                  (optional)
-                </span>
-              </label>
-              <Input
-                id="profile-address"
-                value={beneficiaryAddress}
-                onChange={(e) => setBeneficiaryAddress(e.target.value)}
-              />
-            </div>
-          </div>
-        </section>
 
-        <div className="flex items-center gap-4">
-          <Button onClick={handleSave} loading={isSaving} disabled={isSaving}>
-            {isSaving ? "Saving..." : "Save Changes"}
-          </Button>
-          <p role="status" className="text-sm text-emerald-700">
-            {saved && "Saved"}
-          </p>
-        </div>
-        </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label htmlFor="profile-holder" className="text-sm font-medium text-zinc-600">
+                  Beneficiary legal name
+                </label>
+                <Input
+                  id="profile-holder"
+                  autoComplete="name"
+                  value={bankAccountHolderName}
+                  onChange={(e) => setBankAccountHolderName(e.target.value)}
+                  placeholder="Exact legal name on bank account"
+                  className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="profile-account" className="text-sm font-medium text-zinc-600">
+                    Bank account number
+                  </label>
+                  {bankAccountNumber && (
+                    <button
+                      type="button"
+                      onClick={() => setShowRawAccount(!showRawAccount)}
+                      className="text-sm text-zinc-600 hover:text-zinc-900 inline-flex items-center gap-1"
+                      aria-label={showRawAccount ? "Hide bank account number" : "Reveal bank account number for editing"}
+                    >
+                      {showRawAccount ? (
+                        <>
+                          <EyeOff className="w-3 h-3" /> Mask
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3 h-3" /> Reveal / Edit
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+                {showRawAccount || !user?.bank_account_number ? (
+                  <Input
+                    id="profile-account"
+                    inputMode="text"
+                    autoComplete="off"
+                    value={bankAccountNumber}
+                    onChange={(e) => setBankAccountNumber(e.target.value)}
+                    placeholder="e.g. 514012345678"
+                    className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 font-mono tracking-wider"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    id="profile-account"
+                    onClick={() => setShowRawAccount(true)}
+                    className="min-h-10 w-full px-2.5 rounded-lg border border-zinc-200 bg-zinc-50 flex items-center justify-between font-mono text-xs text-zinc-700 cursor-pointer"
+                    aria-label="Reveal bank account number for editing"
+                  >
+                    <span>{maskBankAccountNumber(bankAccountNumber)}</span>
+                    <span className="text-[10px] font-sans text-zinc-400">Click to edit</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="space-y-1">
+                <label htmlFor="profile-new-ic" className="text-sm font-medium text-zinc-600">
+                  New IC number
+                </label>
+                <Input
+                  id="profile-new-ic"
+                  value={beneficiaryNewIc}
+                  onChange={(e) => setBeneficiaryNewIc(e.target.value)}
+                  placeholder="Optional for standard transfer"
+                  className="h-8 text-xs font-mono bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="profile-address" className="text-sm font-medium text-zinc-600">
+                  Beneficiary address
+                </label>
+                <Input
+                  id="profile-address"
+                  value={beneficiaryAddress}
+                  onChange={(e) => setBeneficiaryAddress(e.target.value)}
+                  placeholder="Optional"
+                  className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <Button
+                onClick={handleSave}
+                loading={isSaving}
+                disabled={isSaving}
+                className="h-8 bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs px-4 shadow-2xs"
+              >
+                {isSaving ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </AppLayout>
   );

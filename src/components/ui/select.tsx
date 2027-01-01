@@ -42,7 +42,7 @@ function renderOptions(
         value={value || emptyOption}
         data-option-value={value}
         disabled={child.props.disabled}
-        className="relative flex min-h-11 cursor-default select-none items-center rounded-lg py-2 pl-3 pr-9 leading-snug outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[state=checked]:font-semibold"
+        className="relative flex min-h-11 cursor-default select-none items-center rounded-md py-2 pl-3 pr-9 leading-snug outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[state=checked]:bg-primary/10 data-[state=checked]:font-medium"
       >
         <Menu.ItemText>
           <span className="break-words [overflow-wrap:anywhere]">
@@ -111,7 +111,7 @@ export function Select({
           }
           data-value={valueString}
           className={cn(
-            "form-select flex h-11 min-w-0 max-w-full items-center justify-between gap-2 rounded-lg border border-input bg-popover px-3.5 py-2 text-left text-sm font-normal text-foreground transition-colors hover:border-foreground/50 disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground",
+            "form-select flex h-11 min-w-0 max-w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-left text-sm font-normal text-foreground transition-colors hover:border-primary/60 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground",
             invalid && !valueString && "border-destructive",
             className,
           )}
@@ -133,7 +133,7 @@ export function Select({
             align="start"
             sideOffset={6}
             collisionPadding={12}
-            className="z-[100] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1.5rem)] max-h-[min(20rem,var(--radix-select-content-available-height))] overflow-hidden pop origin-[var(--radix-select-content-transform-origin)] rounded-xl bg-popover text-sm text-popover-foreground shadow-xl"
+            className="z-[100] w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1.5rem)] max-h-[min(20rem,var(--radix-select-content-available-height))] overflow-hidden rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-lg"
           >
             <Menu.ScrollUpButton className="flex h-6 items-center justify-center text-muted-foreground">
               <ChevronUp aria-hidden="true" className="size-4" />

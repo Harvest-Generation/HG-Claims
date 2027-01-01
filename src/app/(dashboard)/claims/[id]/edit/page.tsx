@@ -6,11 +6,9 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { ClaimForm } from "@/components/claims/ClaimForm";
 import { claimsClient, workspaceStore } from "@/lib/domains";
 import { Claim } from "@/lib/types/database";
-import {
-  ClaimLoading,
-  ClaimNotFound,
-} from "@/components/claims/ClaimPageState";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { useAuth } from "@/lib/auth/context";
 
 export default function EditClaimPage() {
@@ -53,7 +51,9 @@ export default function EditClaimPage() {
   if (loading) {
     return (
       <AppLayout>
-        <ClaimLoading />
+        <div className="flex items-center justify-center py-24">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
+        </div>
       </AppLayout>
     );
   }
@@ -61,23 +61,20 @@ export default function EditClaimPage() {
   if (!claim) {
     return (
       <AppLayout>
-        <ClaimNotFound back={{ href: "/claims", label: "My claims" }} />
+        <div className="max-w-md mx-auto py-24 text-center space-y-4">
+          <AlertCircle className="w-12 h-12 text-slate-400 mx-auto" />
+          <h2 className="text-lg font-bold text-slate-800">Claim Not Found</h2>
+          <Link href="/claims">
+            <Button size="sm" variant="outline">Back to Claims List</Button>
+          </Link>
+        </div>
       </AppLayout>
     );
   }
 
   return (
     <AppLayout>
-      {canEdit(claim) ? (
-        <ClaimForm initialClaim={claim} isEditMode={true} />
-      ) : (
-        <div role="alert">
-          <PageHeader
-            title="You can't edit this claim"
-            back={{ href: `/claims/${claim.id}`, label: "Claim" }}
-          />
-        </div>
-      )}
+      {canEdit(claim) ? <ClaimForm initialClaim={claim} isEditMode={true} /> : <p role="alert">Only the submitter can edit a draft or returned claim.</p>}
     </AppLayout>
   );
 }

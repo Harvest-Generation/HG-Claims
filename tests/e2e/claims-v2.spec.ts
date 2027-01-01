@@ -37,7 +37,7 @@ async function login(page: import("@playwright/test").Page, role = "member") {
   const tokenRequest = page.waitForRequest((r) =>
     r.url().includes("/auth/v1/token"),
   );
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   expect(new URL((await tokenRequest).url()).origin).toBe(fixture.api);
   await page.waitForURL("**/dashboard", { timeout: 30000 });
 }
@@ -51,7 +51,8 @@ test("roleless member submits on narrow mobile viewport and duplicates all attac
   await expect(
     page.getByRole("heading", { name: "Receipt / invoice photos" }),
   ).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Expense 1", exact: true })).toBeVisible();
+  await expect(page.getByText("Expense Item 1")).toBeVisible();
+  await expect(page.getByText("Receipt / Invoice Upload")).toBeVisible();
   await expect(page.getByText("Take photo")).toBeVisible();
   await expect(page.getByText("Declaration:", { exact: true })).toHaveCount(0);
   expect(
@@ -62,7 +63,7 @@ test("roleless member submits on narrow mobile viewport and duplicates all attac
   await chooseOption(page, page.locator('[id="receipt-0-category"]'), {
     label: "Member care (flowers, wreaths, hospital visits, condolence)",
   });
-  await expect(page.getByLabel("Who was it for?")).toBeVisible();
+  await expect(page.getByLabel("Who was it for? *")).toBeVisible();
   await expect(page.locator('[id="receipt-0-beneficiary"]')).toHaveAttribute(
     "data-value",
     "INTERNAL",
@@ -70,7 +71,7 @@ test("roleless member submits on narrow mobile viewport and duplicates all attac
   await chooseOption(page, page.locator('[id="receipt-0-category"]'), {
     label: "Utilities",
   });
-  await expect(page.getByLabel("Who was it for?")).toHaveCount(0);
+  await expect(page.getByLabel("Who was it for? *")).toHaveCount(0);
   await page.locator('[id="receipt-0-amount"]').fill("12.34");
   await page
     .getByRole("button", { name: "Submit Claim", exact: true })
@@ -81,9 +82,7 @@ test("roleless member submits on narrow mobile viewport and duplicates all attac
     page.getByText("Submitted", { exact: true }).first(),
   ).toBeVisible();
   await page.goto(`/claims/${fixture.claim}`);
-  await expect(
-    page.getByRole("button", { name: /^View receipt-[01]\.png$/ }),
-  ).toHaveCount(2);
+  await expect(page.getByText("Receipts & Documents (2)")).toBeVisible();
   await page.getByRole("button", { name: "Duplicate Claim" }).click();
   await page.waitForURL("**/edit");
   await expect(page.locator("#claimantName")).toHaveValue("Preserved Payee");
@@ -421,7 +420,7 @@ test("claim supplier dialog does not submit its parent claim", async ({
     label: "Utilities",
   });
   await page.locator('[id="receipt-0-amount"]').fill("12.34");
-  await page.getByRole("button", { name: "A supplier", exact: true }).click();
+  await chooseOption(page, page.locator("#payTo"), { value: "SUPPLIER" });
   await chooseOption(page, page.getByLabel("Supplier", { exact: true }), {
     value: "__ADD_NEW__",
   });
@@ -486,7 +485,7 @@ test("new administration pages are centered and usable on narrow screens", async
         fullPage: true,
       });
       await page
-        .getByRole("heading", { name: "Expense 1", exact: true })
+        .getByRole("heading", { name: "Expense items", exact: true })
         .scrollIntoViewIfNeeded();
       await page.screenshot({
         path: "/private/tmp/hg-claim-expenses-mobile-v3.png",
@@ -520,7 +519,7 @@ test("optional event/outreach name appears before the payee and survives a draft
   await expect(name).toHaveValue("");
   await expect(name).not.toHaveAttribute("required");
   const nameBox = await name.boundingBox();
-  const payeeBox = await page.getByRole("group", { name: "Who should receive the payment?" }).boundingBox();
+  const payeeBox = await page.getByRole("combobox", { name: "Who should receive the payment?" }).boundingBox();
   expect(nameBox!.y).toBeLessThan(payeeBox!.y);
   await name.fill("Community Outreach");
   await page.getByRole("button", { name: "Save Draft", exact: true }).click();
@@ -850,11 +849,11 @@ test("claim pages have accessible actions and independent mobile layouts without
         await page.keyboard.press("Escape");
         await expect(page.getByRole("dialog")).toHaveCount(0);
         await page
-          .getByRole("button", { name: "Timeline", exact: true })
+          .getByRole("button", { name: "Workflow & Timeline", exact: true })
           .click();
         await expect(
           page.getByRole("button", {
-            name: "Timeline",
+            name: "Workflow & Timeline",
             exact: true,
           }),
         ).toHaveAttribute("aria-pressed", "true");
@@ -934,7 +933,7 @@ test("Finance and Team Lead claim screens keep review actions distinct and dialo
     await review.getByRole("button", { name: "Return", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await expect(
-      dialog.getByLabel("What needs fixing?", {
+      dialog.getByLabel("Clarification Instructions / Missing Information *", {
         exact: true,
       }),
     ).toBeVisible();
@@ -944,7 +943,7 @@ test("Finance and Team Lead claim screens keep review actions distinct and dialo
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await review.getByRole("button", { name: "Reject", exact: true }).click();
     await expect(
-      dialog.getByLabel("Reason", { exact: true }),
+      dialog.getByLabel("Reason for Rejection *", { exact: true }),
     ).toBeVisible();
     await expect(
       dialog.getByRole("button", { name: "Confirm Rejection", exact: true }),

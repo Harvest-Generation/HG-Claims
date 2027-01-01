@@ -14,11 +14,11 @@ export function PayeeDetails({ payee }: { payee: Profile }) {
           ["Account number", payee.bank_account_number],
         ];
   return (
-    <dl className="space-y-3">
+    <dl className="space-y-3 rounded-lg border bg-muted/30 p-4">
       {fields.map(([label, value]) => (
-        <div key={label} className="space-y-0.5">
-          <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="ref break-words text-sm font-medium">
+        <div key={label} className="space-y-1">
+          <dt className="text-sm text-muted-foreground">{label}</dt>
+          <dd className="text-sm font-medium break-all">
             {value || "Not provided"}
           </dd>
         </div>
