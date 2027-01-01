@@ -43,9 +43,8 @@ export function MobileClaimList({
         const facts = [
           showPayee && (claim.claimant_name || claim.claimant?.full_name),
           showFinanceInfo &&
-            (claim.payee_payment_method === "JOMPAY"
-              ? "JomPAY"
-              : "Bank Transfer"),
+            claim.payee_payment_method === "JOMPAY" &&
+            "JomPAY",
           claim.claim_number,
           formatDate(
             claim.claim_date || claim.submitted_at || claim.created_at,
@@ -82,7 +81,12 @@ export function MobileClaimList({
                 </span>
               </span>
               <span className="ref block text-xs text-muted-foreground">
-                {facts.join(" · ")}
+                {facts.map((fact, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && " · "}
+                    <span className="inline-block max-w-full">{fact}</span>
+                  </React.Fragment>
+                ))}
               </span>
               <ClaimStatusBadge
                 status={claim.status}

@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import {
   Dialog,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { ClaimStatusBadge } from "@/components/claims/ClaimStatusBadge";
@@ -28,14 +31,6 @@ import {
   validateBankAccountString,
 } from "@/lib/constants/banks";
 import { cn } from "@/lib/utils/cn";
-import {
-  User,
-  Building2,
-  Calendar,
-  AlertCircle,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
 
 const initial = {
   utility: "",
@@ -51,6 +46,14 @@ const initial = {
   end_date: "",
   is_active: true,
 };
+
+function ordinal(day: number) {
+  const suffix =
+    day % 100 > 10 && day % 100 < 14
+      ? "th"
+      : ({ 1: "st", 2: "nd", 3: "rd" }[day % 10] ?? "th");
+  return `${day}${suffix}`;
+}
 
 export default function RecurringPage() {
   const [schedules, setSchedules] = useState(
@@ -151,58 +154,181 @@ export default function RecurringPage() {
     setFormOpen(true);
   };
 
+  const closeForm = () => {
+    setId(undefined);
+    setData(initial);
+    setFormOpen(false);
+  };
+  const isJompay = selectedPayee?.payment_method === "JOMPAY";
+  const generatedClaims = claims.filter((c) => c.recurring_schedule_id);
+
   return (
     <AppLayout>
-      <div className="mx-auto w-full max-w-4xl space-y-6">
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-semibold text-foreground">
-              Recurring payments
-            </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Automate monthly claims for member bank transfers (stipends,
-              allowances) and utility bills. Drafts appear 14 days before they
-              are due and follow the assigned team’s approval rules after
-              submission.
-            </p>
-          </div>
-          <div className="grid w-full gap-2 sm:w-auto sm:grid-flow-col">
+      <div className="space-y-10 lg:space-y-14">
+        <div className="space-y-6">
+          <PageHeader title="Recurring payments">
             <Button disabled={busy} onClick={openNewForm}>
               Add recurring bill
             </Button>
+          </PageHeader>
+
+          {!formOpen && error && <Alert variant="destructive">{error}</Alert>}
+
+          {schedules.length === 0 ? (
+            <EmptyState title="No recurring bills yet" />
+          ) : (
+            <ul className="divide-y divide-border border-t border-border">
+              {schedules.map((s) => {
+                const prof = profiles.find((p) => p.id === s.payee_id);
+                const team = teams.find((t) => t.id === s.ministry_id)?.name;
+                return (
+                  <li
+                    key={s.id}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 py-4 lg:grid-cols-[minmax(0,1fr)_10rem_12rem] lg:items-center lg:gap-x-8"
+                  >
+                    <div className="min-w-0">
+                      <p
+                        className={cn(
+                          "break-words font-semibold",
+                          !s.is_active && "text-muted-foreground",
+                        )}
+                      >
+                        {s.is_active ? s.utility : `${s.utility} · Inactive`}
+                      </p>
+                      <p className="mt-0.5 break-words text-xs text-muted-foreground">
+                        {[
+                          prof?.full_name || "Saved payee",
+                          prof?.payment_method === "BANK_TRANSFER"
+                            ? "Bank transfer"
+                            : "JomPAY",
+                          team,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p
+                        className={cn(
+                          "whitespace-nowrap tabular-nums",
+                          s.amount_mode === "FIXED" && "font-semibold",
+                        )}
+                      >
+                        {s.amount_mode === "FIXED"
+                          ? Number(s.fixed_amount) > 0
+                            ? formatCurrency(s.fixed_amount)
+                            : "Fixed amount needed"
+                          : "Variable amount"}
+                      </p>
+                      <p className="mt-0.5 whitespace-nowrap text-xs text-muted-foreground">
+                        {ordinal(s.due_day)} of the month
+                      </p>
+                    </div>
+                    <div className="col-span-2 flex gap-2 lg:col-span-1 lg:justify-end">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => edit(s)}
+                      >
+                        Edit
+                      </Button>
+                      {s.is_active && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={busy}
+                          onClick={() =>
+                            void run("deactivate_recurring_payment", {
+                              id: s.id,
+                            })
+                          }
+                        >
+                          Deactivate
+                        </Button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <section aria-labelledby="generated-title" className="space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="generated-title" className="section-title">
+              Claims created
+            </h2>
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={busy}
               onClick={async () => {
                 const r = await run("run_recurring_payments", {});
                 if (r) {
                   setResult(
-                    `Generated ${r.generated} draft(s) and sent ${r.reminded} reminder(s).${r.skipped_invalid_payees ? ` ${r.skipped_invalid_payees} schedule(s) need updated payment details.` : ""}`,
+                    `Drafts created: ${r.generated}. Reminders sent: ${r.reminded}.${r.skipped_invalid_payees ? ` Payment details needed: ${r.skipped_invalid_payees}.` : ""}`,
                   );
                 }
               }}
             >
-              Generate due drafts
+              Create due drafts
             </Button>
           </div>
-        </header>
 
-        <p className="text-xs text-muted-foreground bg-muted/40 p-3 rounded-lg border border-border">
-          Scheduling uses Asia/Kuala_Lumpur dates. Variable bills show last
-          month’s amount and receive one reminder if still blank 7 days before
-          due. Claims follow your church team&apos;s approval rules (Team Lead
-          &amp; Finance).
-        </p>
+          {result && (
+            <Alert role="status" variant="success">
+              {result}
+            </Alert>
+          )}
 
-        {result && (
-          <div
-            role="status"
-            className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-800"
-          >
-            <Sparkles className="size-4 shrink-0 text-emerald-600" />
-            <span>{result}</span>
-          </div>
-        )}
+          {generatedClaims.length === 0 ? (
+            <EmptyState title="No claims created yet" />
+          ) : (
+            <ul className="divide-y divide-border border-t border-border">
+              {generatedClaims.map((c) => {
+                const isDraft = c.status === "DRAFT";
+                return (
+                  <li key={c.id}>
+                    <Link
+                      href={isDraft ? `/claims/${c.id}/edit` : `/claims/${c.id}`}
+                      className="row-link grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-3.5 lg:grid-cols-[minmax(0,1fr)_8rem_9rem_1.25rem] lg:gap-x-8"
+                    >
+                      <span className="min-w-0">
+                        <span className="block break-words font-semibold">
+                          {c.purpose || "Recurring payment"}
+                        </span>
+                        <span className="mt-0.5 block break-words text-xs text-muted-foreground">
+                          Due {formatDate(c.recurring_due_date)} ·{" "}
+                          {c.claimant_name} ·{" "}
+                          {c.payee_payment_method === "BANK_TRANSFER"
+                            ? c.bank_name || "Bank transfer"
+                            : "JomPAY"}
+                        </span>
+                      </span>
+                      <span className="col-start-1 row-start-2 lg:col-start-auto lg:row-start-auto">
+                        <ClaimStatusBadge status={c.status} />
+                      </span>
+                      <span
+                        className={cn(
+                          "whitespace-nowrap text-right font-semibold tabular-nums max-lg:col-start-2 max-lg:row-start-1 max-lg:self-start",
+                          !c.total_amount && "text-primary",
+                        )}
+                      >
+                        {c.total_amount
+                          ? formatCurrency(c.total_amount)
+                          : "Amount needed"}
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="size-[1.125rem] justify-self-end text-muted-foreground max-lg:col-start-2 max-lg:row-start-2"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
         <Dialog
           open={formOpen}
@@ -212,17 +338,12 @@ export default function RecurringPage() {
         >
           <DialogHeader>
             <DialogTitle>
-              {id ? "Edit recurring bill" : "Configure recurring bill"}
+              {id ? "Edit recurring bill" : "Add recurring bill"}
             </DialogTitle>
-            <DialogDescription>
-              Configure recurring claims for church members (bank transfer) or
-              utility providers. Each period automatically generates a claim
-              subjected to team lead &amp; finance approval.
-            </DialogDescription>
           </DialogHeader>
 
           <form
-            className="space-y-5"
+            className="[&_label]:text-sm [&_label]:font-medium"
             onSubmit={async (e) => {
               e.preventDefault();
               if (busy || missingBankDetails) return;
@@ -234,30 +355,18 @@ export default function RecurringPage() {
                 expense_category_id: data.expense_category_id || undefined,
                 end_date: data.end_date || null,
               });
-              if (r) {
-                setId(undefined);
-                setData(initial);
-                setFormOpen(false);
-              }
+              if (r) closeForm();
             }}
           >
-            {/* Form Fields Container */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Recipient / Payee Selection (Full Width) */}
-              <div className="space-y-1.5 sm:col-span-2">
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <label
-                    htmlFor="recurring-payee"
-                    className="text-sm font-medium text-foreground"
-                  >
-                    Payee (Member or Supplier){" "}
-                    <span className="text-red-500">*</span>
-                  </label>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4">
+              <div className="col-span-2 space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <label htmlFor="recurring-payee">Payee</label>
                   <Link
-                    className="text-xs text-primary hover:underline"
+                    className="-my-3 inline-flex min-h-11 items-center rounded text-sm font-semibold text-primary hover:underline"
                     href="/admin/suppliers"
                   >
-                    Manage directory suppliers
+                    Suppliers
                   </Link>
                 </div>
                 <Select
@@ -299,8 +408,8 @@ export default function RecurringPage() {
                   }}
                   required
                 >
-                  <option value="">Choose member or supplier...</option>
-                  <optgroup label="Members & Staff (Bank Account Transfer)">
+                  <option value="">Choose a member or supplier</option>
+                  <optgroup label="Members">
                     {profiles
                       .filter(
                         (p) =>
@@ -310,117 +419,59 @@ export default function RecurringPage() {
                       )
                       .map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.full_name} ({p.email}) — Bank Transfer
+                          {p.full_name} ({p.email})
                         </option>
                       ))}
                   </optgroup>
-                  <optgroup label="Directory Payees & Utilities">
+                  <optgroup label="Suppliers">
                     {profiles
                       .filter((p) => p.is_payee_only && p.status === "ACTIVE")
                       .map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.full_name} —{" "}
+                          {p.full_name} ·{" "}
                           {p.payment_method === "BANK_TRANSFER"
-                            ? "Bank Transfer"
-                            : `JomPAY (${p.jompay_biller_code || "Biller"})`}
+                            ? "Bank transfer"
+                            : `JomPAY ${p.jompay_biller_code || ""}`}
                         </option>
                       ))}
                   </optgroup>
                 </Select>
+                {selectedPayee && (
+                  <p className="ref text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                    {(isJompay
+                      ? [
+                          `${selectedPayee.jompay_biller_name || "Biller"} ${selectedPayee.jompay_biller_code || ""}`,
+                          `Ref ${selectedPayee.jompay_reference_1 || "-"}`,
+                          selectedPayee.jompay_reference_2 &&
+                            `Ref 2 ${selectedPayee.jompay_reference_2}`,
+                        ]
+                      : [
+                          selectedPayee.bank_name ||
+                            selectedPayee.bank_code ||
+                            "No bank",
+                          maskBankAccountNumber(
+                            selectedPayee.bank_account_number || "",
+                          ),
+                          selectedPayee.bank_account_holder_name ||
+                            selectedPayee.full_name,
+                        ]
+                    )
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
+                {missingBankDetails && (
+                  <p role="alert" className="text-destructive">
+                    This payee&apos;s bank details are incomplete.
+                  </p>
+                )}
               </div>
 
-              {/* Payee Details Snapshot Card (Full Width) */}
-              {selectedPayee && (
-                <div className="sm:col-span-2 rounded-lg border border-border bg-muted/40 p-3 text-xs space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-1.5 break-words font-semibold text-foreground">
-                      {selectedPayee.is_payee_only ? (
-                        <Building2 className="size-3.5 text-muted-foreground" />
-                      ) : (
-                        <User className="size-3.5 text-muted-foreground" />
-                      )}
-                      <span className="min-w-0 [overflow-wrap:anywhere]">
-                        {selectedPayee.full_name}
-                      </span>
-                      <span className="text-xs font-normal text-muted-foreground">
-                        (
-                        {selectedPayee.is_payee_only
-                          ? "Directory Payee"
-                          : "Church Member / Staff"}
-                        )
-                      </span>
-                    </div>
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium",
-                        selectedPayee.payment_method === "BANK_TRANSFER"
-                          ? "bg-blue-50 text-blue-700 "
-                          : "bg-amber-50 text-amber-700 ",
-                      )}
-                    >
-                      {selectedPayee.payment_method === "BANK_TRANSFER"
-                        ? "Bank Account Transfer"
-                        : "JomPAY"}
-                    </span>
-                  </div>
-
-                  {selectedPayee.payment_method === "BANK_TRANSFER" ? (
-                    <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
-                      <span>
-                        <strong>Bank:</strong>{" "}
-                        {selectedPayee.bank_name ||
-                          selectedPayee.bank_code ||
-                          "Not set"}
-                      </span>
-                      <span>
-                        <strong>Account Holder:</strong>{" "}
-                        {selectedPayee.bank_account_holder_name ||
-                          selectedPayee.full_name}
-                      </span>
-                      <span>
-                        <strong>Account No:</strong>{" "}
-                        {maskBankAccountNumber(
-                          selectedPayee.bank_account_number || "",
-                        )}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
-                      <span>
-                        <strong>Biller:</strong>{" "}
-                        {selectedPayee.jompay_biller_name} (
-                        {selectedPayee.jompay_biller_code})
-                      </span>
-                      <span>
-                        <strong>Ref 1:</strong>{" "}
-                        {selectedPayee.jompay_reference_1}
-                      </span>
-                      {selectedPayee.jompay_reference_2 && (
-                        <span>
-                          <strong>Ref 2:</strong>{" "}
-                          {selectedPayee.jompay_reference_2}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  {missingBankDetails && (
-                    <p className="text-sm text-destructive">
-                      Ask this payee to complete their bank, account number and
-                      account holder details before saving.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Title / Utility Field */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="recurring-utility"
-                  className="block text-sm font-medium text-foreground"
-                >
-                  Payment / Bill title <span className="text-red-500">*</span>
+              <div className="col-span-2 space-y-2">
+                <label htmlFor="recurring-utility" className="block">
+                  {isJompay ? "Utility" : "Payment / Bill title"}
                 </label>
-                {selectedPayee?.payment_method === "JOMPAY" ? (
+                {isJompay ? (
                   <Select
                     id="recurring-utility"
                     aria-label="Utility"
@@ -461,30 +512,23 @@ export default function RecurringPage() {
                 )}
               </div>
 
-              {/* Amount Mode Toggle */}
-              <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-foreground">
-                  Amount Mode <span className="text-red-500">*</span>
-                </label>
-                <div className="flex gap-2">
+              {/* A JomPAY utility decides this by itself. */}
+              {!isJompay && (
+                <div
+                  role="group"
+                  aria-label="Amount type"
+                  className="segmented col-span-2"
+                >
                   <button
                     type="button"
-                    disabled={selectedPayee?.payment_method === "JOMPAY"}
+                    aria-pressed={data.amount_mode === "FIXED"}
                     onClick={() => setData({ ...data, amount_mode: "FIXED" })}
-                    className={cn(
-                      "flex-1 h-11 px-3 text-xs font-medium rounded-lg border transition-colors",
-                      data.amount_mode === "FIXED"
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-muted/50 text-muted-foreground border-border hover:bg-muted",
-                      selectedPayee?.payment_method === "JOMPAY" &&
-                        "opacity-60 cursor-not-allowed",
-                    )}
                   >
-                    Fixed Amount
+                    Fixed amount
                   </button>
                   <button
                     type="button"
-                    disabled={selectedPayee?.payment_method === "JOMPAY"}
+                    aria-pressed={data.amount_mode === "VARIABLE"}
                     onClick={() =>
                       setData({
                         ...data,
@@ -492,63 +536,67 @@ export default function RecurringPage() {
                         fixed_amount: "",
                       })
                     }
-                    className={cn(
-                      "flex-1 h-11 px-3 text-xs font-medium rounded-lg border transition-colors",
-                      data.amount_mode === "VARIABLE"
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-muted/50 text-muted-foreground border-border hover:bg-muted",
-                      selectedPayee?.payment_method === "JOMPAY" &&
-                        "opacity-60 cursor-not-allowed",
-                    )}
                   >
-                    Variable Amount
+                    Variable amount
                   </button>
                 </div>
-              </div>
+              )}
 
-              {/* Amount Input (or Note for Variable) */}
-              <div className="space-y-1.5 sm:col-span-2">
-                {data.amount_mode === "FIXED" ? (
-                  <div>
-                    <label
-                      htmlFor="recurring-fixed-amount"
-                      className="block text-sm font-medium text-foreground"
-                    >
-                      Fixed amount (RM) <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      id="recurring-fixed-amount"
-                      aria-label="Fixed amount (RM)"
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      placeholder="0.00"
-                      value={data.fixed_amount}
-                      onChange={(e) =>
-                        setData({ ...data, fixed_amount: e.target.value })
-                      }
-                      required
-                    />
-                  </div>
-                ) : (
-                  <div className="rounded-lg bg-muted/40 border border-border p-3 text-xs text-muted-foreground flex items-center gap-2">
-                    <Calendar className="size-4 shrink-0 text-muted-foreground" />
-                    <span>
-                      Variable amount: Each generated monthly draft leaves
-                      amount blank for Finance or claimant entry, with a
-                      reminder 7 days before due date.
-                    </span>
-                  </div>
+              {data.amount_mode === "FIXED" && (
+                <div className="space-y-2">
+                  <label htmlFor="recurring-fixed-amount" className="block">
+                    Fixed amount (RM)
+                  </label>
+                  <Input
+                    id="recurring-fixed-amount"
+                    aria-label="Fixed amount (RM)"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="0.00"
+                    className="tabular-nums"
+                    value={data.fixed_amount}
+                    onChange={(e) =>
+                      setData({ ...data, fixed_amount: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+              )}
+
+              <div
+                className={cn(
+                  "space-y-2",
+                  data.amount_mode === "VARIABLE" && "col-span-2",
+                )}
+              >
+                <label htmlFor="recurring-due-day" className="block">
+                  Due day of month
+                </label>
+                <Input
+                  id="recurring-due-day"
+                  aria-label="Due day of month"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="31"
+                  value={data.due_day}
+                  onChange={(e) =>
+                    setData({ ...data, due_day: e.target.value })
+                  }
+                  required
+                />
+                {Number(data.due_day) > 28 && (
+                  <p className="text-xs text-muted-foreground">
+                    Or the last day, in shorter months
+                  </p>
                 )}
               </div>
 
-              {/* Team Field */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="recurring-team"
-                  className="block text-sm font-medium text-foreground"
-                >
-                  Team <span className="text-red-500">*</span>
+              <div className="col-span-2 space-y-2 sm:col-span-1">
+                <label htmlFor="recurring-team" className="block">
+                  Team
                 </label>
                 <Select
                   id="recurring-team"
@@ -560,7 +608,7 @@ export default function RecurringPage() {
                   }
                   required
                 >
-                  <option value="">Choose Team</option>
+                  <option value="">Choose a team</option>
                   {teams
                     .filter((t) => t.is_active)
                     .map((t) => (
@@ -569,17 +617,10 @@ export default function RecurringPage() {
                       </option>
                     ))}
                 </Select>
-                <p className="text-xs text-muted-foreground">
-                  Approval routes to this team&apos;s Lead and Finance.
-                </p>
               </div>
 
-              {/* Category Field */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="recurring-category"
-                  className="block text-sm font-medium text-foreground"
-                >
+              <div className="col-span-2 space-y-2 sm:col-span-1">
+                <label htmlFor="recurring-category" className="block">
                   What was it?
                 </label>
                 <Select
@@ -602,299 +643,79 @@ export default function RecurringPage() {
                 </Select>
               </div>
 
-              {/* Due day of month */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="recurring-due-day"
-                  className="block text-sm font-medium text-foreground"
-                >
-                  Due day of month <span className="text-red-500">*</span>
+              <div className="space-y-2">
+                <label htmlFor="recurring-start-date" className="block">
+                  Start date
                 </label>
                 <Input
-                  id="recurring-due-day"
-                  aria-label="Due day of month"
-                  type="number"
-                  min="1"
-                  max="31"
-                  value={data.due_day}
+                  id="recurring-start-date"
+                  aria-label="Start date"
+                  type="date"
+                  value={data.start_date}
                   onChange={(e) =>
-                    setData({ ...data, due_day: e.target.value })
+                    setData({ ...data, start_date: e.target.value })
                   }
                   required
                 />
-                <span className="text-xs text-muted-foreground block">
-                  Days beyond month end use its final day.
-                </span>
               </div>
 
-              <div className="grid min-w-0 gap-4 sm:col-span-2 sm:grid-cols-2">
-                {/* Start Date */}
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="recurring-start-date"
-                    className="block text-sm font-medium text-foreground"
-                  >
-                    Start date <span className="text-red-500">*</span>
-                  </label>
-                  <Input
-                    id="recurring-start-date"
-                    aria-label="Start date"
-                    type="date"
-                    value={data.start_date}
-                    onChange={(e) =>
-                      setData({ ...data, start_date: e.target.value })
-                    }
-                    required
-                  />
-                </div>
-
-                {/* End Date */}
-                <div className="min-w-0 space-y-1.5">
-                  <label
-                    htmlFor="recurring-end-date"
-                    className="block text-sm font-medium text-foreground"
-                  >
-                    End date (optional)
-                  </label>
-                  <Input
-                    id="recurring-end-date"
-                    aria-label="End date (optional)"
-                    type="date"
-                    min={data.start_date || undefined}
-                    value={data.end_date}
-                    onChange={(e) =>
-                      setData({ ...data, end_date: e.target.value })
-                    }
-                  />
-                </div>
+              <div className="space-y-2">
+                <label htmlFor="recurring-end-date" className="block">
+                  End date{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (optional)
+                  </span>
+                </label>
+                <Input
+                  id="recurring-end-date"
+                  aria-label="End date (optional)"
+                  type="date"
+                  min={data.start_date || undefined}
+                  value={data.end_date}
+                  onChange={(e) =>
+                    setData({ ...data, end_date: e.target.value })
+                  }
+                />
               </div>
-            </div>
 
-            {/* Active Toggle */}
-            <div className="flex items-center gap-2 pt-1">
-              <input
-                type="checkbox"
-                id="recurring-active"
-                checked={data.is_active}
-                onChange={(e) =>
-                  setData({ ...data, is_active: e.target.checked })
-                }
-                className="h-4 w-4 rounded border-border text-primary"
-              />
               <label
                 htmlFor="recurring-active"
-                className="text-sm font-medium text-foreground cursor-pointer"
+                className="col-span-2 -my-2 flex min-h-11 cursor-pointer items-center gap-2.5"
               >
-                Active recurring schedule
+                <input
+                  type="checkbox"
+                  id="recurring-active"
+                  checked={data.is_active}
+                  onChange={(e) =>
+                    setData({ ...data, is_active: e.target.checked })
+                  }
+                  className="size-[1.125rem] shrink-0 accent-primary"
+                />
+                Active
               </label>
             </div>
 
             {error && (
-              <div
-                role="alert"
-                className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700 flex items-center gap-2"
-              >
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{error}</span>
-              </div>
+              <Alert variant="destructive" className="mt-5">
+                {error}
+              </Alert>
             )}
 
-            <DialogFooter className="mt-6 grid grid-cols-1 gap-2 sm:flex">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
                 disabled={busy}
-                onClick={() => {
-                  setId(undefined);
-                  setData(initial);
-                  setFormOpen(false);
-                }}
+                onClick={closeForm}
               >
                 Cancel
               </Button>
-              <Button
-                className="row-start-1 sm:row-auto"
-                loading={busy}
-                disabled={missingBankDetails}
-              >
+              <Button loading={busy} disabled={missingBankDetails}>
                 Save recurring bill
               </Button>
             </DialogFooter>
           </form>
         </Dialog>
-
-        {!formOpen && error && (
-          <p role="alert" className="text-red-700 text-sm">
-            {error}
-          </p>
-        )}
-
-        {/* Recurring Schedules List */}
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-foreground">
-            Configured recurring schedules
-          </h2>
-          <ul className="divide-y rounded-lg border bg-card">
-            {!schedules.length && (
-              <li className="p-4 text-sm text-muted-foreground text-center">
-                No recurring bills configured. Click &quot;Add recurring
-                bill&quot; to set up member allowances or utility bills.
-              </li>
-            )}
-            {schedules.map((s) => {
-              const prof = profiles.find((p) => p.id === s.payee_id);
-              const isBankTransfer = prof?.payment_method === "BANK_TRANSFER";
-              const isMember = prof && !prof.is_payee_only;
-              return (
-                <li
-                  key={s.id}
-                  className="grid min-w-0 gap-3 p-3 transition-colors hover:bg-muted/30 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-4"
-                >
-                  <div className="min-w-0 space-y-1 break-words">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium text-foreground">{s.utility}</p>
-                      <span
-                        className={cn(
-                          "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                          s.is_active
-                            ? "bg-emerald-50 text-emerald-700 "
-                            : "bg-zinc-100 text-zinc-600 ",
-                        )}
-                      >
-                        {s.is_active ? "Active" : "Inactive"}
-                      </span>
-                      <span
-                        className={cn(
-                          "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                          isBankTransfer
-                            ? "bg-blue-50 text-blue-700 "
-                            : "bg-amber-50 text-amber-700 ",
-                        )}
-                      >
-                        {isBankTransfer ? "Bank Transfer" : "JomPAY"}
-                      </span>
-                      {isMember && (
-                        <span className="inline-flex items-center rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-                          Member / Staff
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      {s.amount_mode === "FIXED"
-                        ? Number(s.fixed_amount) > 0
-                          ? formatCurrency(s.fixed_amount)
-                          : "Fixed amount needed"
-                        : "Variable amount"}{" "}
-                      · Due day {s.due_day} of each month
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Recipient:{" "}
-                      <strong>{prof?.full_name || "Saved payee"}</strong> ·
-                      Team:{" "}
-                      {teams.find((t) => t.id === s.ministry_id)?.name ||
-                        "Team"}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => edit(s)}>
-                      Edit
-                    </Button>
-                    {s.is_active && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={busy}
-                        onClick={() =>
-                          void run("deactivate_recurring_payment", { id: s.id })
-                        }
-                      >
-                        Deactivate
-                      </Button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* Generated Bills & Claims Section */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-foreground">
-              Generated bills &amp; claims
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              Subject to Team Lead &amp; Finance approval
-            </span>
-          </div>
-
-          <ul className="divide-y border rounded-lg bg-card">
-            {!claims.filter((c) => c.recurring_schedule_id).length && (
-              <li className="p-4 text-sm text-muted-foreground text-center">
-                No bills have been generated yet. Due bills generate 14 days in
-                advance.
-              </li>
-            )}
-            {claims
-              .filter((c) => c.recurring_schedule_id)
-              .map((c) => (
-                <li
-                  key={c.id}
-                  className="grid min-w-0 gap-3 p-3 transition-colors hover:bg-muted/30 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-4"
-                >
-                  <div className="min-w-0 space-y-1 break-words">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <Link
-                        href={`/claims/${c.id}`}
-                        className="flex min-w-0 max-w-full items-center gap-1.5 font-medium text-foreground hover:underline"
-                      >
-                        <span className="min-w-0 [overflow-wrap:anywhere]">
-                          {c.purpose || "Recurring payment"}
-                        </span>
-                        <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
-                      </Link>
-                      <time
-                        dateTime={c.recurring_due_date || undefined}
-                        className="whitespace-nowrap text-xs text-muted-foreground"
-                      >
-                        Due {formatDate(c.recurring_due_date)}
-                      </time>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Claimant / Payee: <strong>{c.claimant_name}</strong> ·{" "}
-                      {c.payee_payment_method === "BANK_TRANSFER"
-                        ? `Bank Transfer (${c.bank_name || "Bank"})`
-                        : "JomPAY"}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    <ClaimStatusBadge status={c.status} />
-                    <span className="text-sm font-semibold text-foreground tabular-nums">
-                      {c.total_amount
-                        ? formatCurrency(c.total_amount)
-                        : "Amount needed"}
-                    </span>
-                    <Link
-                      className={cn(
-                        buttonVariants({
-                          variant: c.status === "DRAFT" ? "default" : "outline",
-                          size: "sm",
-                        }),
-                      )}
-                      href={
-                        c.status === "DRAFT"
-                          ? `/claims/${c.id}/edit`
-                          : `/claims/${c.id}`
-                      }
-                    >
-                      {c.status === "DRAFT" ? "Review & Submit" : "View"}
-                    </Link>
-                  </div>
-                </li>
-              ))}
-          </ul>
-        </section>
       </div>
     </AppLayout>
   );

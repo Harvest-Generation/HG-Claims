@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback, Suspense } from "react";
 import { usePathname } from "next/navigation";
-import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from "lucide-react";
+import { CheckCircle2, AlertCircle, Info, AlertTriangle, X, type LucideIcon } from "lucide-react";
 import { ToastItem, ToastType } from "@/lib/utils/toast";
 
 function WorkspaceFeedbackInner() {
@@ -93,7 +93,7 @@ function WorkspaceFeedbackInner() {
   return (
     <div
       aria-live="polite"
-      className="fixed top-5 right-5 z-[99999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none sm:max-w-md"
+      className="pointer-events-none fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top,0px))] z-[99999] flex flex-col gap-2 sm:left-auto sm:right-5 sm:top-5 sm:w-96"
     >
       {toasts.map((toast) => (
         <ToastCard
@@ -106,60 +106,38 @@ function WorkspaceFeedbackInner() {
   );
 }
 
-function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => void }) {
-  const getIcon = (type: ToastType) => {
-    switch (type) {
-      case "success":
-        return <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />;
-      case "warning":
-        return <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />;
-      case "error":
-        return <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />;
-      case "info":
-      default:
-        return <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />;
-    }
-  };
+const TOAST_ICONS: Record<ToastType, { icon: LucideIcon; className: string }> = {
+  success: { icon: CheckCircle2, className: "text-emerald-600" },
+  warning: { icon: AlertTriangle, className: "text-primary" },
+  error: { icon: AlertCircle, className: "text-destructive" },
+  info: { icon: Info, className: "text-blue-600" },
+};
 
-  const getBorderColor = (type: ToastType) => {
-    switch (type) {
-      case "success":
-        return "border-emerald-200/90 bg-card ";
-      case "warning":
-        return "border-amber-200/90 bg-card ";
-      case "error":
-        return "border-rose-200/90 bg-card ";
-      case "info":
-      default:
-        return "border-blue-200/90 bg-card ";
-    }
-  };
-
+function ToastCard({
+  toast,
+  onDismiss,
+}: {
+  toast: ToastItem;
+  onDismiss: () => void;
+}) {
+  const { icon: Icon, className } = TOAST_ICONS[toast.type] ?? TOAST_ICONS.info;
   return (
     <div
       role="status"
-      className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-xl transition-colors duration-200 animate-in fade-in slide-in-from-top-2 ${getBorderColor(
-        toast.type
-      )}`}
+      className="pop pointer-events-auto flex origin-top items-start gap-3 rounded-2xl bg-popover py-3 pl-4 pr-2 shadow-xl sm:origin-top-right"
     >
-      {getIcon(toast.type)}
-      <div className="flex-1 min-w-0 pr-1">
-        {toast.title && (
-          <h4 className="text-xs font-semibold text-zinc-900 leading-tight">
-            {toast.title}
-          </h4>
-        )}
-        <p className="text-xs text-zinc-600 mt-0.5 break-words">
-          {toast.message}
-        </p>
+      <Icon aria-hidden="true" className={`mt-2.5 size-5 shrink-0 ${className}`} />
+      <div className="min-w-0 flex-1 self-center text-sm">
+        {toast.title && <p className="font-semibold">{toast.title}</p>}
+        <p className="break-words">{toast.message}</p>
       </div>
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Close notification"
-        className="p-1 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        aria-label="Dismiss"
       >
-        <X className="w-4 h-4" />
+        <X aria-hidden="true" className="size-[1.125rem]" />
       </button>
     </div>
   );

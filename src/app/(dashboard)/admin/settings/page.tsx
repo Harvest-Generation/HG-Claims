@@ -1,24 +1,58 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { masterDataClient } from "@/lib/domains";
-import {
-  Settings,
-  CheckCircle2,
-  Hash,
-  Building2,
-  Bell,
-  FileText,
-  Sliders,
-  ShieldCheck,
-  HelpCircle
-} from "lucide-react";
 import { showToast } from "@/lib/utils/toast";
 
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4 border-t border-border pt-7 first-of-type:border-t-0 first-of-type:pt-0 xl:grid xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-8 xl:space-y-0">
+      <h2 className="section-title">{title}</h2>
+      <div className="space-y-4">{children}</div>
+    </section>
+  );
+}
+
+function Field({
+  id,
+  label,
+  className = "",
+  ...input
+}: { id: string; label: string } & React.ComponentProps<typeof Input>) {
+  return (
+    <div className={`space-y-1.5 ${className}`}>
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} {...input} />
+    </div>
+  );
+}
+
+function Toggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium">
+      <Checkbox
+        className="size-[1.125rem]"
+        checked={checked}
+        onCheckedChange={onChange}
+      />
+      {label}
+    </label>
+  );
+}
 
 export default function SystemSettingsPage() {
 
@@ -74,7 +108,6 @@ export default function SystemSettingsPage() {
   const notifEmail = false;
   const [notifInApp, setNotifInApp] = useState(notifSetting.in_app_enabled);
 
-  const [saved, setSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSaveAll = async () => {
@@ -114,9 +147,7 @@ export default function SystemSettingsPage() {
         } },
       ]);
 
-      setSaved(true);
       showToast.success("Changes have been made.", "Settings Saved");
-      setTimeout(() => setSaved(false), 4000);
     } catch (error) {
       showToast.error(error instanceof Error ? error.message : "Unable to save changes.", "Save Error");
     } finally {
@@ -126,289 +157,158 @@ export default function SystemSettingsPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6 max-w-5xl mx-auto pb-16">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-zinc-200/80">
-          <div>
-            <h1 className="text-xl font-semibold text-zinc-900 flex items-center gap-2">
-              <Sliders className="w-5 h-5 text-zinc-900" />
-              Claim Form Settings
-            </h1>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Customize the claimant submission form format, field requirements, and organization details.
-            </p>
-          </div>
-
-          <Button
-            onClick={handleSaveAll}
-            loading={isSaving}
-            disabled={isSaving}
-            className="bg-primary hover:bg-primary-hover text-white font-semibold shadow-md px-6 text-xs"
+      <div>
+        <div className="space-y-8">
+          <PageHeader
+            title="Form settings"
+            back={{ href: "/admin", label: "Settings" }}
           >
-            {isSaving ? "Saving Configuration..." : "Save All Configuration Changes"}
-          </Button>
-        </div>
+            <Button
+              onClick={handleSaveAll}
+              loading={isSaving}
+              className="max-lg:hidden"
+            >
+              Save changes
+            </Button>
+          </PageHeader>
 
-        {saved && (
-          <div className="p-4 bg-zinc-50 border border-zinc-200 text-zinc-900 text-xs font-semibold rounded-2xl flex items-center gap-3 animate-in fade-in">
-            <CheckCircle2 className="w-5 h-5 text-zinc-900 shrink-0" />
+          <Section title="Claim form">
+            <Field
+              id="form-note"
+              label="Note at the top of the form (optional)"
+              value={guidanceBanner}
+              onChange={(e) => setGuidanceBanner(e.target.value)}
+            />
             <div>
-              <p className="font-semibold">Settings Saved Successfully!</p>
-              <p className="text-zinc-600 font-normal">All claim forms and printable templates have been updated dynamically.</p>
-            </div>
-          </div>
-        )}
-
-        {/* SECTION 1: CLAIM FORM FORMAT & RULES */}
-        <Card className="border-zinc-200">
-          <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-zinc-900">
-              <FileText className="w-4 h-4 text-zinc-900" />
-              1. Claim Form Format & Field Requirements
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Determine which fields are enabled, mandatory, or locked on the claim submission form.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4 text-xs">
-            {/* Form Guidance Callout Banner */}
-            <div className="space-y-1.5">
-              <label className="font-semibold text-slate-800 flex items-center gap-1.5">
-                <HelpCircle className="w-4 h-4 text-zinc-900" />
-                Form Guidance & Help Banner (Displayed to Claimants)
-              </label>
-              <Input
-                value={guidanceBanner}
-                onChange={(e) => setGuidanceBanner(e.target.value)}
-                placeholder="e.g. Please ensure all receipts are clear, itemized and dated before submitting..."
+              <Toggle
+                label="Vendor name required"
+                checked={requireVendor}
+                onChange={setRequireVendor}
               />
-              <span className="text-xs text-slate-400">
-                Shown as an informational banner at the top of the claim submission form.
+              <Toggle
+                label="Receipt required"
+                checked={requireReceipt}
+                onChange={setRequireReceipt}
+              />
+              <Toggle
+                label="Show internal reference"
+                checked={enableInternalRef}
+                onChange={setEnableInternalRef}
+              />
+            </div>
+            <div className="grid grid-cols-2 items-end gap-4">
+              <Field
+                id="max-file-size"
+                label="Largest file (MB)"
+                type="number"
+                min="1"
+                max="50"
+                value={maxFileSize}
+                onChange={(e) => setMaxFileSize(Number(e.target.value))}
+              />
+              <Field
+                id="max-files"
+                label="Files per claim"
+                type="number"
+                min="1"
+                max="30"
+                value={maxFiles}
+                onChange={(e) => setMaxFiles(Number(e.target.value))}
+              />
+            </div>
+          </Section>
+
+          <Section title="Claim numbers">
+            <div className="grid grid-cols-2 items-end gap-4">
+              <Field
+                id="number-prefix"
+                label="Starts with"
+                value={prefix}
+                onChange={(e) => setPrefix(e.target.value.toUpperCase())}
+              />
+              <Field
+                id="number-digits"
+                label="Digits"
+                type="number"
+                min="4"
+                max="8"
+                value={digits}
+                onChange={(e) => setDigits(Number(e.target.value))}
+              />
+            </div>
+            <p className="text-muted-foreground">
+              Example:{" "}
+              <span className="ref font-semibold text-foreground">
+                {prefix}-{new Date().getFullYear()}-{"0".repeat(Math.min(5, Math.max(0, digits - 3)))}125
               </span>
-            </div>
+            </p>
+          </Section>
 
-            <label className="block space-y-1.5 text-sm">JomPAY Fail Email Address 1
-              <Input type="email" value={failureEmail} onChange={e=>setFailureEmail(e.target.value)} required />
-            </label>
-
-            {/* Field Toggles Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100 transition-colors">
-                <input
-                  type="checkbox"
-                  checked={requireVendor}
-                  onChange={(e) => setRequireVendor(e.target.checked)}
-                  className="mt-0.5 rounded text-zinc-900 accent-zinc-900"
-                />
-                <div>
-                  <strong className="text-slate-800 block">Mandatory Merchant / Vendor Name</strong>
-                  <span className="text-xs text-slate-500">Require claimant to input vendor name for every expense row.</span>
-                </div>
-              </label>
-
-              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100 transition-colors">
-                <input
-                  type="checkbox"
-                  checked={requireReceipt}
-                  onChange={(e) => setRequireReceipt(e.target.checked)}
-                  className="mt-0.5 rounded text-zinc-900 accent-zinc-900"
-                />
-                <div>
-                  <strong className="text-slate-800 block">Mandatory Receipt Attachments</strong>
-                  <span className="text-xs text-slate-500">Require at least one supporting receipt document before submission.</span>
-                </div>
-              </label>
-
-              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100 transition-colors">
-                <input
-                  type="checkbox"
-                  checked={enableInternalRef}
-                  onChange={(e) => setEnableInternalRef(e.target.checked)}
-                  className="mt-0.5 rounded text-zinc-900 accent-zinc-900"
-                />
-                <div>
-                  <strong className="text-slate-800 block">Enable Internal Reference Code</strong>
-                  <span className="text-xs text-slate-500">Display optional internal accounting tracking code in section B.</span>
-                </div>
-              </label>
-            </div>
-
-            {/* Limits */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Max Receipt File Size (MB)</label>
-                <Input
-                  type="number"
-                  min="1"
-                  max="50"
-                  value={maxFileSize}
-                  onChange={(e) => setMaxFileSize(Number(e.target.value))}
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Max Attachments Allowed per Claim</label>
-                <Input
-                  type="number"
-                  min="1"
-                  max="30"
-                  value={maxFiles}
-                  onChange={(e) => setMaxFiles(Number(maxFiles))}
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* SECTION 2: CLAIM NUMBERING FORMAT */}
-        <Card>
-          <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Hash className="w-4 h-4 text-slate-500" />
-              2. Claim Numbering Sequence & Format
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Every submitted claim receives a safe server-generated sequence code: &#123;PREFIX&#125;-&#123;YEAR&#125;-&#123;SEQUENCE&#125;
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Claim Code Prefix</label>
-                <Input
-                  value={prefix}
-                  onChange={(e) => setPrefix(e.target.value.toUpperCase())}
-                  className="font-mono font-semibold"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Sequence Digits</label>
-                <Input
-                  type="number"
-                  min="4"
-                  max="8"
-                  value={digits}
-                  onChange={(e) => setDigits(Number(e.target.value))}
-                  className="font-mono font-semibold"
-                />
-              </div>
-
-              <div className="space-y-1 sm:col-span-1 flex flex-col justify-end">
-                <span className="text-slate-400 block mb-1">Generated Preview:</span>
-                <span className="px-3 py-2 rounded-lg bg-zinc-900 text-zinc-100 font-mono font-semibold text-sm text-center">
-                  {prefix}-{new Date().getFullYear()}-{"0".repeat(Math.min(5, Math.max(0, digits - 3)))}125
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* SECTION 3: CHURCH ORGANIZATION DETAILS */}
-        <Card>
-          <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-slate-500" />
-              3. Organization Information & Voucher Header
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Displayed on printable expense reimbursement vouchers, PDF exports, and official emails.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Organization / Church Name *</label>
-                <Input
-                  value={orgName}
-                  onChange={(e) => setOrgName(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Registration / ROS Number</label>
-                <Input
-                  value={regNo}
-                  onChange={(e) => setRegNo(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-1 sm:col-span-2">
-                <label className="font-semibold text-slate-700">Official Registered Address</label>
-                <Input
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Finance Email</label>
-                <Input
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Finance Phone Number</label>
-                <Input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="font-semibold text-slate-700">Default Currency Symbol</label>
-                <Input
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="w-24 font-semibold"
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* SECTION 4: NOTIFICATIONS */}
-        <Card>
-          <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Bell className="w-4 h-4 text-slate-500" />
-              4. Notification Channels
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 pt-4 text-xs">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={notifEmail}
-                disabled
-                className="rounded text-zinc-900 accent-zinc-900"
+          <Section title="Organisation">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                id="org-name"
+                label="Name"
+                value={orgName}
+                onChange={(e) => setOrgName(e.target.value)}
+                required
               />
-              <span className="font-semibold text-slate-800">Claim email notifications (not configured)</span>
-            </label>
-
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={notifInApp}
-                onChange={(e) => setNotifInApp(e.target.checked)}
-                className="rounded text-zinc-900 accent-zinc-900"
+              <Field
+                id="org-registration"
+                label="Registration number"
+                value={regNo}
+                onChange={(e) => setRegNo(e.target.value)}
               />
-              <span className="font-semibold text-slate-800">Enable In-App Notification Bell & Center</span>
-            </label>
-          </CardContent>
-        </Card>
+              <Field
+                id="org-address"
+                label="Registered address"
+                className="sm:col-span-2"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+              <Field
+                id="org-email"
+                label="Finance email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <Field
+                id="org-phone"
+                label="Finance phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+              <Field
+                id="org-currency"
+                label="Currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+              />
+            </div>
+          </Section>
 
-        {/* Save Footer Bar */}
-        <div className="flex justify-end pt-4">
+          <Section title="Alerts">
+            <Field
+              id="jompay-fail-email"
+              label="Email for failed JomPAY payments"
+              type="email"
+              value={failureEmail}
+              onChange={(e) => setFailureEmail(e.target.value)}
+              required
+            />
+            <Toggle
+              label="Show notifications in the app"
+              checked={notifInApp}
+              onChange={setNotifInApp}
+            />
+          </Section>
+
           <Button
             onClick={handleSaveAll}
             loading={isSaving}
-            disabled={isSaving}
-            className="bg-primary hover:bg-primary-hover text-white font-semibold px-8 shadow-md"
+            className="w-full lg:hidden"
           >
-            {isSaving ? "Saving Configuration..." : "Save All Configuration Changes"}
+            Save changes
           </Button>
         </div>
       </div>

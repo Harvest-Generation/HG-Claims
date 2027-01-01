@@ -2,7 +2,7 @@
 
 import { formatRole } from "@/lib/auth/roles";
 import React, { useState } from "react";
-import { MessageSquare, Send, Lock, User } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ClaimComment, Profile } from "@/lib/types/database";
@@ -52,99 +52,58 @@ export function ClaimComments({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-emerald-700" />
-          Comments & Notes ({visibleComments.length})
-        </h3>
-      </div>
-
-      {/* Comment List */}
-      <div className="space-y-3">
-        {visibleComments.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">
-            No comments yet on this claim.
-          </div>
-        ) : (
-          visibleComments.map((c) => {
-            const isMe = c.author_id === currentUser?.id;
-            const isInternalNote = c.visibility === "FINANCE_INTERNAL";
-
-            return (
-              <div
-                key={c.id}
-                className={`p-3.5 rounded-xl border text-xs ${
-                  isInternalNote
-                    ? "bg-amber-50/70 border-amber-200 "
-                    : "bg-card border-slate-200 "
-                }`}
-              >
-                <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900">
-                      {c.author?.full_name || "User"}
-                    </span>
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                      {formatRole(c.author_role)}
-                    </span>
-                    {isInternalNote && (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">
-                        <Lock className="w-2.5 h-2.5" />
-                        Internal Finance Note
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-xs text-slate-400">
-                    {formatDateTime(c.created_at)}
-                  </span>
-                </div>
-                <p className="text-slate-700 whitespace-pre-wrap">
-                  {c.content}
-                </p>
+    <div className="space-y-6">
+      {visibleComments.length === 0 ? (
+        <p className="text-muted-foreground">No comments yet</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {visibleComments.map((c) => (
+            <li key={c.id} className="py-4 first:pt-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-semibold">
+                  {c.author?.full_name || "User"}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {formatRole(c.author_role)} · {formatDateTime(c.created_at)}
+                </span>
+                {c.visibility === "FINANCE_INTERNAL" && (
+                  <Badge variant="secondary">Finance only</Badge>
+                )}
               </div>
-            );
-          })
-        )}
-      </div>
+              <p className="mt-1 whitespace-pre-wrap">{c.content}</p>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {/* New Comment Box */}
-      <form onSubmit={handleSubmit} className="space-y-2 pt-2">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <Textarea
-          rows={2}
-          placeholder="Type a message or note regarding this claim..."
+          rows={3}
+          aria-label="New comment"
+          placeholder="Write a comment"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="text-xs"
         />
-
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           {canAddInternalNote ? (
-            <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
               <input
                 type="checkbox"
                 checked={isInternal}
                 onChange={(e) => setIsInternal(e.target.checked)}
-                className="rounded border-slate-300 text-amber-600 accent-amber-600"
+                className="size-5 accent-primary"
               />
-              <span className="flex items-center gap-1">
-                <Lock className="w-3 h-3 text-amber-600" />
-                Make this an Internal Finance Note (Hidden from claimant)
-              </span>
+              Finance only, hidden from the claimant
             </label>
           ) : (
-            <div />
+            <span />
           )}
-
           <Button
             type="submit"
-            size="sm"
             loading={isSubmitting}
             disabled={!content.trim() || isSubmitting}
-            className="flex items-center gap-1.5"
           >
-            {!isSubmitting && <Send className="w-4 h-4" />}
-            <span>{isSubmitting ? "Posting..." : "Post Comment"}</span>
+            {isSubmitting ? "Posting..." : "Post Comment"}
           </Button>
         </div>
       </form>

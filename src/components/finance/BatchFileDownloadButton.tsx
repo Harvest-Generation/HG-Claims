@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { workspaceStore } from "@/lib/domains";
 import type { ReimbursementBatch } from "@/lib/types/database";
 
 export function BatchFileDownloadButton({
   batch,
+  variant = "outline",
 }: {
   batch: ReimbursementBatch;
+  variant?: ButtonProps["variant"];
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -18,8 +20,7 @@ export function BatchFileDownloadButton({
   return (
     <div className="min-w-0 space-y-2">
       <Button
-        variant="outline"
-        className="min-h-11 gap-2"
+        variant={variant}
         loading={busy}
         disabled={busy || batch.status === "VOIDED"}
         onClick={async () => {
@@ -67,7 +68,7 @@ export function BatchFileDownloadButton({
         {isJompay ? "JomPAY XLSX" : "Bank Transfer XLS"}
       </Button>
       {error && (
-        <p role="alert" className="max-w-md text-sm text-red-700">
+        <p role="alert" className="max-w-md text-sm text-destructive">
           {error}
         </p>
       )}
