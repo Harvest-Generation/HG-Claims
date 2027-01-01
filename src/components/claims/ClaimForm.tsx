@@ -1235,7 +1235,7 @@ export function ClaimForm({
               <Input
                 id="newProfileHolderName"
                 type="text"
-                placeholder="Exact legal name on bank account"
+                placeholder="Name on bank account"
                 value={newProfileHolderName}
                 onChange={(e) => setNewProfileHolderName(e.target.value)}
                 disabled={isSavingProfile}

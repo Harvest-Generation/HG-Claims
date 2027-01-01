@@ -402,7 +402,7 @@ export default function FinanceBatchDetailPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Search voucher (e.g. P260001), beneficiary, claim #..."
+                placeholder="Voucher or payee"
                 value={instructionSearch}
                 onChange={(e) => setInstructionSearch(e.target.value)}
                 className="h-7 w-full pl-8 pr-2.5 text-xs rounded-md border border-zinc-200 bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"

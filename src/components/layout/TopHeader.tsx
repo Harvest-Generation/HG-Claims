@@ -71,12 +71,12 @@ export function TopHeader({ onToggleMobileMenu, mobileMenuOpen = false }: TopHea
         </Link>
 
         {/* Global Search */}
-        <form onSubmit={handleSearchSubmit} className="hidden md:flex items-center relative w-44 lg:w-72">
+        <form onSubmit={handleSearchSubmit} className="hidden md:flex items-center relative w-52 lg:w-72">
           <Search className="absolute left-2.5 w-3.5 h-3.5 text-zinc-400" />
           <input
             type="text"
             aria-label="Search claims"
-            placeholder="Search claims..."
+            placeholder="Search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="h-11 w-full rounded-lg border border-zinc-200 bg-zinc-50/70 pl-8 pr-10 text-xs text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-100 dark:focus:ring-zinc-100 transition-all"

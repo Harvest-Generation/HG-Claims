@@ -368,7 +368,7 @@ export default function FinanceBatchesPage() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
                     <input
                       type="text"
-                      placeholder="Voucher code (e.g. P260001), claim #, claimant, bank..."
+                      placeholder="Voucher or payee"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       className="h-8 w-full pl-8 pr-2.5 text-xs rounded-lg border border-zinc-200 bg-white"
@@ -745,7 +745,7 @@ export default function FinanceBatchesPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Search voucher (e.g. P260001), batch #, beneficiary..."
+                placeholder="Voucher or payee"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="h-8 w-full pl-8 pr-2.5 text-xs rounded-lg border border-zinc-200 bg-white"

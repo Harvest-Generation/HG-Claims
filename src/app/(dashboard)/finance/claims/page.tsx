@@ -451,7 +451,7 @@ function FinanceClaimsContent() {
                 type="text"
                 id="bank-file-search"
                 aria-label="Search bank files"
-                placeholder="Voucher, batch number or payee"
+                placeholder="Voucher or payee"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="h-11 w-full pl-10 pr-3 text-sm rounded-lg border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900"
@@ -572,7 +572,7 @@ function FinanceClaimsContent() {
           )}
 
           {/* Filter Controls */}
-          <div className="filter-bar grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div className="filter-bar grid grid-cols-2 lg:grid-cols-3 gap-2.5">
             <div className="space-y-1">
               <label
                 htmlFor="finance-status"
@@ -617,7 +617,7 @@ function FinanceClaimsContent() {
               </Select>
             </div>
 
-            <div className="space-y-1 max-sm:col-span-2 max-sm:row-start-1">
+            <div className="space-y-1 max-lg:col-span-2 max-lg:row-start-1">
               <label
                 htmlFor="finance-search"
                 className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider"
@@ -629,7 +629,7 @@ function FinanceClaimsContent() {
                 <input
                   type="text"
                   id="finance-search"
-                  placeholder="Claim number, voucher, payee or purpose"
+                  placeholder="Number or payee"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="h-11 w-full pl-10 pr-3 text-sm rounded-lg border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900"
@@ -806,7 +806,7 @@ function FinanceClaimsContent() {
                                   href={`/finance/claims/${c.id}`}
                                   className={buttonVariants({
                                     variant: "ghost",
-                                    className: "min-h-11",
+                                    className: "-mr-3 min-h-11 px-3",
                                   })}
                                 >
                                   View

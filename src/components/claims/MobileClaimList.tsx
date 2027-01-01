@@ -128,11 +128,13 @@ export function MobileClaimList({
               <Button
                 type="button"
                 variant="ghost"
+                size="icon"
                 onClick={() => onDelete?.(claim)}
-                className="absolute bottom-1.5 right-20 min-h-11 gap-2 px-3 text-red-700 hover:bg-red-50"
+                className="absolute bottom-1.5 right-20 text-red-700 hover:bg-red-50"
+                title="Delete draft"
                 aria-label={`Delete ${claim.claim_number || "draft claim"}`}
               >
-                <Trash2 className="size-4" /> Delete draft
+                <Trash2 className="size-4" />
               </Button>
             )}
           </article>

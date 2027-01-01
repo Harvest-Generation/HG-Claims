@@ -367,7 +367,7 @@ export default function DashboardPage() {
                 <input
                   type="text"
                   aria-label="Filter recent claims"
-                  placeholder="Filter claims..."
+                  placeholder="Filter"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="h-10 w-full sm:w-40 pl-7 pr-2.5 text-sm rounded-lg border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900"

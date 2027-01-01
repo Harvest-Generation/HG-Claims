@@ -124,7 +124,7 @@ export default function ApprovalsInboxPage() {
             <input
               type="search"
               aria-label="Search approval claims"
-              placeholder="Claim number, payee, team or purpose"
+              placeholder="Number or payee"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               className="h-11 w-full rounded-lg border border-input bg-card pl-10 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

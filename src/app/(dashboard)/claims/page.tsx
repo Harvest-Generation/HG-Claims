@@ -230,7 +230,7 @@ function ClaimsContent() {
               id="claims-search"
               type="search"
               aria-label="Filter my claims"
-              placeholder="Claim number, payee, team or purpose"
+              placeholder="Number or payee"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               className="h-11 w-full rounded-lg border border-input pl-10 pr-3"
@@ -352,9 +352,6 @@ function ClaimsContent() {
                       </td>
                       <td className="py-3 px-4 text-right w-px">
                         <div className="table-actions">
-                          <ClaimLink href={`/claims/${c.id}`} variant="outline">
-                            View
-                          </ClaimLink>
                           {!c.recurring_schedule_id &&
                             (c.status === "DRAFT" ||
                               c.status === "CANCELLED") && (
@@ -369,6 +366,13 @@ function ClaimsContent() {
                                 <Trash2 className="w-3.5 h-3.5" />
                               </Button>
                             )}
+                          <ClaimLink
+                            href={`/claims/${c.id}`}
+                            variant="ghost"
+                            className="-mr-3 px-3"
+                          >
+                            View
+                          </ClaimLink>
                         </div>
                       </td>
                     </tr>

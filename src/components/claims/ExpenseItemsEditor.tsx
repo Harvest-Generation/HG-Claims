@@ -453,7 +453,7 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
               onChange={(e) =>
                 onUpdateField(index, "description", e.target.value)
               }
-              placeholder="Add a short explanation if needed"
+              placeholder="Short explanation"
             />
           </div>
         </div>

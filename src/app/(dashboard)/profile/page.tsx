@@ -195,7 +195,7 @@ export default function ProfilePage() {
                   autoComplete="name"
                   value={bankAccountHolderName}
                   onChange={(e) => setBankAccountHolderName(e.target.value)}
-                  placeholder="Exact legal name on bank account"
+                  placeholder="Name on bank account"
                   className="h-8 text-xs bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
                 />
               </div>
@@ -258,7 +258,7 @@ export default function ProfilePage() {
                   id="profile-new-ic"
                   value={beneficiaryNewIc}
                   onChange={(e) => setBeneficiaryNewIc(e.target.value)}
-                  placeholder="Optional for standard transfer"
+                  placeholder="Optional"
                   className="h-8 text-xs font-mono bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800"
                 />
               </div>
