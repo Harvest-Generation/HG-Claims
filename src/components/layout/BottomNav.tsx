@@ -63,7 +63,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-zinc-950/95 border-t border-zinc-200/90 dark:border-zinc-800/90 backdrop-blur-md pb-[env(safe-area-inset-bottom,0px)] shadow-lg select-none"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-border pb-[env(safe-area-inset-bottom,0px)] select-none"
     >
       <div className="flex items-center justify-around h-14 px-2 max-w-lg mx-auto">
         {/* Dashboard */}
@@ -124,7 +124,7 @@ export function BottomNav() {
             <div className="relative">
               {isFinance ? <Wallet className="w-5 h-5 mb-0.5" /> : <CheckSquare className="w-5 h-5 mb-0.5" />}
               {(approvalsCount > 0 || financeCount > 0) && (
-                <span className="absolute -top-1 -right-2 px-1 min-w-3.5 h-3.5 flex items-center justify-center text-[9px] font-bold text-white bg-rose-500 rounded-full">
+                <span className="absolute -top-1 -right-2 px-1 min-w-3.5 h-3.5 flex items-center justify-center text-[9px] font-bold text-white bg-primary rounded-full">
                   {approvalsCount || financeCount}
                 </span>
               )}
@@ -159,7 +159,7 @@ export function BottomNav() {
           <div className="relative">
             <Bell className="w-5 h-5 mb-0.5" />
             {unreadNotifications > 0 && (
-              <span className="absolute -top-1 -right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full" />
+              <span className="absolute -top-1 -right-1.5 w-2.5 h-2.5 bg-primary rounded-full" />
             )}
           </div>
           <span>Alerts</span>

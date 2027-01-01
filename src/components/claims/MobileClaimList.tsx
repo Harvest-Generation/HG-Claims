@@ -76,7 +76,7 @@ export function MobileClaimList({
                   )}
                 </time>
                 <span>
-                  {claim.expenses?.length || 0}{" "}
+                  {claim.expenses?.length || 0} expense{" "}
                   {claim.expenses?.length === 1 ? "item" : "items"}
                 </span>
                 {showFinanceInfo && (
@@ -104,12 +104,9 @@ export function MobileClaimList({
                     </p>
                   )}
                 </div>
-                {!canDelete && (
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-muted-foreground"
-                  />
-                )}
+                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium">
+                  View <ChevronRight className="size-4" />
+                </span>
               </div>
             </Link>
             {onSelect && selectableIds.includes(claim.id) && (
@@ -131,12 +128,11 @@ export function MobileClaimList({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
                 onClick={() => onDelete?.(claim)}
-                className="absolute bottom-1 right-1 size-11 text-red-700 hover:bg-red-50"
+                className="absolute bottom-1.5 right-20 min-h-11 gap-2 px-3 text-red-700 hover:bg-red-50"
                 aria-label={`Delete ${claim.claim_number || "draft claim"}`}
               >
-                <Trash2 className="size-4" />
+                <Trash2 className="size-4" /> Delete draft
               </Button>
             )}
           </article>

@@ -274,19 +274,14 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
               }`}
             >
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <div className="max-sm:hidden h-10 w-10 rounded-full bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <div className="h-10 w-10 rounded-full bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                   <UploadCloud className="w-5 h-5" />
                 </div>
                 <div className="text-center sm:text-left">
                   <p className="text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                     {isUploading
                       ? "Uploading receipt..."
-                      : (
-                        <>
-                          <span className="sm:hidden">Add receipt</span>
-                          <span className="max-sm:hidden">Click to upload receipt or drag & drop</span>
-                        </>
-                      )}
+                      : "Click to upload receipt or drag & drop"}
                   </p>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                     PDF, JPG, PNG, Excel or Word (up to {maxFileSizeMb}MB)

@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils/cn";
 
 interface DialogProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  /** Leave out for a dialog that must be completed. */
+  onOpenChange?: (open: boolean) => void;
   children: React.ReactNode;
 }
 
@@ -15,6 +16,18 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   const close = React.useRef(onOpenChange);
   close.current = onOpenChange;
   const titleId = React.useId();
+  // Stay mounted just long enough to leave the way it came in.
+  const [present, setPresent] = React.useState(open);
+  const content = React.useRef(children);
+  if (open) content.current = children;
+  React.useEffect(() => {
+    if (open) {
+      setPresent(true);
+      return;
+    }
+    const timer = setTimeout(() => setPresent(false), 180);
+    return () => clearTimeout(timer);
+  }, [open]);
   React.useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
@@ -26,7 +39,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
         event.defaultPrevented ||
         (event.target instanceof Element && event.target.closest("[data-themed-select-content]"))
       ) return;
-      if (event.key === "Escape") close.current(false);
+      if (event.key === "Escape") close.current?.(false);
       if (event.key !== "Tab") return;
       const elements = Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]') || []).filter(element => element.tabIndex >= 0 && element.getClientRects().length);
       const first = elements[0];
@@ -42,25 +55,32 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
     document.addEventListener("keydown", keydown);
     return () => { document.body.style.overflow = overflow; document.removeEventListener("keydown", keydown); previous?.focus(); };
   }, [open]);
-  if (!open) return null;
+  if (!open && !present) return null;
+  const state = open ? "open" : "closed";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+    <div
+      aria-hidden={open ? undefined : true}
+      className={cn("fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4", !open && "pointer-events-none")}
+    >
       <div
-        className="fixed inset-0 bg-zinc-950/45 transition-opacity"
-        onClick={() => onOpenChange(false)}
+        data-state={state}
+        className="scrim fixed inset-0 bg-zinc-950/40"
+        onClick={() => onOpenChange?.(false)}
       />
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="relative z-50 w-full max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 sm:max-h-[88dvh] text-card-foreground shadow-xl sm:p-6">
-        <button
-          type="button"
-          onClick={() => onOpenChange(false)}
-          className="absolute right-1.5 top-1.5 sm:right-4 sm:top-4 p-1 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors min-h-11 min-w-11 sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center touch-manipulation"
-          aria-label="Close dialog"
-        >
-          <X className="h-5 w-5" />
-          <span className="sr-only">Close</span>
-        </button>
-        <DialogTitleContext.Provider value={titleId}>{children}</DialogTitleContext.Provider>
+      <div ref={panel} data-state={state} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="sheet relative z-50 max-h-[calc(100svh-2.5rem)] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-card-foreground shadow-2xl sm:max-h-[88svh] sm:max-w-lg sm:rounded-2xl sm:p-6">
+        {onOpenChange && (
+          <button
+            type="button"
+            onClick={() => onOpenChange?.(false)}
+            className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Close dialog"
+          >
+            <X className="h-5 w-5" />
+            <span className="sr-only">Close</span>
+          </button>
+        )}
+        <DialogTitleContext.Provider value={titleId}>{open ? children : content.current}</DialogTitleContext.Provider>
       </div>
     </div>
   );
@@ -74,7 +94,7 @@ export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLD
 
 export function DialogTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   const id = React.useContext(DialogTitleContext);
-  return <h2 id={id} className={cn("text-xl font-semibold leading-snug pr-9 text-foreground", className)} {...props} />;
+  return <h2 id={id} className={cn("section-title pr-12 text-foreground", className)} {...props} />;
 }
 
 export function DialogDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
@@ -82,5 +102,5 @@ export function DialogDescription({ className, ...props }: React.HTMLAttributes<
 }
 
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mt-6 flex flex-wrap justify-end gap-2 max-sm:[&>*]:min-h-11 max-sm:[&>*]:flex-1", className)} {...props} />;
+  return <div className={cn("mt-6 flex flex-wrap justify-end gap-2 max-sm:[&>button]:flex-1", className)} {...props} />;
 }

@@ -77,7 +77,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col antialiased font-sans">
-      <div className="flex h-dvh overflow-hidden">
+      <div className="flex h-dvh overflow-clip">
         {/* Desktop Fixed Sidebar */}
         <div className="hidden lg:flex lg:w-[249px] lg:flex-col lg:inset-y-0 z-30">
           <Sidebar />
@@ -101,15 +101,17 @@ export function AppLayout({ children }: AppLayoutProps) {
         )}
 
         {/* Main Content Area */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <div className="flex min-w-0 flex-1 flex-col overflow-clip bg-card lg:my-3 lg:mr-3 lg:rounded-3xl lg:shadow-md">
+          <div className="flex min-h-0 flex-1 scroll-pb-28 flex-col overflow-y-auto lg:scroll-pb-4">
           <TopHeader onToggleMobileMenu={() => setMobileMenuOpen(true)} mobileMenuOpen={mobileMenuOpen} />
-          <main id="main-content" className="workspace-content flex-1 min-w-0 p-4 sm:p-7 lg:px-11 lg:py-9 max-w-[1490px] w-full mx-auto pb-24 lg:pb-8">
+          <main id="main-content" className="workspace-content flex-1 min-w-0 p-4 sm:p-7 lg:px-10 lg:py-8 w-full pb-24 lg:pb-8">
             {(pathname.startsWith("/admin") && !hasRole("SYSTEM_ADMIN")) ||
              (pathname.startsWith("/finance") && !hasRole("FINANCE_OFFICER")) ||
              (pathname.startsWith("/approvals") && !hasRole("FINANCE") && !hasRole("TEAM_LEAD"))
               ? <div className="py-8"><h1>Access restricted</h1><p className="mt-3 text-sm">Your account does not have access to this workspace.</p></div>
               : children}
           </main>
+          </div>
         </div>
       </div>
 

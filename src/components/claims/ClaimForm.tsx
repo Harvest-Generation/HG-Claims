@@ -748,7 +748,7 @@ export function ClaimForm({
                 ? `Edit claim ${initialClaim?.claim_number || ""}`
                 : "Submit Claim"}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground max-sm:hidden">
+            <p className="mt-1 text-sm text-muted-foreground">
               Add your receipts and expense details, choose who to pay, and submit for review.
             </p>
           </div>
@@ -1025,7 +1025,7 @@ export function ClaimForm({
         <Card className="claim-section">
           <CardHeader className="p-4 sm:p-5 pb-3">
             <h2 className="text-base font-semibold">Expense items</h2>
-            <p className="text-sm text-muted-foreground max-sm:hidden">
+            <p className="text-sm text-muted-foreground">
               Add your receipts and enter expense amounts below. Each item has its own receipt uploader.
             </p>
           </CardHeader>
@@ -1102,7 +1102,7 @@ export function ClaimForm({
               type="submit"
               loading={isSubmitting}
               disabled={isSubmitting || isSavingDraft}
-              className="flex-1 sm:flex-none min-h-11 bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="flex-1 sm:flex-none min-h-11"
             >
               <Send className="h-4 w-4 mr-2" />
               Submit Claim

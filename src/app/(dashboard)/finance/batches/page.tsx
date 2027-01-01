@@ -223,7 +223,7 @@ export default function FinanceBatchesPage() {
               <FileSpreadsheet className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
               Bank Batches
             </h1>
-            <p className="text-xs text-zinc-500 mt-0.5 max-sm:hidden">
+            <p className="text-xs text-zinc-500 mt-0.5">
               Select approved claims, preview consolidated beneficiary transfers, export Alliance Bank BIFF8 (.xls) files, and reconcile bank settlements.
             </p>
           </div>

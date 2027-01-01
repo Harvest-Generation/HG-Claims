@@ -328,9 +328,6 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                 reimbursementStatus={claim.reimbursement_status}
               />
             </div>
-            <p className="text-xl font-semibold tabular-nums sm:hidden">
-              {formatCurrency(claim.total_amount)}
-            </p>
             <p className="text-sm text-muted-foreground">
               {claimantName} · {claim.ministry?.name || "Team not selected"}
             </p>
@@ -583,21 +580,17 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
       <div className="claim-tabs" role="group" aria-label="Claim sections">
         <button
           type="button"
-          aria-label="Claim Overview"
           aria-pressed={activeTab === "details"}
           onClick={() => setActiveTab("details")}
         >
-          <span className="max-sm:hidden">Claim Overview</span>
-          <span className="sm:hidden">Overview</span>
+          Claim Overview
         </button>
         <button
           type="button"
-          aria-label="Workflow & Timeline"
           aria-pressed={activeTab === "workflow"}
           onClick={() => setActiveTab("workflow")}
         >
-          <span className="max-sm:hidden">Workflow & Timeline</span>
-          <span className="sm:hidden">Timeline</span>
+          Workflow & Timeline
         </button>
         <button
           type="button"
@@ -609,12 +602,10 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
         {isSystemAdmin && (
           <button
             type="button"
-            aria-label="Audit History"
             aria-pressed={activeTab === "audit"}
             onClick={() => setActiveTab("audit")}
           >
-            <span className="max-sm:hidden">Audit History</span>
-          <span className="sm:hidden">History</span>
+            Audit History
           </button>
         )}
       </div>
@@ -746,7 +737,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
             </Card>
 
             {/* Total Banner */}
-            <Card className="border-border bg-muted/40 shadow-none max-sm:hidden">
+            <Card className="border-border bg-muted/40 shadow-none">
               <CardContent className="p-4">
                 <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold block">
                   Total Claim Amount
