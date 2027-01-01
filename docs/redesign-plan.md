@@ -42,11 +42,26 @@ Every page is designed at 390 px, then widened.
 | Colour | Job |
 | --- | --- |
 | Terracotta | The main action, and anything that needs you |
-| Blue | Waiting on someone else |
-| Olive | Approved and paid |
-| Warm neutral | Everything else, including drafts |
+| Blue | Submitted |
+| Olive | Approved |
+| Warm neutral | Everything else, including rejected |
 
 All greys move to one warm ramp. Remapping Tailwind's `zinc`, `slate` and `gray` scales fixes most of the 1,412 uses at once; the other hues are then replaced by hand with the four roles above. Status is always written in words, never colour alone.
+
+### Status
+
+Claims show one of four labels, and nothing else:
+
+| Label | Covers |
+| --- | --- |
+| Submitted | Submitted, and every review stage |
+| Needs a fix | Returned for clarification |
+| Approved | Approved, approved for payment, and paid |
+| Rejected | Rejected |
+
+- No reviewer names, stages or progress bars in the label.
+- Drafts sit behind a Drafts link, since they have not been sent. Cancelled claims go there too.
+- The database keeps its own statuses; only the labels change. Finance still sees bank-payment progress, on the Payments page only.
 
 ### Type
 
