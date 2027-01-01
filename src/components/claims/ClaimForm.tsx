@@ -174,6 +174,37 @@ export function ClaimForm({
 
   const categories = masterDataClient.getCategories();
 
+  const supplierOptions = profiles.filter(
+    (p) =>
+      p.is_payee_only &&
+      p.status === "ACTIVE" &&
+      p.full_name.toLowerCase().includes(profileSearchQuery.toLowerCase()),
+  );
+  // May be missing for an existing claim whose supplier is no longer listed.
+  const selectedSupplier = profiles.find(
+    (p) => p.id === selectedPayeeProfileId,
+  );
+  const supplierPaymentSummary = () => {
+    // Existing claims keep their saved payment snapshot until refreshed.
+    const useSnapshot =
+      initialClaim?.claimant_id === selectedPayeeProfileId &&
+      !refreshPayeeDetails.current;
+    const method = useSnapshot
+      ? initialClaim?.payee_payment_method
+      : selectedSupplier?.payment_method;
+    if (method === "JOMPAY") {
+      const biller = useSnapshot
+        ? initialClaim?.jompay_details?.biller_name
+        : selectedSupplier?.jompay_biller_name;
+      return ["JomPAY", biller].filter(Boolean).join(" · ");
+    }
+    const bank = resolveCanonicalBank(bankCode || bankName)?.name || bankName;
+    if (!bankAccountNumber) return "Payment details saved with this supplier";
+    return [bank, maskBankAccountNumber(bankAccountNumber)]
+      .filter(Boolean)
+      .join(" · ");
+  };
+
   // 02: Claim Details State
   // Derive team securely from claimant/submitter profile or settings rather than manual entry
   const derivedMinistryId =
@@ -804,65 +835,78 @@ export function ClaimForm({
               </Select>
             </div>
             {payToSupplier ? (
-              <div className="space-y-3">
-                <Input
-                  aria-label="Search suppliers"
-                  placeholder="Search suppliers"
-                  value={profileSearchQuery}
-                  onChange={(e) => setProfileSearchQuery(e.target.value)}
-                />
-                <Select
-                  aria-label="Supplier"
-                  className="w-full"
-                  required
-                  value={selectedPayeeProfileId}
-                  onValueChange={(nextValue) => {
-                    if (nextValue === "__ADD_NEW__") {
-                      handleOpenAddBankProfile();
-                      return;
-                    }
-                    const p = profiles.find((p) => p.id === nextValue);
-                    if (p) handleSelectClaimantProfile(p);
-                  }}
-                >
-                  <option value="">Choose a supplier</option>
-                  {profiles
-                    .filter(
-                      (p) =>
-                        p.is_payee_only &&
-                        p.status === "ACTIVE" &&
-                        p.full_name
-                          .toLowerCase()
-                          .includes(profileSearchQuery.toLowerCase()),
-                    )
-                    .map((p) => (
+              selectedPayeeProfileId ? (
+                <div className="rounded-lg border p-4 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium break-words">
+                        {claimantName}
+                      </p>
+                      <p className="mt-1 text-muted-foreground break-words">
+                        {supplierPaymentSummary()}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 text-sm shrink-0"
+                      onClick={() => {
+                        setSelectedPayeeProfileId("");
+                        setProfileSearchQuery("");
+                        setDirty(true);
+                      }}
+                    >
+                      Change
+                    </Button>
+                  </div>
+                  {isEditMode &&
+                    selectedSupplier &&
+                    initialClaim?.claimant_id === selectedSupplier.id &&
+                    !refreshPayeeDetails.current && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="mt-2 h-auto p-0 text-xs"
+                        onClick={() =>
+                          handleSelectClaimantProfile(selectedSupplier)
+                        }
+                      >
+                        Use the supplier’s latest saved details
+                      </Button>
+                    )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <Input
+                    aria-label="Search suppliers"
+                    placeholder="Search suppliers"
+                    value={profileSearchQuery}
+                    onChange={(e) => setProfileSearchQuery(e.target.value)}
+                  />
+                  <Select
+                    aria-label="Supplier"
+                    className="w-full"
+                    required
+                    value=""
+                    onValueChange={(nextValue) => {
+                      if (nextValue === "__ADD_NEW__") {
+                        handleOpenAddBankProfile();
+                        return;
+                      }
+                      const p = profiles.find((p) => p.id === nextValue);
+                      if (p) handleSelectClaimantProfile(p);
+                    }}
+                  >
+                    <option value="">Choose a supplier</option>
+                    {supplierOptions.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.full_name}
                       </option>
                     ))}
-                  <option value="__ADD_NEW__">Add new supplier</option>
-                </Select>
-                {selectedPayeeProfileId && (
-                  <div className="rounded-lg bg-muted/40 p-3 space-y-2">
-                    <p className="text-sm">
-                      {claimantName} · Saved supplier payment details
-                    </p>
-                    <Button
-                      type="button"
-                      variant="link"
-                      className="h-auto p-0 text-sm"
-                      onClick={() => {
-                        const p = profiles.find(
-                          (p) => p.id === selectedPayeeProfileId,
-                        );
-                        if (p) handleSelectClaimantProfile(p);
-                      }}
-                    >
-                      Refresh supplier payment details
-                    </Button>
-                  </div>
-                )}
-              </div>
+                    <option value="__ADD_NEW__">Add new supplier</option>
+                  </Select>
+                </div>
+              )
             ) : (
               <details
                 className="rounded-lg border p-4"
