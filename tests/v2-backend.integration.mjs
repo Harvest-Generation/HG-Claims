@@ -365,11 +365,35 @@ const contextTeam = await cmd(finance, "master_save", {
     context_kind: "SPEAKER",
   },
 });
-await denied(member, "submit_claim", {
+const optionalContext = await cmd(member, "submit_claim", {
   ...payload,
   ministry_id: contextTeam.id,
   request_key: randomUUID(),
 });
+check(!!optionalContext.id, "claim context is optional even for a context-specific Team");
+await denied(member, "submit_claim", {
+  ...payload, ministry_id: contextTeam.id, context_kind: "MISSION",
+  context_name: "Wrong kind", request_key: randomUUID(),
+});
+const eventDraftPayload = {
+  ...payload, request_key: randomUUID(), context_kind: "EVENT",
+  context_name: "Community Outreach", context_value_id: null,
+};
+const eventDraft = await cmd(member, "save_draft", eventDraftPayload);
+let eventClaim = await detail(member, eventDraft.id);
+check(eventClaim.context_name === "Community Outreach", "event/outreach name survives saving and reopening a draft");
+await cmd(member, "submit_claim", {
+  ...eventDraftPayload, id: eventDraft.id, version: eventClaim.version,
+  context_name: "Updated Outreach",
+});
+check((await detail(member, eventDraft.id)).context_name === "Updated Outreach", "event/outreach name survives editing and submission");
+const clearedEvent = await cmd(member, "save_draft", { ...eventDraftPayload, request_key: randomUUID() });
+eventClaim = await detail(member, clearedEvent.id);
+await cmd(member, "submit_claim", {
+  ...eventDraftPayload, id: clearedEvent.id, version: eventClaim.version, request_key: randomUUID(),
+  context_kind: null, context_name: null,
+});
+check(!(await detail(member, clearedEvent.id)).context_name, "optional event/outreach name can be cleared");
 const contextClaim = await cmd(member, "submit_claim", {
   ...payload,
   ministry_id: contextTeam.id,
@@ -1292,11 +1316,14 @@ await cmd(finance, "submit_claim", {
   version: financeMemberDraft.version,
   request_key: randomUUID(),
   payee_profile_id: outsider.id,
+  context_kind: "SPEAKER",
+  context_name: "Outreach gathering",
 });
 const financeMemberSubmitted = await detail(finance, financeMemberDraftId);
 check(
   financeMemberSubmitted.claimant_id === outsider.id &&
     financeMemberSubmitted.ministry_id === contextTeam.id &&
+    financeMemberSubmitted.context_name === "Outreach gathering" &&
     financeMemberSubmitted.status === "PENDING_FINANCE_REVIEW",
   "Finance can submit on behalf of the member for a Team whose context field is absent from the claim form",
 );
