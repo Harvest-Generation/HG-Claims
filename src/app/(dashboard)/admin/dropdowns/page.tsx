@@ -135,7 +135,7 @@ export default function DropdownsPage() {
             .map((v) => (
               <li
                 key={v.id}
-                className="p-4 flex flex-wrap items-center justify-between gap-3"
+                className="p-4 flex sm:flex-wrap items-center justify-between gap-3 max-sm:py-2 max-sm:pr-2 max-sm:[&>span]:min-w-0 max-sm:[&>span]:break-words max-sm:[&>div]:shrink-0 max-sm:[&>div]:gap-1"
               >
                 <span>
                   {v.name}

@@ -23,7 +23,7 @@ const form = "space-y-4 text-sm";
 const row = "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 px-4 py-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_7.5rem_13rem] md:items-center md:gap-4 md:px-5";
 const rowIdentity = "col-span-2 min-w-0 break-words md:col-span-1";
 const rowStatus = "justify-self-end md:justify-self-start";
-const rowActions = "table-actions col-span-2 w-fit md:col-span-1 md:justify-self-end";
+const rowActions = "table-actions col-span-2 w-fit max-sm:w-full max-sm:[&>button]:flex-1 md:col-span-1 md:justify-self-end";
 
 function RoleOptions({ value, onChange }: { value: RoleCode[]; onChange: (roles: RoleCode[]) => void }) {
   return (

@@ -525,7 +525,7 @@ function FinanceClaimsContent() {
       {!isFiles && (
         <>
           {selectableApprovedIds.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:w-full">
               <Button
                 type="button"
                 variant="outline"
@@ -572,7 +572,7 @@ function FinanceClaimsContent() {
           )}
 
           {/* Filter Controls */}
-          <div className="filter-bar grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="filter-bar grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div className="space-y-1">
               <label
                 htmlFor="finance-status"
@@ -617,7 +617,7 @@ function FinanceClaimsContent() {
               </Select>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1 max-sm:col-span-2 max-sm:row-start-1">
               <label
                 htmlFor="finance-search"
                 className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider"

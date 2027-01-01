@@ -135,7 +135,7 @@ export function TopHeader({ onToggleMobileMenu, mobileMenuOpen = false }: TopHea
                 <Link
                   href="/claims"
                   onClick={() => setShowProfileMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 rounded-lg dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-1.5 max-lg:min-h-11 text-xs max-lg:text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 rounded-lg dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5 text-zinc-400" />
                   <span>Claims</span>
@@ -144,7 +144,7 @@ export function TopHeader({ onToggleMobileMenu, mobileMenuOpen = false }: TopHea
                 <Link
                   href="/notifications"
                   onClick={() => setShowProfileMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 rounded-lg dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-1.5 max-lg:min-h-11 text-xs max-lg:text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 rounded-lg dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
                 >
                   <Bell className="w-3.5 h-3.5 text-zinc-400" />
                   <span>Notifications</span>
@@ -155,7 +155,7 @@ export function TopHeader({ onToggleMobileMenu, mobileMenuOpen = false }: TopHea
               <div className="border-t border-zinc-100 dark:border-zinc-800 pt-1 px-1">
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-2.5 px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg dark:text-rose-400 dark:hover:bg-rose-950/30 transition-colors"
+                  className="w-full flex items-center gap-2.5 px-3 py-1.5 max-lg:min-h-11 text-xs max-lg:text-sm text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg dark:text-rose-400 dark:hover:bg-rose-950/30 transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>

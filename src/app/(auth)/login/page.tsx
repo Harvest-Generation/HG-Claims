@@ -56,7 +56,7 @@ export default function LoginPage() {
             {busy ? "Signing in..." : "Continue"}<ArrowRight className="h-4 w-4" />
           </Button>
         </form>
-        <Link href="/forgot-password" className="inline-block mt-6 text-sm text-zinc-700 hover:text-zinc-900 hover:underline">Forgot password?</Link>
+        <Link href="/forgot-password" className="inline-flex min-h-11 items-center mt-4 text-sm text-zinc-700 hover:text-zinc-900 hover:underline">Forgot password?</Link>
       </main>
       <footer className="auth-footer">Harvest Generation &middot; Claims Management</footer>
     </div>

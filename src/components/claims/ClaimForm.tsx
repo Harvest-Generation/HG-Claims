@@ -732,9 +732,9 @@ export function ClaimForm({
       <form
         onChangeCapture={() => setDirty(true)}
         onSubmit={handleSubmit}
-        className="claim-form mx-auto w-full max-w-4xl space-y-6 pb-8"
+        className="claim-form mx-auto w-full max-w-4xl space-y-4 pb-8 sm:space-y-6"
       >
-        <header className="flex items-center gap-3">
+        <header className="flex items-center gap-3 max-sm:-ml-2 max-sm:gap-1">
           <Link
             href="/claims"
             aria-label="Back to claims"
@@ -748,7 +748,7 @@ export function ClaimForm({
                 ? `Edit claim ${initialClaim?.claim_number || ""}`
                 : "Submit Claim"}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground max-sm:hidden">
               Add your receipts and expense details, choose who to pay, and submit for review.
             </p>
           </div>
@@ -1025,7 +1025,7 @@ export function ClaimForm({
         <Card className="claim-section">
           <CardHeader className="p-4 sm:p-5 pb-3">
             <h2 className="text-base font-semibold">Expense items</h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground max-sm:hidden">
               Add your receipts and enter expense amounts below. Each item has its own receipt uploader.
             </p>
           </CardHeader>

@@ -307,20 +307,20 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
     <div className="claim-page mx-auto w-full max-w-5xl space-y-6 pb-8">
       <section
         aria-label="Claim summary"
-        className="space-y-5 rounded-xl border border-border bg-card p-4 sm:p-6"
+        className="space-y-4 rounded-xl border border-border bg-card p-4 sm:space-y-5 sm:p-6"
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3 max-sm:gap-1">
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={() => router.back()}
             aria-label="Back to claims"
-            className="w-11 shrink-0"
+            className="w-11 shrink-0 max-sm:-ml-3 max-sm:-mt-1.5"
           >
             <ArrowLeft className="size-5" />
           </Button>
-          <div className="min-w-0 flex-1 space-y-3">
+          <div className="min-w-0 flex-1 space-y-2 sm:space-y-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <h1>{claim.claim_number || "Draft claim"}</h1>
               <ClaimStatusBadge
@@ -328,6 +328,9 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
                 reimbursementStatus={claim.reimbursement_status}
               />
             </div>
+            <p className="text-xl font-semibold tabular-nums sm:hidden">
+              {formatCurrency(claim.total_amount)}
+            </p>
             <p className="text-sm text-muted-foreground">
               {claimantName} · {claim.ministry?.name || "Team not selected"}
             </p>
@@ -347,7 +350,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
         </div>
 
         <div
-          className="flex flex-wrap items-center gap-2 border-t border-border pt-4"
+          className="flex flex-wrap items-center gap-2 border-t border-border pt-4 empty:hidden max-sm:[&>*]:flex-1"
           aria-label="Claim actions"
         >
           {isEditable && (
@@ -580,17 +583,21 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
       <div className="claim-tabs" role="group" aria-label="Claim sections">
         <button
           type="button"
+          aria-label="Claim Overview"
           aria-pressed={activeTab === "details"}
           onClick={() => setActiveTab("details")}
         >
-          Claim Overview
+          <span className="max-sm:hidden">Claim Overview</span>
+          <span className="sm:hidden">Overview</span>
         </button>
         <button
           type="button"
+          aria-label="Workflow & Timeline"
           aria-pressed={activeTab === "workflow"}
           onClick={() => setActiveTab("workflow")}
         >
-          Workflow & Timeline
+          <span className="max-sm:hidden">Workflow & Timeline</span>
+          <span className="sm:hidden">Timeline</span>
         </button>
         <button
           type="button"
@@ -602,10 +609,12 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
         {isSystemAdmin && (
           <button
             type="button"
+            aria-label="Audit History"
             aria-pressed={activeTab === "audit"}
             onClick={() => setActiveTab("audit")}
           >
-            Audit History
+            <span className="max-sm:hidden">Audit History</span>
+          <span className="sm:hidden">History</span>
           </button>
         )}
       </div>
@@ -737,7 +746,7 @@ export function ClaimDetailView({ claim: initialClaim }: ClaimDetailViewProps) {
             </Card>
 
             {/* Total Banner */}
-            <Card className="border-border bg-muted/40 shadow-none">
+            <Card className="border-border bg-muted/40 shadow-none max-sm:hidden">
               <CardContent className="p-4">
                 <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold block">
                   Total Claim Amount

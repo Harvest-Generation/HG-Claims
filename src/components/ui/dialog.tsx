@@ -54,7 +54,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="absolute right-3 top-3 sm:right-4 sm:top-4 p-1 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center touch-manipulation"
+          className="absolute right-1.5 top-1.5 sm:right-4 sm:top-4 p-1 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors min-h-11 min-w-11 sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center touch-manipulation"
           aria-label="Close dialog"
         >
           <X className="h-5 w-5" />
@@ -82,5 +82,5 @@ export function DialogDescription({ className, ...props }: React.HTMLAttributes<
 }
 
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mt-6 flex flex-wrap justify-end gap-2", className)} {...props} />;
+  return <div className={cn("mt-6 flex flex-wrap justify-end gap-2 max-sm:[&>*]:min-h-11 max-sm:[&>*]:flex-1", className)} {...props} />;
 }

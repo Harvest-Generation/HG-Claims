@@ -310,7 +310,7 @@ export default function TeamManagementPage() {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
+                    <div className="flex items-center gap-1.5 [&>button]:flex-1 [&>button]:px-1 [&_svg]:hidden">
                       <Button
                         variant="outline"
                         size="sm"

@@ -106,17 +106,21 @@ export default function ApprovalsInboxPage() {
             </button>
             <button
               type="button"
+              aria-label="Team claims"
               aria-pressed={activeTab === "team"}
               onClick={() => setActiveTab("team")}
             >
-              Team claims
+              <span className="max-sm:hidden">Team claims</span>
+          <span className="sm:hidden">Team</span>
             </button>
             <button
               type="button"
+              aria-label={`Reviewed History (${reviewedHistory.length})`}
               aria-pressed={activeTab === "history"}
               onClick={() => setActiveTab("history")}
             >
-              Reviewed History ({reviewedHistory.length})
+              <span className="max-sm:hidden">Reviewed History</span>
+          <span className="sm:hidden">History</span> ({reviewedHistory.length})
             </button>
           </div>
           <div className="relative w-full sm:max-w-md">

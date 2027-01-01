@@ -63,7 +63,7 @@ export default function FinanceDashboardPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:grid max-sm:grid-cols-2 max-sm:[&>:last-child]:order-first max-sm:[&>:last-child]:col-span-2">
             <Button variant="outline" onClick={handleExport} className="min-h-11 gap-2">
               <Download className="size-4" /> Export ledger
             </Button>

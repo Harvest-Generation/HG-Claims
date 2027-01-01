@@ -124,12 +124,12 @@ export default function DashboardPage() {
     <AppLayout>
       <div className="space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+        <div className="flex items-center justify-between gap-3 sm:gap-4 sm:pb-2">
           <div>
             <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
               My Overview
             </h1>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5 max-sm:hidden">
               Track your claims and their current status.
             </p>
           </div>
@@ -155,12 +155,12 @@ export default function DashboardPage() {
                 <p className="text-xs font-semibold text-rose-900 dark:text-rose-200">
                   {returnedCount} claim{returnedCount > 1 ? "s" : ""} returned for clarification
                 </p>
-                <p className="text-[11px] text-rose-700 dark:text-rose-400">
+                <p className="text-[11px] text-rose-700 dark:text-rose-400 max-sm:hidden">
                   An approver requested notes or updated receipts before approving.
                 </p>
               </div>
             </div>
-            <Link href="/claims?status=RETURNED_FOR_CLARIFICATION" className="self-start sm:self-auto">
+            <Link href="/claims?status=RETURNED_FOR_CLARIFICATION" className="max-sm:[&>button]:w-full">
               <Button size="sm" variant="outline" className="h-7 text-xs bg-white text-rose-700 border-rose-200 hover:bg-rose-50 dark:bg-zinc-900 dark:border-rose-900">
                 Review Claims
               </Button>
@@ -179,12 +179,12 @@ export default function DashboardPage() {
                 <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                   Finance &amp; Approval Queue: {approverActionCount} awaiting approval, {awaitingPayoutCount} ready for reimbursement
                 </p>
-                <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                <p className="text-[11px] text-zinc-600 dark:text-zinc-400 max-sm:hidden">
                   Verify receipts, approve submitted ministry claims, or prepare an Alliance Bank .xls batch.
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 max-sm:[&>a]:flex-1 max-sm:[&_button]:w-full">
               {approverActionCount > 0 && (
                 <Link href="/approvals">
                   <Button size="sm" className="h-7 text-xs bg-zinc-900 hover:bg-zinc-800 text-white">
@@ -351,18 +351,18 @@ export default function DashboardPage() {
 
         {/* Recent Claims Section */}
         <div className="rounded-xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950 shadow-2xs overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 border-b border-zinc-100 dark:border-zinc-800">
+          <div className="flex items-center justify-between gap-3 px-4 py-2 sm:p-4 border-b border-zinc-100 dark:border-zinc-800">
             <div>
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Recent Claims
               </h2>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-[11px] text-zinc-400 max-sm:hidden">
                 Your submitted and draft expense reimbursement records.
               </p>
             </div>
 
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-              <div className="relative min-w-0 flex-1 sm:flex-none">
+            <div className="flex items-center gap-2">
+              <div className="relative min-w-0 max-sm:hidden">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
                 <input
                   type="text"
@@ -373,7 +373,7 @@ export default function DashboardPage() {
                   className="h-10 w-full sm:w-40 pl-7 pr-2.5 text-sm rounded-lg border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-800 dark:bg-zinc-900"
                 />
               </div>
-              <Link href="/claims" className="self-start sm:self-auto">
+              <Link href="/claims">
                 <Button variant="ghost" size="sm" className="h-7 text-xs text-zinc-600 hover:text-zinc-900 gap-1 px-2">
                   <span>View All</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />

@@ -200,3 +200,16 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="h
   min-height: 1.25em;
   text-align: start;
 }
+
+/* Phones: text people can read, controls a thumb can hit, and no zoom on focus. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea { font-size: 16px !important; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; flex-shrink: 0; }
+  .workspace-content :is(.text-\[10px\], .text-\[11px\]) { font-size: .8125rem; line-height: 1.25rem; letter-spacing: normal; }
+  .workspace-content :is(p, span, div, label, dt, time).text-zinc-400 { color: rgb(var(--muted-foreground)); }
+  .filter-bar { padding: 12px; }
+  .claim-page .claim-tabs { gap: 1.25rem; }
+}
+@media (max-width: 639px) {
+  .workspace-content details > summary { min-height: 44px; align-content: center; }
+}

@@ -16,7 +16,6 @@ interface AppLayoutProps {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const closeMenuRef = useRef<HTMLButtonElement>(null);
   const menuPanelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const { user, isAuthenticated, isLoading, hasRole } = useAuth();
@@ -34,7 +33,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeMenuRef.current?.focus();
+    menuPanelRef.current?.querySelector<HTMLElement>('button[aria-label="Close menu"]')?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMobileMenuOpen(false);
       if (event.key === "Tab" && menuPanelRef.current) {
@@ -96,7 +95,6 @@ export function AppLayout({ children }: AppLayoutProps) {
 
             {/* Slide-out Panel */}
             <div id="mobile-navigation" ref={menuPanelRef} className="relative flex-1 flex flex-col max-w-[280px] w-full bg-white dark:bg-zinc-950 z-10 shadow-2xl animate-in slide-in-from-left duration-200">
-              <button ref={closeMenuRef} type="button" className="sr-only focus:not-sr-only focus:absolute focus:right-3 focus:top-3 focus:z-20 focus:bg-white focus:p-2" onClick={() => setMobileMenuOpen(false)}>Close navigation</button>
               <Sidebar onNavigate={() => setMobileMenuOpen(false)} />
             </div>
           </div>

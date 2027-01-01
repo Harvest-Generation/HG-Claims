@@ -111,7 +111,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <button
             type="button"
             onClick={onNavigate}
-            className="p-1.5 -mr-1 rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
+            className="-mr-2 -mt-1.5 flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
             aria-label="Close menu"
           >
             <span className="text-xl leading-none">&times;</span>

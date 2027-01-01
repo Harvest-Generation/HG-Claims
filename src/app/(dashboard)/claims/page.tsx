@@ -206,7 +206,7 @@ function ClaimsContent() {
         </div>
       </div>
 
-      <div className="filter-bar grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_2fr_1fr]">
+      <div className="filter-bar grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-[1fr_2fr_1fr]">
         <div>
           <label htmlFor="claims-status">Status</label>
           <Select
@@ -222,7 +222,7 @@ function ClaimsContent() {
             ))}
           </Select>
         </div>
-        <div className="sm:col-span-2 sm:row-start-1 xl:col-span-1 xl:row-auto">
+        <div className="col-span-2 row-start-1 xl:col-span-1 xl:row-auto">
           <label htmlFor="claims-search">Search claims</label>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

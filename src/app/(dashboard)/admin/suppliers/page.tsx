@@ -179,7 +179,7 @@ export default function SuppliersPage() {
                     )}
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2 items-start">
+                <div className="flex flex-wrap gap-2 items-start max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:[&>button]:h-auto max-sm:[&>button]:whitespace-normal max-sm:[&>button]:px-2">
                   <Button
                     variant="outline"
                     disabled={busy}

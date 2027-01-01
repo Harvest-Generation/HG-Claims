@@ -159,7 +159,7 @@ export default function RecurringPage() {
             <h1 className="text-xl font-semibold text-foreground">
               Recurring payments
             </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5 max-sm:hidden">
               Automate monthly claims for member bank transfers (stipends,
               allowances) and utility bills. Drafts appear 14 days before they
               are due and follow the assigned team’s approval rules after
@@ -820,7 +820,7 @@ export default function RecurringPage() {
 
         {/* Generated Bills & Claims Section */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between max-sm:block">
             <h2 className="text-lg font-semibold text-foreground">
               Generated bills &amp; claims
             </h2>

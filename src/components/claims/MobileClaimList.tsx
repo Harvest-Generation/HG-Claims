@@ -35,11 +35,15 @@ export function MobileClaimList({
         const activeStep = claim.workflow_steps?.find(
           (step) => step.status === "IN_PROGRESS",
         );
+        const canDelete =
+          Boolean(onDelete) &&
+          !claim.recurring_schedule_id &&
+          (claim.status === "DRAFT" || claim.status === "CANCELLED");
         return (
-          <article key={claim.id}>
+          <article key={claim.id} className="relative">
             <Link
               href={`${baseHref}/${claim.id}`}
-              className="block space-y-3 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="block space-y-2 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -72,7 +76,7 @@ export function MobileClaimList({
                   )}
                 </time>
                 <span>
-                  {claim.expenses?.length || 0} expense{" "}
+                  {claim.expenses?.length || 0}{" "}
                   {claim.expenses?.length === 1 ? "item" : "items"}
                 </span>
                 {showFinanceInfo && (
@@ -88,8 +92,8 @@ export function MobileClaimList({
                   Voucher {claim.disbursement_voucher}
                 </p>
               )}
-              <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                <div className="min-w-0 space-y-1">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                   <ClaimStatusBadge
                     status={claim.status}
                     reimbursementStatus={claim.reimbursement_status}
@@ -100,9 +104,12 @@ export function MobileClaimList({
                     </p>
                   )}
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium">
-                  View <ChevronRight className="size-4" />
-                </span>
+                {!canDelete && (
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-muted-foreground"
+                  />
+                )}
               </div>
             </Link>
             {onSelect && selectableIds.includes(claim.id) && (
@@ -120,21 +127,18 @@ export function MobileClaimList({
                 batch
               </label>
             )}
-            {onDelete &&
-              !claim.recurring_schedule_id &&
-              (claim.status === "DRAFT" || claim.status === "CANCELLED") && (
-                <div className="flex justify-end px-4 pb-3">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => onDelete(claim)}
-                    className="min-h-11 gap-2 text-red-700 hover:bg-red-50"
-                    aria-label={`Delete ${claim.claim_number || "draft claim"}`}
-                  >
-                    <Trash2 className="size-4" /> Delete draft
-                  </Button>
-                </div>
-              )}
+            {canDelete && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => onDelete?.(claim)}
+                className="absolute bottom-1 right-1 size-11 text-red-700 hover:bg-red-50"
+                aria-label={`Delete ${claim.claim_number || "draft claim"}`}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            )}
           </article>
         );
       })}

@@ -90,7 +90,7 @@ export default function CategoriesPage() {
           {categories.map((c) => (
             <li
               key={c.id}
-              className="flex flex-wrap justify-between items-center p-4 gap-3"
+              className="flex sm:flex-wrap justify-between items-center p-4 gap-3 max-sm:py-2 max-sm:pr-2 max-sm:[&>span]:min-w-0 max-sm:[&>span]:break-words max-sm:[&>div]:shrink-0 max-sm:[&>div]:gap-1"
             >
               <span>
                 {c.name}

@@ -248,7 +248,7 @@ export default function FinanceBatchDetailPage() {
               </Button>
             </Link>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
                   {batch.batch_number}
                 </h1>
@@ -276,7 +276,7 @@ export default function FinanceBatchDetailPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:w-full">
             {batch.status !== "VOIDED" && (
               <Button
                 variant="outline"

@@ -139,7 +139,7 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
     <div
       ref={cardRef}
       data-testid={`expense-item-${index + 1}`}
-      className="expense-item-card rounded-xl border border-zinc-200 bg-white p-4 sm:p-5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700 space-y-4"
+      className="expense-item-card rounded-xl border border-zinc-200 bg-white p-4 sm:p-5 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent max-sm:px-0 max-sm:pb-0 max-sm:shadow-none shadow-2xs dark:border-zinc-800 dark:bg-zinc-900/60 transition-all hover:border-zinc-300 dark:hover:border-zinc-700 space-y-4"
     >
       {/* 0. Card Header */}
       <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
@@ -147,7 +147,7 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
             {index + 1}
           </span>
-          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <h3 className="whitespace-nowrap text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             Expense Item {index + 1}
           </h3>
         </div>
@@ -181,7 +181,7 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
 
         {item.attachment ? (
           /* Attached Receipt Preview Card */
-          <div className="flex items-center justify-between p-3 rounded-lg border border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/30 text-xs">
+          <div className="flex items-center justify-between max-sm:flex-col max-sm:items-stretch max-sm:gap-2 p-3 rounded-lg border border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/30 text-xs">
             <div className="flex items-center gap-3 min-w-0 pr-2">
               <div className="h-9 w-9 rounded-md bg-white dark:bg-zinc-800 flex items-center justify-center shrink-0 border border-emerald-100 dark:border-emerald-900 shadow-2xs">
                 {getFileIcon(
@@ -199,7 +199,7 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0 max-sm:[&>button:not(:last-child)]:flex-1">
               <Button
                 type="button"
                 variant="ghost"
@@ -233,7 +233,7 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
                     variant="ghost"
                     size="sm"
                     onClick={() => onRemoveAttachment(index)}
-                    className="h-8 w-8 p-0 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    className="h-8 w-8 max-sm:w-11 p-0 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                     title={`Remove ${item.attachment.original_filename}`}
                     aria-label={`Remove ${item.attachment.original_filename}`}
                   >
@@ -274,14 +274,19 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
               }`}
             >
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <div className="max-sm:hidden h-10 w-10 rounded-full bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                   <UploadCloud className="w-5 h-5" />
                 </div>
                 <div className="text-center sm:text-left">
                   <p className="text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                     {isUploading
                       ? "Uploading receipt..."
-                      : "Click to upload receipt or drag & drop"}
+                      : (
+                        <>
+                          <span className="sm:hidden">Add receipt</span>
+                          <span className="max-sm:hidden">Click to upload receipt or drag & drop</span>
+                        </>
+                      )}
                   </p>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                     PDF, JPG, PNG, Excel or Word (up to {maxFileSizeMb}MB)
@@ -291,14 +296,14 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
 
               {/* Mobile Quick Actions: Take Photo / Choose File */}
               {!disabled && !isUploading && (
-                <div className="mt-3 flex items-center justify-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800 sm:hidden">
+                <div className="mt-3 grid grid-cols-2 gap-2 sm:hidden">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       triggerCameraInput(index);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200"
                   >
                     <Camera className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Take photo</span>
@@ -309,7 +314,7 @@ const ExpenseReceiptCard = React.memo(function ExpenseReceiptCard({
                       e.stopPropagation();
                       triggerFileInput(index);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200"
                   >
                     <UploadCloud className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Browse files</span>
