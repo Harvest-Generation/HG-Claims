@@ -1,5 +1,4 @@
 "use client";
-import { Button, buttonVariants } from "@/components/ui/button";
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Profile, RoleCode, Claim } from "@/lib/types/database";
@@ -194,18 +193,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     canVerify: claim => canUserVerifyClaim(user, claim),
   }}>
     {isLoading && !publicPage ? (
-      <div role="status" className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
-        Loading...
+      <div role="status" className="min-h-screen flex flex-col items-center justify-center bg-slate-50/60 dark:bg-zinc-950">
+        <div className="h-8 w-8 rounded-full border-2 border-zinc-900 dark:border-zinc-100 border-t-transparent animate-spin mb-3" />
+        <p className="text-xs font-medium text-slate-500">Connecting to workspace...</p>
       </div>
     ) : error && !publicPage ? (
-      <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center p-6">
-        <h1 className="page-title">Can&apos;t load your claims</h1>
-        <p role="alert" className="mt-3 text-muted-foreground">{error}</p>
-        <div className="mt-7 flex gap-2">
-          <Button onClick={() => window.location.reload()}>Try again</Button>
-          <a href="/login" className={buttonVariants({ variant: "secondary" })}>Sign in</a>
-        </div>
-      </main>
+      <main className="max-w-lg mx-auto p-8"><h1 className="text-xl font-semibold">Workspace unavailable</h1><p role="alert" className="mt-3 text-sm">{error}</p><button className="mt-4 underline" onClick={() => window.location.reload()}>Try again</button><a className="ml-4 underline" href="/login">Sign in</a></main>
     ) : children}
   </AuthContext.Provider>;
 }

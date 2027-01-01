@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/ui/select";
 import React, { useState } from "react";
+import { Banknote, Calendar, CreditCard, Hash, User, Copy, Check, Landmark } from "lucide-react";
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,11 +42,11 @@ export function PaymentModal({
 
   const handleConfirm = async () => {
     if (!paymentRef.trim() || paymentRef.trim().length < 3) {
-      setError("Enter the bank reference.");
+      setError("Please provide a valid transaction reference number (e.g. MBB-TRX-839291 or CHQ#10023).");
       return;
     }
     if (!paymentDate) {
-      setError("Choose the payment date.");
+      setError("Please select the payment settlement date.");
       return;
     }
     setError("");
@@ -72,57 +73,65 @@ export function PaymentModal({
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onCancel()}>
       <DialogHeader>
-        <DialogTitle>Record payment</DialogTitle>
-        <DialogDescription>
-          <span className="ref">{claim.claim_number}</span> ·{" "}
-          <span className="font-semibold tabular-nums text-foreground">
-            {formatCurrency(claim.total_amount)}
-          </span>
-        </DialogDescription>
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+            <Banknote className="w-5 h-5" />
+          </div>
+          <div>
+            <DialogTitle>Record Payment & Confirm Payment Completion</DialogTitle>
+            <DialogDescription>
+              Claim {claim.claim_number} &middot; Total: <strong className="text-emerald-700">{formatCurrency(claim.total_amount)}</strong>
+            </DialogDescription>
+          </div>
+        </div>
       </DialogHeader>
 
-      <div className="mt-5 space-y-5">
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="font-semibold">{claimantName}</p>
-            {claim.jompay_details ? (
-              <p className="ref text-muted-foreground">
-                JomPAY {claim.jompay_details.biller_code} ·{" "}
-                {claim.jompay_details.reference_1}
-              </p>
-            ) : (
-              <p className="text-muted-foreground">
-                {claim.bank_name || "Bank not given"}
-                <span className="ref block text-foreground">
-                  {claim.bank_account_number || "-"}
-                </span>
-              </p>
-            )}
-            {submitterName !== claimantName && (
-              <p className="text-xs text-muted-foreground">
-                Submitted by {submitterName}
-              </p>
-            )}
+      <div className="space-y-4 my-2">
+        {/* Payee Snapshot Details Card */}
+        <div className="rounded-xl bg-zinc-50 p-3 text-xs border border-zinc-200 dark:bg-zinc-800/60 dark:border-zinc-700 space-y-2">
+          <span className="font-semibold text-zinc-900 dark:text-zinc-100 block mb-0.5">Payment Beneficiary:</span>
+          <div className="grid grid-cols-2 gap-2 text-zinc-700 dark:text-zinc-300">
+            <div>Claimant / Payee: <strong>{claimantName}</strong></div>
+            <div>Submitted By: <strong>{submitterName}</strong></div>
+            {claim.claimant_email && <div>Email: <span className="font-mono">{claim.claimant_email}</span></div>}
+            {claim.claimant_phone && <div>Phone: <span className="font-mono">{claim.claimant_phone}</span></div>}
           </div>
-          {claim.bank_account_number && !claim.jompay_details && (
-            <Button
-              type="button"
-              variant="secondary"
-              className="shrink-0"
-              onClick={handleCopyAccount}
-            >
-              {copied ? "Copied" : "Copy"}
-            </Button>
+
+          {(claim.bank_name || claim.bank_account_number) && (
+            <div className="pt-2 mt-1 border-t border-zinc-200 dark:border-zinc-700 flex items-center justify-between bg-emerald-50/70 dark:bg-emerald-950/30 p-2.5 rounded-lg">
+              <div className="space-y-0.5">
+                <span className="text-[10px] uppercase font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
+                  <Landmark className="w-3 h-3" /> Reimbursement Bank Account
+                </span>
+                <p className="font-semibold text-zinc-900 dark:text-zinc-100">{claim.bank_name || "Bank unspecified"}</p>
+                <p className="font-mono text-emerald-900 dark:text-emerald-300 font-bold tracking-wider text-xs">
+                  {claim.bank_account_number || "-"}
+                </p>
+              </div>
+              {claim.bank_account_number && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs gap-1 border-emerald-300 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-700 dark:text-emerald-300"
+                  onClick={handleCopyAccount}
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? "Copied" : "Copy"}</span>
+                </Button>
+              )}
+            </div>
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <label htmlFor="payment-date" className="block text-sm font-medium">
-              Payment date
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Payment Date */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+              Payment Date *
             </label>
             <Input
-              id="payment-date"
               type="date"
               value={paymentDate}
               onChange={(e) => setPaymentDate(e.target.value)}
@@ -130,66 +139,55 @@ export function PaymentModal({
             />
           </div>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="claims-select-1"
-              className="block text-sm font-medium"
-            >
-              Payment method
+          {/* Payment Method */}
+          <div className="space-y-1">
+            <label htmlFor="claims-select-1" className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
+              <CreditCard className="w-3.5 h-3.5 text-zinc-400" />
+              Payment Method *
             </label>
-            <Select
-              id="claims-select-1"
+            <Select id="claims-select-1"
               value={paymentMethod}
               onValueChange={(nextValue) => setPaymentMethod(nextValue)}
               className="w-full"
             >
-              <option value="JOMPAY">JomPAY</option>
-              <option value="BANK_TRANSFER">Bank transfer</option>
+              <option value="JOMPAY">JomPAY</option><option value="BANK_TRANSFER">Bank Online Transfer (IBG / DuitNow)</option>
               <option value="CHEQUE">Cheque</option>
-              <option value="CASH">Cash</option>
-              <option value="ONLINE_BANKING">Direct bill payment</option>
+              <option value="CASH">Cash Voucher</option>
+              <option value="ONLINE_BANKING">Direct Bill Payment</option>
               <option value="OTHER">Other</option>
             </Select>
           </div>
 
-          <div className="space-y-2 sm:col-span-2">
-            <label
-              htmlFor="payment-reference"
-              className="block text-sm font-medium"
-            >
-              Bank reference
+          {/* Payment Reference */}
+          <div className="sm:col-span-2 space-y-1">
+            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
+              <Hash className="w-3.5 h-3.5 text-zinc-400" />
+              Payment Transaction Reference *
             </label>
             <Input
-              id="payment-reference"
               type="text"
-              className="ref"
+              placeholder="e.g. MBB-TRX-839291, CHQ#004910"
               value={paymentRef}
               onChange={(e) => setPaymentRef(e.target.value)}
               required
             />
           </div>
 
-          <div className="space-y-2 sm:col-span-2">
-            <label htmlFor="payment-notes" className="block text-sm font-medium">
-              Finance notes{" "}
-              <span className="font-normal text-muted-foreground">
-                (optional)
-              </span>
+          {/* Internal Notes */}
+          <div className="sm:col-span-2 space-y-1">
+            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              Finance Notes
             </label>
             <Input
-              id="payment-notes"
               type="text"
+              placeholder="e.g. Batch #42 Maybank2u disbursement"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
           </div>
         </div>
 
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
       </div>
 
       <DialogFooter>
@@ -200,8 +198,9 @@ export function PaymentModal({
           onClick={handleConfirm}
           loading={loading}
           disabled={loading || !paymentRef.trim()}
+          className="bg-zinc-900 hover:bg-zinc-800 text-white"
         >
-          {loading ? "Saving..." : "Mark as paid"}
+          {loading ? "Processing..." : "Confirm & Confirm Payment Completion"}
         </Button>
       </DialogFooter>
     </Dialog>

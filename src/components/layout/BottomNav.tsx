@@ -1,199 +1,170 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
-  Bell,
-  Check,
-  CreditCard,
+  LayoutDashboard,
   FileText,
-  House,
-  LogOut,
-  Menu,
   Plus,
-  UserRound,
+  CheckSquare,
+  Wallet,
+  ShieldCheck,
+  Bell,
 } from "lucide-react";
+import { canUserApproveClaim } from "@/lib/auth/permissions";
 import { useAuth } from "@/lib/auth/context";
 import { canUserCreateClaim } from "@/lib/auth/permissions";
+import { claimsClient, notificationClient, workspaceStore } from "@/lib/domains";
 import { cn } from "@/lib/utils/cn";
-import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getNavigation, isNavItemActive, type NavItem } from "./navigation";
-import { useWorkspaceCounts } from "./useWorkspaceCounts";
-
-const tabClass =
-  "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs transition-[transform,color] duration-100 active:scale-[.97]";
-
-function Count({ value }: { value?: number }) {
-  if (!value) return null;
-  return (
-    <span className="absolute left-[calc(50%+0.375rem)] top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-primary px-1 text-[0.6875rem] font-semibold leading-none text-primary-foreground">
-      {value > 99 ? "99+" : value}
-      <span className="sr-only"> waiting</span>
-    </span>
-  );
-}
 
 export function BottomNav() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user, hasRole, canCreateClaim, logout } = useAuth();
-  const counts = useWorkspaceCounts();
-  const [moreOpen, setMoreOpen] = useState(false);
+  const { user, hasRole, canCreateClaim } = useAuth();
+  const [approvalsCount, setApprovalsCount] = useState(0);
+  const [financeCount, setFinanceCount] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
-  useEffect(() => setMoreOpen(false), [pathname]);
+  useEffect(() => {
+    if (!user) return;
+    const updateBadges = () => {
+      const all = claimsClient.getClaims(user);
+
+      const pendingApprovals = all.filter(c => canUserApproveClaim(user,c)).length;
+      setApprovalsCount(pendingApprovals);
+
+      const pendingFinance = all.filter(
+        (c) => c.status === "PENDING_FINANCE_REVIEW" || c.status === "APPROVED_FOR_PAYMENT"
+      ).length;
+      setFinanceCount(pendingFinance);
+
+      try {
+        const notifs = notificationClient.getNotifications(user.id);
+        setUnreadNotifications(notifs.filter((n) => !n.is_read).length);
+      } catch {}
+    };
+
+    updateBadges();
+    return workspaceStore.subscribeDomains(["claims", "notifications", "iam"], updateBadges);
+  }, [user]);
 
   if (!user) return null;
-  // The claim form has its own bar with the total and Submit.
-  if (pathname === "/claims/new" || pathname.endsWith("/edit")) return null;
 
+  const isFinance = hasRole("FINANCE_OFFICER");
   const isAdmin = hasRole("SYSTEM_ADMIN");
-  const isFinance = hasRole("FINANCE_OFFICER") || isAdmin;
-  const isTeamLead = hasRole("TEAM_LEAD");
+  const isApprover = isFinance || isAdmin || hasRole("TEAM_LEAD");
   const canCreate = canCreateClaim() || canUserCreateClaim(user);
-  const { main, work } = getNavigation({
-    isFinance,
-    isAuditor: hasRole("AUDITOR"),
-    isApprover: isFinance || isTeamLead,
-    isAdmin,
-    counts,
-  });
 
-  const tabs: NavItem[] = [
-    { href: "/dashboard", label: "Home", icon: House },
-    { href: "/claims", label: "Claims", icon: FileText },
-  ];
-  // The fourth tab is whatever this person does most.
-  const fourth: NavItem = isFinance
-    ? {
-        href: "/finance/claims",
-        label: "Payments",
-        icon: CreditCard,
-        count: counts.toPay,
-        match: ["/finance/batches"],
-      }
-    : isTeamLead
-      ? {
-          href: "/approvals",
-          label: "Approve",
-          icon: Check,
-          count: counts.approvals,
-        }
-      : {
-          href: "/notifications",
-          label: "Alerts",
-          icon: Bell,
-          count: counts.unread,
-        };
-  const shown = new Set([...tabs, fourth].map((item) => item.href));
-  const rest = [...main, ...work].filter((item) => !shown.has(item.href));
-  const restCount = rest.reduce((sum, item) => sum + (item.count ?? 0), 0);
-  const restActive =
-    pathname === "/profile" ||
-    rest.some((item) => isNavItemActive(item, pathname));
-
-  const tab = (item: NavItem) => {
-    const active = isNavItemActive(item, pathname);
-    const Icon = item.icon;
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        aria-current={active ? "page" : undefined}
-        className={cn(
-          tabClass,
-          active ? "font-semibold text-primary" : "font-medium",
-        )}
-      >
-        <Icon aria-hidden="true" className="size-[1.375rem]" strokeWidth={1.75} />
-        {item.label}
-        <Count value={item.count} />
-      </Link>
-    );
+  const isTabActive = (href: string, exact = false) => {
+    if (exact) return pathname === href;
+    return pathname.startsWith(href);
   };
 
-  const row =
-    "flex min-h-[3.25rem] w-full items-center gap-4 rounded-lg px-3 text-base font-medium transition-colors active:bg-muted";
-
   return (
-    <>
-      <div className="scroll-fade-up pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-10 print:hidden lg:hidden">
-        <nav
-          aria-label="Main"
-          className="glass pointer-events-auto mx-auto flex h-16 max-w-lg items-center gap-0.5 rounded-3xl px-1.5 shadow-lg"
-        >
-          {tabs.map(tab)}
-          {canCreate && (
-            <Link
-              href="/claims/new"
-              aria-label="Submit Claim"
-              className="mx-1 flex h-12 w-[3.25rem] shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground transition-transform duration-100 active:scale-[.97]"
-            >
-              <Plus aria-hidden="true" className="size-6" />
-            </Link>
+    <nav
+      aria-label="Mobile Bottom Navigation"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-zinc-950/95 border-t border-zinc-200/90 dark:border-zinc-800/90 backdrop-blur-md pb-[env(safe-area-inset-bottom,0px)] shadow-lg select-none"
+    >
+      <div className="flex items-center justify-around h-14 px-2 max-w-lg mx-auto">
+        {/* Dashboard */}
+        <Link
+          href="/dashboard"
+          className={cn(
+            "flex flex-col items-center justify-center flex-1 py-1 text-[10px] font-medium transition-colors relative min-h-[44px]",
+            isTabActive("/dashboard", true)
+              ? "text-primary font-semibold"
+              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
           )}
-          {tab(fourth)}
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen(true)}
+        >
+          <LayoutDashboard className="w-5 h-5 mb-0.5" />
+          <span>Home</span>
+        </Link>
+
+        {/* My Claims */}
+        <Link
+          href="/claims"
+          className={cn(
+            "flex flex-col items-center justify-center flex-1 py-1 text-[10px] font-medium transition-colors relative min-h-[44px]",
+            isTabActive("/claims") && !pathname.startsWith("/claims/new")
+              ? "text-primary font-semibold"
+              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+          )}
+        >
+          <FileText className="w-5 h-5 mb-0.5" />
+          <span>Claims</span>
+        </Link>
+
+        {/* Center Action: New Claim */}
+        {canCreate ? (
+          <Link
+            href="/claims/new"
+            aria-label="Create New Claim"
+            className="flex flex-col items-center justify-center -mt-4 px-2 min-h-[44px]"
+          >
+            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md active:scale-95 transition-transform hover:brightness-90 ring-4 ring-white dark:ring-zinc-950">
+              <Plus className="w-6 h-6 stroke-[2.5]" />
+            </div>
+            <span className="text-[10px] font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5">
+              New
+            </span>
+          </Link>
+        ) : null}
+
+        {/* Review / Approvals or Finance */}
+        {isApprover ? (
+          <Link
+            href={isFinance ? "/finance" : "/approvals"}
             className={cn(
-              tabClass,
-              restActive ? "font-semibold text-primary" : "font-medium",
+              "flex flex-col items-center justify-center flex-1 py-1 text-[10px] font-medium transition-colors relative min-h-[44px]",
+              isTabActive("/approvals") || isTabActive("/finance")
+                ? "text-primary font-semibold"
+                : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
             )}
           >
-            <Menu aria-hidden="true" className="size-[1.375rem]" strokeWidth={1.75} />
-            More
-            <Count value={restCount} />
-          </button>
-        </nav>
-      </div>
-
-      <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
-        <DialogHeader className="mb-3">
-          <DialogTitle>{user.full_name || "Menu"}</DialogTitle>
-        </DialogHeader>
-        <div className="-mx-3">
-          {rest.map((item) => {
-            const Icon = item.icon;
-            const active = isNavItemActive(item, pathname);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMoreOpen(false)}
-                aria-current={active ? "page" : undefined}
-                className={cn(row, active && "bg-muted font-semibold")}
-              >
-                <Icon aria-hidden="true" className="size-[1.375rem]" strokeWidth={1.75} />
-                {item.label}
-                {!!item.count && (
-                  <span className="ml-auto text-sm font-semibold text-primary">
-                    {item.count}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-          <Link href="/profile" onClick={() => setMoreOpen(false)} className={row}>
-            <UserRound aria-hidden="true" className="size-[1.375rem]" strokeWidth={1.75} />
-            My profile
+            <div className="relative">
+              {isFinance ? <Wallet className="w-5 h-5 mb-0.5" /> : <CheckSquare className="w-5 h-5 mb-0.5" />}
+              {(approvalsCount > 0 || financeCount > 0) && (
+                <span className="absolute -top-1 -right-2 px-1 min-w-3.5 h-3.5 flex items-center justify-center text-[9px] font-bold text-white bg-rose-500 rounded-full">
+                  {approvalsCount || financeCount}
+                </span>
+              )}
+            </div>
+            <span>{isFinance ? "Finance" : "Review"}</span>
           </Link>
-          <button
-            type="button"
-            className={row}
-            onClick={async () => {
-              setMoreOpen(false);
-              await logout();
-              router.push("/login");
-            }}
+        ) : isAdmin ? (
+          <Link
+            href="/admin"
+            className={cn(
+              "flex flex-col items-center justify-center flex-1 py-1 text-[10px] font-medium transition-colors relative min-h-[44px]",
+              isTabActive("/admin")
+                ? "text-primary font-semibold"
+                : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+            )}
           >
-            <LogOut aria-hidden="true" className="size-[1.375rem]" strokeWidth={1.75} />
-            Sign Out
-          </button>
-        </div>
-      </Dialog>
-    </>
+            <ShieldCheck className="w-5 h-5 mb-0.5" />
+            <span>Admin</span>
+          </Link>
+        ) : null}
+
+        {/* Notifications */}
+        <Link
+          href="/notifications"
+          className={cn(
+            "flex flex-col items-center justify-center flex-1 py-1 text-[10px] font-medium transition-colors relative min-h-[44px]",
+            isTabActive("/notifications")
+              ? "text-primary font-semibold"
+              : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+          )}
+        >
+          <div className="relative">
+            <Bell className="w-5 h-5 mb-0.5" />
+            {unreadNotifications > 0 && (
+              <span className="absolute -top-1 -right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full" />
+            )}
+          </div>
+          <span>Alerts</span>
+        </Link>
+      </div>
+    </nav>
   );
 }

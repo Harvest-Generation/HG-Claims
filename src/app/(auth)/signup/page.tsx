@@ -2,13 +2,18 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowRight,
+  Loader2,
+  Eye,
+  EyeOff,
+  AlertCircle,
+} from "lucide-react";
 import { useAuth } from "@/lib/auth/context";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { PasswordInput } from "@/components/layout/PasswordInput";
 import Link from "next/link";
-import { AuthShell } from "@/components/layout/AuthShell";
+import { BrandLogo } from "@/components/BrandLogo";
 
 function SignupContent() {
   const router = useRouter();
@@ -26,6 +31,8 @@ function SignupContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -37,7 +44,7 @@ function SignupContent() {
 
   useEffect(() => {
     if (!token) {
-      setInviteData({ valid: false, error: "You need an invitation link to create an account. Ask Finance for one." });
+      setInviteData({ valid: false, error: "An invitation token is required to create an account." });
       setLoadingInvite(false);
       return;
     }
@@ -124,126 +131,190 @@ function SignupContent() {
   }
 
   return (
-    <AuthShell>
+    <div className="auth-page">
+      <header className="auth-brand">
+        <BrandLogo priority />
+      </header>
+      <main className="auth-content max-w-md">
+        <h1 className="text-3xl font-semibold mb-6">Create your account</h1>
+
         {loadingInvite ? (
-          <p role="status" className="text-center text-muted-foreground">
-            Checking your invitation…
-          </p>
+          <div className="py-12 flex flex-col items-center justify-center space-y-3 text-slate-500">
+            <Loader2 className="h-6 w-6 animate-spin text-zinc-900" />
+            <p className="text-sm font-medium">Verifying invitation link...</p>
+          </div>
         ) : !inviteData?.valid ? (
-          <>
-            <h1 className="page-title">Invitation needed</h1>
-            <p className="mt-3 text-muted-foreground">
-              {inviteData?.error || "Ask Finance for an invitation link."}
-            </p>
-            <Link
-              href="/login"
-              className={buttonVariants({
-                size: "lg",
-                className: "mt-8 w-full",
-              })}
-            >
-              Go to sign in
-            </Link>
-          </>
+          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-5 text-left space-y-4 shadow-sm">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
+              <div>
+                <h2 className="text-sm font-semibold text-amber-900">Invitation Required</h2>
+                <p className="text-xs text-amber-700 mt-1 leading-relaxed">
+                  {inviteData?.error || "Registration is by invitation only. Please contact a Harvest Generation administrator to request an invitation link."}
+                </p>
+              </div>
+            </div>
+            <div className="pt-2 border-t border-amber-200">
+              <Link href="/login">
+                <Button variant="outline" className="w-full text-xs text-slate-700">
+                  Return to Sign In
+                </Button>
+              </Link>
+            </div>
+          </div>
         ) : (
-          <>
-            <h1 className="page-title mb-8">Create your account</h1>
-            <form className="space-y-5" onSubmit={handleSignup}>
+          <div className="space-y-5 text-left">
+            <form className="space-y-4" onSubmit={handleSignup}>
+              {/* Full name */}
               <div className="space-y-1.5">
-                <Label htmlFor="full-name">Full name</Label>
+                <label htmlFor="full-name" className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                  <span>Full name</span>
+                </label>
                 <Input
                   id="full-name"
                   type="text"
                   autoComplete="name"
+                  placeholder="e.g. Pastor David Tan"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
                   disabled={busy}
+                  className="h-11 text-xs"
                 />
               </div>
+
+              {/* Email address */}
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email address</Label>
+                <label htmlFor="email" className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                  <span>Email address</span>
+                </label>
                 <Input
                   id="email"
                   type="email"
                   autoComplete="email"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   disabled={busy}
+                  className="h-11 text-xs"
                 />
               </div>
+
+              {/* Password */}
               <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
-                <PasswordInput
-                  id="password"
-                  aria-describedby="password-hint"
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={busy}
-                />
-                <p
-                  id="password-hint"
-                  className="text-xs text-muted-foreground"
-                >
-                  At least 8 characters
-                </p>
+                <label htmlFor="password" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <span>Password</span>
+                  </span>
+                </label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    aria-describedby="password-hint"
+                    minLength={8}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    disabled={busy}
+                    className="h-11 pr-10 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-1 top-0 grid h-11 w-8 place-items-center text-slate-400 hover:text-slate-600"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+
+                <p id="password-hint" className="text-sm text-muted-foreground">Use at least 8 characters.</p>
               </div>
+
+              {/* Confirm password */}
               <div className="space-y-1.5">
-                <Label htmlFor="confirm-password">Confirm password</Label>
-                <PasswordInput
-                  id="confirm-password"
-                  aria-describedby="confirm-hint"
-                  aria-invalid={passwordsMismatch}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  disabled={busy}
-                />
-                <p
-                  id="confirm-hint"
-                  aria-live="polite"
-                  className="text-xs text-destructive"
-                >
-                  {passwordsMismatch && "Passwords do not match"}
-                </p>
+                <label htmlFor="confirm-password" className="text-xs font-semibold text-slate-700 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <span>Confirm password</span>
+                  </span>
+                  {passwordsMismatch && (
+                    <span className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      Passwords do not match
+                    </span>
+                  )}
+                </label>
+                <div className="relative">
+                  <Input
+                    id="confirm-password"
+                    type={showConfirm ? "text" : "password"}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    disabled={busy}
+                    className={`h-11 pr-10 text-xs ${
+                      passwordsMismatch
+                        ? "border-rose-300 focus-visible:ring-rose-500"
+                        : passwordsMatch
+                        ? "border-emerald-300 focus-visible:ring-emerald-500"
+                        : ""
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm(!showConfirm)}
+                    className="absolute right-1 top-0 grid h-11 w-8 place-items-center text-slate-400 hover:text-slate-600"
+                    aria-label={showConfirm ? "Hide password" : "Show password"}
+                  >
+                    {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
+
               {error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
+                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 flex items-start gap-2 animate-in fade-in">
+                  <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-red-500" />
+                  <span>{error}</span>
+                </div>
               )}
+
               <Button
                 type="submit"
-                size="lg"
                 loading={busy}
-                loadingText="Creating account…"
-                disabled={!isFormValid}
-                className="w-full"
+                disabled={busy || !isFormValid}
+                className="w-full h-11 gap-2 mt-2 font-semibold text-xs shadow-md"
               >
-                Create account
+                {!busy && (
+                  <>
+                    <span>Create account</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+                {busy && <span>Creating Account...</span>}
               </Button>
             </form>
-            <p className="mt-6 text-muted-foreground">
+
+            <p className="text-center text-xs text-slate-500 pt-2">
               Already have an account?{" "}
-              <Link
-                href="/login"
-                className="inline-flex min-h-11 items-center rounded font-semibold text-primary hover:underline"
-              >
+              <Link href="/login" className="text-zinc-900 font-semibold hover:underline">
                 Sign in
               </Link>
             </p>
-          </>
+          </div>
         )}
-    </AuthShell>
+      </main>
+      <footer className="auth-footer">Harvest Generation &middot; Claims Management</footer>
+    </div>
   );
 }
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={<AuthShell />}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-xs text-slate-500">Loading...</div>}>
       <SignupContent />
     </Suspense>
   );

@@ -55,11 +55,12 @@ export function AdminCorrectionModal({
       <DialogHeader>
         <DialogTitle>Edit claim classifications</DialogTitle>
         <DialogDescription>
-          To change the amount or payee, return the claim instead.
+          Each changed field is audited. Return the claim to the submitter if
+          the amount or payee needs correction.
         </DialogDescription>
       </DialogHeader>
-      <div className="mt-5 space-y-5">
-        <label className="block space-y-2 text-sm font-medium">
+      <div className="space-y-4 my-4">
+        <label className="block">
           Team
           <Select
             className="w-full"
@@ -84,10 +85,9 @@ export function AdminCorrectionModal({
           </Select>
         </label>
         {!teams.find((t) => t.id === team)?.context_kind && (
-          <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+          <label className="flex gap-2">
             <input
               type="checkbox"
-              className="size-5 accent-primary"
               checked={kind === "EVENT"}
               onChange={(e) => {
                 setKind(e.target.checked ? "EVENT" : null);
@@ -99,7 +99,7 @@ export function AdminCorrectionModal({
           </label>
         )}
         {kind && (
-          <label className="block space-y-2 text-sm font-medium">
+          <label className="block">
             {CONTEXT_LABELS[kind]}
             <Select
               className="w-full"
@@ -110,7 +110,7 @@ export function AdminCorrectionModal({
                 setName(v?.name || "");
               }}
             >
-              <option value="OTHER">Other, type the name</option>
+              <option value="OTHER">Other – type the name</option>
               {values
                 .filter((v) => v.kind === kind && v.is_active)
                 .map((v) => (
@@ -129,11 +129,9 @@ export function AdminCorrectionModal({
           </label>
         )}
         {items.map((item, index) => (
-          <fieldset key={item.id} className="space-y-4 border-t border-border pt-4">
-            <legend className="float-left mb-1 w-full font-semibold">
-              Expense {index + 1}
-            </legend>
-            <label className="block space-y-2 text-sm font-medium">
+          <fieldset key={item.id} className="space-y-3 p-3 border rounded-lg">
+            <legend className="px-2">Item {index + 1}</legend>
+            <label className="block">
               What was it?
               <Select
                 className="w-full"
@@ -166,7 +164,7 @@ export function AdminCorrectionModal({
             {needsBeneficiary(
               cats.find((c) => c.id === item.expense_category_id),
             ) && (
-              <label className="block space-y-2 text-sm font-medium">
+              <label className="block">
                 Who was it for?
                 <Select
                   className="w-full"
@@ -192,7 +190,7 @@ export function AdminCorrectionModal({
                 </Select>
               </label>
             )}
-            <label className="block space-y-2 text-sm font-medium">
+            <label className="block">
               Description
               <Textarea
                 value={item.description}
@@ -207,7 +205,7 @@ export function AdminCorrectionModal({
             </label>
           </fieldset>
         ))}
-        <label className="block space-y-2 text-sm font-medium">
+        <label className="block">
           Reason for correction
           <Textarea
             value={reason}
@@ -216,7 +214,7 @@ export function AdminCorrectionModal({
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-red-700">
             {error}
           </p>
         )}

@@ -4,8 +4,7 @@ import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ClaimAttachment } from "@/lib/types/database";
 import { formatFileSize } from "@/lib/utils/formatters";
 import { getReceipt } from "@/lib/data/receipts";
-import { FileText } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Download, FileText } from "lucide-react";
 
 export function ReceiptViewerModal({ attachment, onClose }: { attachment: ClaimAttachment | null; onClose: () => void }) {
   const [source, setSource] = useState<{ path: string; url: string } | null>(null);
@@ -32,53 +31,18 @@ export function ReceiptViewerModal({ attachment, onClose }: { attachment: ClaimA
   if (!attachment) return null;
   const url = source?.path === attachment.storage_path ? source.url : "";
   const isImage = attachment.mime_type.startsWith("image/");
-  return (
-    <Dialog open={!!attachment} onOpenChange={(open) => !open && onClose()}>
-      <DialogHeader>
-        <DialogTitle className="break-words [overflow-wrap:anywhere]">
-          {attachment.original_filename}
-        </DialogTitle>
-      </DialogHeader>
-      <div className="mt-4 flex min-h-40 items-center justify-center overflow-hidden rounded-xl bg-muted">
-        {loading ? (
-          <p role="status" className="text-muted-foreground">
-            Loading...
-          </p>
-        ) : !url ? (
-          <p role="alert" className="p-6 text-center">
-            This file is unavailable. Ask the claimant to attach it again.
-          </p>
-        ) : isImage ? (
-          <img
-            src={url}
-            alt={attachment.original_filename}
-            className="max-h-[62svh] max-w-full object-contain"
-            onError={() => setSource(null)}
-          />
-        ) : (
-          <FileText
-            aria-hidden="true"
-            className="size-12 text-zinc-500"
-            strokeWidth={1.25}
-          />
-        )}
-      </div>
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
-          {formatFileSize(attachment.file_size)}
-        </p>
-        {url && (
-          <a
-            href={url}
-            download={attachment.original_filename}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: "secondary" })}
-          >
-            Open file
-          </a>
-        )}
-      </div>
-    </Dialog>
-  );
+  return <Dialog open={!!attachment} onOpenChange={open => !open && onClose()}>
+    <DialogHeader><DialogTitle className="break-words">{attachment.original_filename}</DialogTitle>
+      <p className="text-sm text-zinc-500">{formatFileSize(attachment.file_size)}</p>
+    </DialogHeader>
+    <div className="min-h-40 flex items-center justify-center bg-zinc-50 p-4 border rounded-md">
+      {loading ? <p role="status">Loading receipt...</p> : !url ? <p role="alert" className="text-sm text-zinc-600">This file is unavailable. Ask the claimant to attach it again.</p> : isImage ?
+        <img src={url} alt={attachment.original_filename} className="max-h-[55dvh] max-w-full object-contain" onError={() => setSource(null)} /> :
+        <FileText className="h-12 w-12 text-zinc-400" />}
+    </div>
+    <div className="flex items-center justify-between gap-3 mt-4">
+      <p className="text-xs text-zinc-500">Private receipt</p>
+      {url && <a href={url} download={attachment.original_filename} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-emerald-700 font-medium"><Download className="h-4 w-4" />Open file</a>}
+    </div>
+  </Dialog>;
 }

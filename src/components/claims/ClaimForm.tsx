@@ -9,7 +9,14 @@ import { Select } from "@/components/ui/select";
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft } from "lucide-react";
+import {
+  Send,
+  Save,
+  ArrowLeft,
+  AlertCircle,
+  Landmark,
+  Plus,
+} from "lucide-react";
 import {
   MALAYSIAN_BANKS,
   resolveCanonicalBank,
@@ -18,6 +25,7 @@ import {
 } from "@/lib/constants/banks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { ExpenseItemsEditor, ExpenseItemDraft } from "./ExpenseItemsEditor";
 import { useAuth } from "@/lib/auth/context";
@@ -41,11 +49,6 @@ import {
   parseMoneyInput,
 } from "@/lib/utils/calculations";
 import { showToast } from "@/lib/utils/toast";
-
-// The stock guidance text repeats what the form already shows. A message an
-// admin has written themselves still appears.
-const STOCK_GUIDANCE =
-  /^(Please ensure (all receipts are itemized|each receipt card)|Add your receipts if available)/i;
 
 interface ClaimFormProps {
   initialClaim?: Claim | null;
@@ -483,12 +486,13 @@ export function ClaimForm({
       setClaimantEmail(user.email);
       setClaimantPhone(user.phone || "");
       const resolved = resolveCanonicalBank(user.bank_code || user.bank_name);
-      // Clear what is not saved, so a supplier's account never stays on a claim
-      // paid to the claimant.
-      setBankName(resolved?.name || "");
-      setBankCode(resolved?.swiftCode || "");
+      if (resolved) {
+        setBankName(resolved.name);
+        setBankCode(resolved.swiftCode);
+      }
       setBankAccountHolderName(user.bank_account_holder_name || user.full_name);
-      setBankAccountNumber(user.bank_account_number || "");
+      if (user.bank_account_number)
+        setBankAccountNumber(user.bank_account_number);
       setProfileSearchQuery(user.full_name || "");
       setDirty(true);
     }
@@ -722,456 +726,392 @@ export function ClaimForm({
   };
 
   const totalAmount = calculateTotalAmount(expenses);
-  const guidance = formConfig.form_guidance_banner?.trim();
-  const payeeBank = resolveCanonicalBank(bankCode || bankName);
-  const payeeIncomplete = !claimantName || !bankAccountNumber || !payeeBank;
-  const busy = isSavingDraft || isSubmitting;
-
-  // Once opened for missing details, stay open while they are being typed.
-  useEffect(() => {
-    if (!payToSupplier && payeeIncomplete) setShowPayeeDetails(true);
-  }, [payToSupplier, payeeIncomplete]);
 
   return (
     <>
       <form
         onChangeCapture={() => setDirty(true)}
         onSubmit={handleSubmit}
-        className="claim-form lg:grid lg:grid-cols-[minmax(0,1fr)_13.5rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_16.25rem] xl:gap-16"
+        className="claim-form mx-auto w-full max-w-4xl space-y-6 pb-8"
       >
-        <div className="min-w-0 space-y-8 lg:space-y-12">
-          <header>
-            <div className="-mt-2 mb-1 flex items-center justify-between lg:mb-0 lg:mt-0">
-              <Link
-                href="/claims"
-                aria-label="Back to claims"
-                className="-ml-3 inline-flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-muted lg:hidden"
-              >
-                <ChevronLeft aria-hidden="true" className="size-6" />
-              </Link>
-              <Button
-                type="button"
-                variant="link"
-                loading={isSavingDraft}
-                disabled={busy}
-                onClick={handleSaveDraft}
-                className="-mr-2 px-2 lg:hidden"
-              >
-                Save Draft
-              </Button>
-            </div>
-            <h1 className="page-title">
+        <header className="flex items-center gap-3">
+          <Link
+            href="/claims"
+            aria-label="Back to claims"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
               {isEditMode
                 ? `Edit claim ${initialClaim?.claim_number || ""}`
-                : "Submit a claim"}
+                : "Submit Claim"}
             </h1>
-          </header>
-
-          {error && (
-            <Alert ref={errorRef} tabIndex={-1} variant="destructive">
-              <AlertTitle>Please check your submission</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-
-          {guidance && !STOCK_GUIDANCE.test(guidance) && (
-            <p className="text-sm text-muted-foreground">{guidance}</p>
-          )}
-
-          {initialClaim?.recurring_schedule_id && (
-            <p className="text-sm text-muted-foreground">
-              Due {initialClaim.recurring_due_date} · Last bill{" "}
-              {initialClaim.recurring_previous_amount == null
-                ? "none"
-                : formatCurrency(initialClaim.recurring_previous_amount)}
+            <p className="mt-1 text-sm text-muted-foreground">
+              Add your receipts and expense details, choose who to pay, and submit for review.
             </p>
-          )}
+          </div>
+        </header>
 
-          <section className="space-y-5">
-            <div className="space-y-2">
-              <label htmlFor="eventOutreachName">
-                Event/Outreach Name{" "}
-                <span className="font-normal text-muted-foreground">
-                  (optional)
-                </span>
-              </label>
-              <Input
-                id="eventOutreachName"
-                value={contextName}
-                onChange={(e) => {
-                  setContextName(e.target.value);
-                  setDirty(true);
+        {formConfig.form_guidance_banner && (
+          <p className="text-sm text-muted-foreground">
+            {formConfig.form_guidance_banner}
+          </p>
+        )}
+
+        {error && (
+          <Alert ref={errorRef} tabIndex={-1} variant="destructive">
+            <AlertTitle>Please check your submission</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        {initialClaim?.recurring_schedule_id && (
+          <Alert>
+            <AlertDescription>
+              Bill due {initialClaim.recurring_due_date}. Last month:{" "}
+              {initialClaim.recurring_previous_amount == null
+                ? "No previous bill"
+                : formatCurrency(initialClaim.recurring_previous_amount)}
+              .
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* 1. Pay To Card */}
+        <Card className="claim-section">
+          <CardHeader className="p-4 sm:p-5 pb-3">
+            <h2 className="text-base font-semibold">Pay to</h2>
+          </CardHeader>
+          <div className="px-4 pb-4 sm:px-5">
+            <label htmlFor="eventOutreachName">Event/Outreach Name (optional)</label>
+            <Input
+              id="eventOutreachName"
+              className="mt-1"
+              value={contextName}
+              onChange={(e) => {
+                setContextName(e.target.value);
+                setDirty(true);
+              }}
+            />
+          </div>
+          {initialClaim?.recurring_schedule_id ? (
+            <CardContent className="p-4 sm:p-5 pt-0 space-y-1 break-words text-sm">
+              <p className="font-medium">{claimantName}</p>
+              <p className="text-muted-foreground">
+                {initialClaim.payee_payment_method === "JOMPAY"
+                  ? "JomPAY"
+                  : [
+                      initialClaim.bank_name || initialClaim.bank_code,
+                      maskBankAccountNumber(initialClaim.bank_account_number || ""),
+                    ].filter(Boolean).join(" · ")}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Payment details saved when this draft was generated.
+              </p>
+            </CardContent>
+          ) : (
+          <CardContent className="p-4 sm:p-5 pt-0 space-y-4">
+            <div className="space-y-1">
+              <label htmlFor="payTo">Who should receive the payment?</label>
+              <Select
+                id="payTo"
+                className="w-full"
+                value={payToSupplier ? "SUPPLIER" : "ME"}
+                onValueChange={(nextValue) => {
+                  if (nextValue === "ME") {
+                    setPayToSupplier(false);
+                    handleFillMyDetails();
+                  } else {
+                    setPayToSupplier(true);
+                    setSelectedPayeeProfileId("");
+                    setProfileSearchQuery("");
+                  }
                 }}
-              />
+              >
+                <option value="ME">Me</option>
+                <option value="SUPPLIER">A supplier</option>
+              </Select>
             </div>
-
-            {initialClaim?.recurring_schedule_id ? (
-              <div>
-                <h2 className="text-sm font-medium">Pay to</h2>
-                <p className="mt-2 font-semibold">{claimantName}</p>
-                <p className="ref text-xs text-muted-foreground">
-                  {initialClaim.payee_payment_method === "JOMPAY"
-                    ? "JomPAY"
-                    : [
-                        initialClaim.bank_name || initialClaim.bank_code,
-                        maskBankAccountNumber(
-                          initialClaim.bank_account_number || "",
-                        ),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <p id="payToLabel" className="text-sm font-medium">
-                    Who should receive the payment?
-                  </p>
-                  <div
-                    id="payTo"
-                    role="group"
-                    aria-labelledby="payToLabel"
-                    className="segmented"
-                  >
-                    <button
+            {payToSupplier ? (
+              selectedPayeeProfileId ? (
+                <div className="rounded-lg border p-4 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium break-words">
+                        {claimantName}
+                      </p>
+                      <p className="mt-1 text-muted-foreground break-words">
+                        {supplierPaymentSummary()}
+                      </p>
+                    </div>
+                    <Button
                       type="button"
-                      aria-pressed={!payToSupplier}
+                      variant="link"
+                      className="h-auto p-0 text-sm shrink-0"
                       onClick={() => {
-                        if (!payToSupplier) return;
-                        setPayToSupplier(false);
-                        handleFillMyDetails();
-                        setDirty(true);
-                      }}
-                    >
-                      Me
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={payToSupplier}
-                      onClick={() => {
-                        if (payToSupplier) return;
-                        setPayToSupplier(true);
                         setSelectedPayeeProfileId("");
                         setProfileSearchQuery("");
                         setDirty(true);
                       }}
                     >
-                      A supplier
-                    </button>
+                      Change
+                    </Button>
                   </div>
+                  {isEditMode &&
+                    selectedSupplier &&
+                    initialClaim?.claimant_id === selectedSupplier.id &&
+                    !refreshPayeeDetails.current && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="mt-2 h-auto p-0 text-xs"
+                        onClick={() =>
+                          handleSelectClaimantProfile(selectedSupplier)
+                        }
+                      >
+                        Use the supplier’s latest saved details
+                      </Button>
+                    )}
                 </div>
-
-                {payToSupplier ? (
-                  selectedPayeeProfileId ? (
-                    <div>
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <p className="break-words font-semibold">
-                            {claimantName}
-                          </p>
-                          <p className="ref break-words text-xs text-muted-foreground">
-                            {supplierPaymentSummary()}
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="link"
-                          className="-mr-2 shrink-0 px-2"
-                          onClick={() => {
-                            setSelectedPayeeProfileId("");
-                            setProfileSearchQuery("");
-                            setDirty(true);
-                          }}
-                        >
-                          Change
-                        </Button>
-                      </div>
-                      {isEditMode &&
-                        selectedSupplier &&
-                        initialClaim?.claimant_id === selectedSupplier.id &&
-                        !refreshPayeeDetails.current && (
-                          <Button
-                            type="button"
-                            variant="link"
-                            className="-ml-2 px-2"
-                            onClick={() =>
-                              handleSelectClaimantProfile(selectedSupplier)
-                            }
-                          >
-                            Use latest saved details
-                          </Button>
-                        )}
-                    </div>
-                  ) : (
-                    <div className="grid gap-3 sm:grid-cols-2">
+              ) : (
+                <div className="space-y-3">
+                  <Input
+                    aria-label="Search suppliers"
+                    placeholder="Search suppliers"
+                    value={profileSearchQuery}
+                    onChange={(e) => setProfileSearchQuery(e.target.value)}
+                  />
+                  <Select
+                    aria-label="Supplier"
+                    className="w-full"
+                    required
+                    value=""
+                    onValueChange={(nextValue) => {
+                      if (nextValue === "__ADD_NEW__") {
+                        handleOpenAddBankProfile();
+                        return;
+                      }
+                      const p = profiles.find((p) => p.id === nextValue);
+                      if (p) handleSelectClaimantProfile(p);
+                    }}
+                  >
+                    <option value="">Choose a supplier</option>
+                    {supplierOptions.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.full_name}
+                      </option>
+                    ))}
+                    <option value="__ADD_NEW__">Add new supplier</option>
+                  </Select>
+                </div>
+              )
+            ) : (
+              <details
+                className="rounded-lg border p-4"
+                open={showPayeeDetails || !claimantName || !bankAccountNumber}
+                onToggle={(e) => setShowPayeeDetails(e.currentTarget.open)}
+              >
+                <summary className="cursor-pointer text-sm font-medium">
+                  <span>{claimantName || "Complete your payment details"}</span>
+                  <span className="block mt-1 text-muted-foreground font-normal">
+                    {resolveCanonicalBank(bankCode || bankName)?.name ||
+                      "Bank details needed"}{" "}
+                    · {maskBankAccountNumber(bankAccountNumber)} · View or
+                    change
+                  </span>
+                </summary>
+                <div className="mt-4 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1 sm:col-span-2">
+                      <label htmlFor="claimantName">Payee name *</label>
                       <Input
-                        aria-label="Search suppliers"
-                        placeholder="Search suppliers"
-                        value={profileSearchQuery}
-                        onChange={(e) => setProfileSearchQuery(e.target.value)}
-                      />
-                      <Select
-                        aria-label="Supplier"
-                        className="w-full"
+                        id="claimantName"
+                        value={claimantName}
+                        onChange={(e) => setClaimantName(e.target.value)}
                         required
-                        value=""
-                        onValueChange={(nextValue) => {
-                          if (nextValue === "__ADD_NEW__") {
-                            handleOpenAddBankProfile();
-                            return;
-                          }
-                          const p = profiles.find((p) => p.id === nextValue);
-                          if (p) handleSelectClaimantProfile(p);
-                        }}
-                      >
-                        <option value="">Choose a supplier</option>
-                        {supplierOptions.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.full_name}
-                          </option>
-                        ))}
-                        <option value="__ADD_NEW__">Add new supplier</option>
-                      </Select>
+                      />
                     </div>
-                  )
-                ) : (
-                  <div>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="min-w-0">
-                        <p className="break-words font-semibold">
-                          {claimantName || "Your payment details"}
-                        </p>
-                        <p className="ref text-xs text-muted-foreground">
-                          {payeeBank && bankAccountNumber
-                            ? `${payeeBank.name.split(" / ")[0]} · ${maskBankAccountNumber(bankAccountNumber)}`
-                            : "Bank details needed"}
-                        </p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="link"
-                        aria-expanded={showPayeeDetails}
-                        aria-controls="payeeDetails"
-                        disabled={payeeIncomplete && showPayeeDetails}
-                        className="-mr-2 shrink-0 px-2"
-                        onClick={() => setShowPayeeDetails((open) => !open)}
-                      >
-                        {showPayeeDetails ? "Done" : "Change"}
-                      </Button>
+                    <div className="space-y-1">
+                      <label htmlFor="claimantEmail">Email (optional)</label>
+                      <Input
+                        id="claimantEmail"
+                        type="email"
+                        value={claimantEmail}
+                        onChange={(e) => setClaimantEmail(e.target.value)}
+                      />
                     </div>
-                    <div
-                      id="payeeDetails"
-                      hidden={!showPayeeDetails}
-                      className="mt-5 space-y-4"
-                    >
-                      <div className="space-y-2">
-                        <label htmlFor="claimantName">Name</label>
-                        <Input
-                          id="claimantName"
-                          value={claimantName}
-                          onChange={(e) => setClaimantName(e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label htmlFor="bankNameSelect">Bank</label>
-                        <Select
-                          id="bankNameSelect"
-                          className="w-full"
-                          required
-                          value={payeeBank?.swiftCode || ""}
-                          onValueChange={(nextValue) => {
-                            const bank = resolveCanonicalBank(nextValue);
-                            if (bank) {
-                              setBankCode(bank.swiftCode);
-                              setBankName(bank.name);
-                            }
-                            setDirty(true);
-                          }}
-                        >
-                          <option value="">Choose bank</option>
-                          {MALAYSIAN_BANKS.map((bank) => (
-                            <option key={bank.swiftCode} value={bank.swiftCode}>
-                              {bank.name}
-                            </option>
-                          ))}
-                        </Select>
-                      </div>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                          <label htmlFor="bankAccountHolderName">
-                            Account holder name
-                          </label>
-                          <Input
-                            id="bankAccountHolderName"
-                            required
-                            value={bankAccountHolderName || claimantName}
-                            onChange={(e) =>
-                              setBankAccountHolderName(e.target.value)
-                            }
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <label htmlFor="bankAccountNumber">
-                            Account number
-                          </label>
-                          <Input
-                            id="bankAccountNumber"
-                            inputMode="numeric"
-                            required
-                            className="ref"
-                            value={bankAccountNumber}
-                            onChange={(e) =>
-                              setBankAccountNumber(e.target.value)
-                            }
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <label htmlFor="claimantEmail">
-                            Email{" "}
-                            <span className="font-normal text-muted-foreground">
-                              (optional)
-                            </span>
-                          </label>
-                          <Input
-                            id="claimantEmail"
-                            type="email"
-                            value={claimantEmail}
-                            onChange={(e) => setClaimantEmail(e.target.value)}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <label htmlFor="claimantPhone">
-                            Phone{" "}
-                            <span className="font-normal text-muted-foreground">
-                              (optional)
-                            </span>
-                          </label>
-                          <Input
-                            id="claimantPhone"
-                            type="tel"
-                            value={claimantPhone}
-                            onChange={(e) => setClaimantPhone(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="link"
-                        className="-ml-2 px-2"
-                        onClick={handleFillMyDetails}
-                      >
-                        Reset to my saved details
-                      </Button>
+                    <div className="space-y-1">
+                      <label htmlFor="claimantPhone">Phone (optional)</label>
+                      <Input
+                        id="claimantPhone"
+                        type="tel"
+                        value={claimantPhone}
+                        onChange={(e) => setClaimantPhone(e.target.value)}
+                      />
                     </div>
                   </div>
-                )}
-              </div>
+                  <div className="space-y-1">
+                    <label htmlFor="bankNameSelect">Bank *</label>
+                    <Select
+                      id="bankNameSelect"
+                      className="w-full"
+                      required
+                      value={
+                        resolveCanonicalBank(bankCode || bankName)?.swiftCode ||
+                        ""
+                      }
+                      onValueChange={(nextValue) => {
+                        const bank = resolveCanonicalBank(nextValue);
+                        if (bank) {
+                          setBankCode(bank.swiftCode);
+                          setBankName(bank.name);
+                        }
+                        setDirty(true);
+                      }}
+                    >
+                      <option value="">Choose bank</option>
+                      {MALAYSIAN_BANKS.map((bank) => (
+                        <option key={bank.swiftCode} value={bank.swiftCode}>
+                          {bank.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label htmlFor="bankAccountHolderName">
+                        Account holder name *
+                      </label>
+                      <Input
+                        id="bankAccountHolderName"
+                        required
+                        value={bankAccountHolderName || claimantName}
+                        onChange={(e) =>
+                          setBankAccountHolderName(e.target.value)
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="bankAccountNumber">
+                        Account number *
+                      </label>
+                      <Input
+                        id="bankAccountNumber"
+                        inputMode="numeric"
+                        required
+                        value={bankAccountNumber}
+                        onChange={(e) => setBankAccountNumber(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleFillMyDetails}
+                  >
+                    Reset to my saved details
+                  </Button>
+                </div>
+              </details>
             )}
-          </section>
+          </CardContent>
+          )}
 
-          <ExpenseItemsEditor
-            expenses={expenses}
-            categories={categories}
-            userId={user?.id || ""}
-            maxFileSizeMb={formConfig.max_file_size_mb}
-            onChange={(items) => {
-              setExpenses(items);
-              setDirty(true);
-            }}
-            onAttachmentUploaded={(att) => {
-              if (savedClaimId.current) {
-                void attachLateReceipt(savedClaimId.current, att);
-              }
-            }}
-          />
+        </Card>
 
-          <details className="group border-t border-border pt-2">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded font-medium [&::-webkit-details-marker]:hidden">
-              Claim date and reference
-              <ChevronDown
-                aria-hidden="true"
-                className="size-5 text-muted-foreground transition-transform group-open:rotate-180"
+        {/* 2. Primary Expense Items Card (Receipt Upload + Expense Details in each item) */}
+        <Card className="claim-section">
+          <CardHeader className="p-4 sm:p-5 pb-3">
+            <h2 className="text-base font-semibold">Expense items</h2>
+            <p className="text-sm text-muted-foreground">
+              Add your receipts and enter expense amounts below. Each item has its own receipt uploader.
+            </p>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-5 pt-0">
+            <ExpenseItemsEditor
+              expenses={expenses}
+              categories={categories}
+              userId={user?.id || ""}
+              maxFileSizeMb={formConfig.max_file_size_mb}
+              onChange={(items) => {
+                setExpenses(items);
+                setDirty(true);
+              }}
+              onAttachmentUploaded={(att) => {
+                if (savedClaimId.current) {
+                  void attachLateReceipt(savedClaimId.current, att);
+                }
+              }}
+            />
+          </CardContent>
+        </Card>
+
+        {/* 3. Optional Additional Details (Date & Internal Ref) */}
+        <details className="rounded-xl border bg-card p-4 sm:p-5">
+          <summary className="cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Additional claim details (optional)
+          </summary>
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label htmlFor="claimDate">Claim date *</label>
+              <Input
+                type="date"
+                id="claimDate"
+                value={claimDate}
+                onChange={(e) => setClaimDate(e.target.value)}
+                required
               />
-            </summary>
-            <div className="grid gap-4 pt-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <label htmlFor="claimDate">Claim date</label>
+            </div>
+            {formConfig.enable_internal_reference !== false && (
+              <div className="space-y-1">
+                <label htmlFor="internalRef">Reference code (optional)</label>
                 <Input
-                  type="date"
-                  id="claimDate"
-                  value={claimDate}
-                  onChange={(e) => setClaimDate(e.target.value)}
-                  required
+                  id="internalRef"
+                  placeholder="e.g. REF-2026-001"
+                  value={internalRef}
+                  onChange={(e) => setInternalRef(e.target.value)}
                 />
               </div>
-              {formConfig.enable_internal_reference !== false && (
-                <div className="space-y-2">
-                  <label htmlFor="internalRef">
-                    Reference code{" "}
-                    <span className="font-normal text-muted-foreground">
-                      (optional)
-                    </span>
-                  </label>
-                  <Input
-                    id="internalRef"
-                    value={internalRef}
-                    onChange={(e) => setInternalRef(e.target.value)}
-                  />
-                </div>
-              )}
-            </div>
-          </details>
-        </div>
+            )}
+          </div>
+        </details>
 
-        {/* Desktop: the total and actions stay beside the form. */}
-        <aside className="sticky top-8 hidden self-start rounded-2xl bg-background p-5 lg:block xl:p-6">
-          <p className="text-xs text-muted-foreground">Total</p>
-          <p className="font-heading text-2xl font-semibold tabular-nums xl:text-[2rem] xl:leading-tight">
-            {formatCurrency(totalAmount)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {expenses.length} {expenses.length === 1 ? "expense" : "expenses"}
-          </p>
-          <div className="mt-5 grid gap-2.5">
-            <Button type="submit" loading={isSubmitting} disabled={busy}>
-              Submit Claim
-            </Button>
+        {/* 4. Total and Submission Section */}
+        <section className="rounded-xl border bg-card p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-medium text-zinc-900 dark:text-zinc-100">Claim total</span>
+            <strong className="text-xl tabular-nums text-emerald-700 dark:text-emerald-400">
+              {formatCurrency(totalAmount)}
+            </strong>
+          </div>
+          <div className="claim-actions flex gap-3">
             <Button
               type="button"
               variant="outline"
               loading={isSavingDraft}
-              disabled={busy}
+              disabled={isSavingDraft || isSubmitting}
               onClick={handleSaveDraft}
+              className="flex-1 sm:flex-none min-h-11"
             >
+              <Save className="h-4 w-4 mr-2" />
               Save Draft
             </Button>
-          </div>
-        </aside>
-
-        {/* Phones and tablets: the same, within reach of the thumb. */}
-        <div className="scroll-fade-up pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-10 lg:hidden">
-          <div className="glass pointer-events-auto mx-auto flex max-w-lg items-center justify-between gap-4 rounded-3xl py-2.5 pl-5 pr-2.5 shadow-lg">
-            <div className="min-w-0 leading-tight">
-              <p className="text-xs text-muted-foreground">Total</p>
-              <p className="truncate font-heading text-lg font-semibold tabular-nums">
-                {formatCurrency(totalAmount)}
-              </p>
-            </div>
             <Button
               type="submit"
-              size="lg"
               loading={isSubmitting}
-              disabled={busy}
-              className="shrink-0 rounded-2xl"
+              disabled={isSubmitting || isSavingDraft}
+              className="flex-1 sm:flex-none min-h-11 bg-emerald-600 hover:bg-emerald-700 text-white"
             >
+              <Send className="h-4 w-4 mr-2" />
               Submit Claim
             </Button>
           </div>
-        </div>
+        </section>
       </form>
 
+      {/* Add New Claimant Bank Profile Modal */}
       <Dialog
         open={isAddBankProfileOpen}
         onOpenChange={(open) => {
@@ -1179,18 +1119,32 @@ export function ClaimForm({
         }}
       >
         <DialogHeader>
-          <DialogTitle>Add new supplier</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-sm">
+            <Landmark className="w-4 h-4 text-zinc-900" />
+            <span>Add new supplier</span>
+          </DialogTitle>
         </DialogHeader>
 
         <form
           onSubmit={handleSaveNewBankProfile}
-          className="claim-form mt-5 space-y-4"
+          className="space-y-3.5 my-2 text-xs"
         >
-          <div className="space-y-2">
-            <label htmlFor="newProfileName">Supplier name</label>
+          <p className="text-zinc-500 leading-relaxed">
+            Save the supplier’s bank details. Finance will review new payment
+            details.
+          </p>
+
+          <div className="space-y-1">
+            <label
+              htmlFor="newProfileName"
+              className="font-semibold text-zinc-700 block"
+            >
+              Payee name <span className="text-red-500">*</span>
+            </label>
             <Input
               id="newProfileName"
               type="text"
+              placeholder="e.g. Hannah Wong"
               value={newProfileName}
               onChange={(e) => {
                 const val = e.target.value;
@@ -1203,12 +1157,57 @@ export function ClaimForm({
                 }
               }}
               disabled={isSavingProfile}
+              className="h-9 text-xs"
               required
             />
           </div>
 
-          <div className="space-y-2">
-            <label htmlFor="newProfileBankCode">Bank</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label
+                htmlFor="newProfileEmail"
+                className="font-semibold text-zinc-700 block"
+              >
+                Email Address
+              </label>
+              <Input
+                id="newProfileEmail"
+                type="email"
+                placeholder="claimant@harvestgen.org"
+                value={newProfileEmail}
+                onChange={(e) => setNewProfileEmail(e.target.value)}
+                disabled={isSavingProfile}
+                className="h-9 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="newProfilePhone"
+                className="font-semibold text-zinc-700 block"
+              >
+                Mobile Phone
+              </label>
+              <Input
+                id="newProfilePhone"
+                type="tel"
+                placeholder="+60 12-345 6789"
+                value={newProfilePhone}
+                onChange={(e) => setNewProfilePhone(e.target.value)}
+                disabled={isSavingProfile}
+                className="h-9 text-xs font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label
+              htmlFor="newProfileBankCode"
+              className="font-semibold text-zinc-700 block"
+            >
+              Beneficiary Bank (SBP Directory){" "}
+              <span className="text-red-500">*</span>
+            </label>
             <Select
               id="newProfileBankCode"
               value={newProfileBankCode}
@@ -1225,74 +1224,55 @@ export function ClaimForm({
             </Select>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label htmlFor="newProfileHolderName">Account holder name</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label
+                htmlFor="newProfileHolderName"
+                className="font-semibold text-zinc-700 block"
+              >
+                Beneficiary Legal Name <span className="text-red-500">*</span>
+              </label>
               <Input
                 id="newProfileHolderName"
                 type="text"
+                placeholder="Exact legal name on bank account"
                 value={newProfileHolderName}
                 onChange={(e) => setNewProfileHolderName(e.target.value)}
                 disabled={isSavingProfile}
+                className="h-9 text-xs"
                 required
               />
             </div>
-            <div className="space-y-2">
-              <label htmlFor="newProfileAccountNumber">Account number</label>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="newProfileAccountNumber"
+                className="font-semibold text-zinc-700 block"
+              >
+                Bank Account Number <span className="text-red-500">*</span>
+              </label>
               <Input
                 id="newProfileAccountNumber"
                 type="text"
                 inputMode="numeric"
+                placeholder="e.g. 514012345678"
                 value={newProfileAccountNumber}
                 onChange={(e) => setNewProfileAccountNumber(e.target.value)}
                 disabled={isSavingProfile}
-                className="ref"
+                className="h-9 text-xs font-mono tracking-wider"
                 required
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="newProfileEmail">
-                Email{" "}
-                <span className="font-normal text-muted-foreground">
-                  (optional)
-                </span>
-              </label>
-              <Input
-                id="newProfileEmail"
-                type="email"
-                value={newProfileEmail}
-                onChange={(e) => setNewProfileEmail(e.target.value)}
-                disabled={isSavingProfile}
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="newProfilePhone">
-                Phone{" "}
-                <span className="font-normal text-muted-foreground">
-                  (optional)
-                </span>
-              </label>
-              <Input
-                id="newProfilePhone"
-                type="tel"
-                value={newProfilePhone}
-                onChange={(e) => setNewProfilePhone(e.target.value)}
-                disabled={isSavingProfile}
               />
             </div>
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            Finance checks new bank details.
-          </p>
-
           {newProfileError && (
-            <p role="alert" className="text-sm text-destructive">
-              {newProfileError}
-            </p>
+            <div className="p-2.5 rounded bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-1.5">
+              <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+              <span>{newProfileError}</span>
+            </div>
           )}
 
-          <DialogFooter>
+          <DialogFooter className="mt-4 gap-2">
             <Button
               type="button"
               variant="outline"
@@ -1305,8 +1285,10 @@ export function ClaimForm({
               type="submit"
               loading={isSavingProfile}
               disabled={isSavingProfile}
+              className="bg-zinc-900 hover:bg-zinc-800 text-white gap-1.5"
             >
-              {isSavingProfile ? "Saving..." : "Save supplier"}
+              <Plus className="w-3.5 h-3.5" />
+              <span>{isSavingProfile ? "Saving..." : "Save supplier"}</span>
             </Button>
           </DialogFooter>
         </form>
@@ -1319,10 +1301,10 @@ export function ClaimForm({
         }}
       >
         <DialogTitle>Leave this claim?</DialogTitle>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="text-sm text-zinc-600 mt-3">
           Your changes have not been saved.
         </p>
-        <DialogFooter>
+        <DialogFooter className="gap-2">
           <Button
             type="button"
             variant="outline"

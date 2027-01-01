@@ -1,13 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -29,9 +24,6 @@ import {
 } from "@/lib/payees";
 import { formatDateTime } from "@/lib/utils/formatters";
 import type { PayeePaymentMethod, Profile } from "@/lib/types/database";
-
-const row =
-  "xl:grid xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_11rem_19.5rem] xl:items-center xl:gap-6";
 
 export default function SuppliersPage() {
   const [profiles, setProfiles] = useState(iamClient.getProfiles());
@@ -96,8 +88,10 @@ export default function SuppliersPage() {
     label: string,
     required = true,
   ) => (
-    <div key={key} className="space-y-1.5">
-      <Label htmlFor={`payee-${key}`}>{label}</Label>
+    <div key={key} className="space-y-1">
+      <label htmlFor={`payee-${key}`} className="text-sm font-medium">
+        {label}
+      </label>
       <Input
         id={`payee-${key}`}
         value={data[key]}
@@ -110,143 +104,136 @@ export default function SuppliersPage() {
   );
   return (
     <AppLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Suppliers and payment details"
-          back={{ href: "/admin", label: "Settings" }}
-        >
+      <div className="mx-auto w-full max-w-4xl space-y-6">
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-semibold">
+              Suppliers and payment details
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Manage payees here. Suppliers do not have user accounts or login
+              roles.
+            </p>
+          </div>
           <Button onClick={() => edit()}>Add supplier</Button>
-        </PageHeader>
+        </header>
+        <p className="text-sm text-muted-foreground">
+          JomPAY payees do not need verification. For Bank Transfer, Finance can
+          review and verify the bank details.
+        </p>
         {!dialog && error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-sm text-red-700">
             {error}
           </p>
         )}
-        <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1 sm:max-w-xs">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              type="search"
-              aria-label="Search suppliers"
-              placeholder="Search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-input bg-popover pl-10 pr-3 text-sm"
-            />
-          </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Input
+            aria-label="Search suppliers"
+            placeholder="Search suppliers"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
           <Select
             aria-label="Supplier status"
-            className="w-36 shrink-0"
+            className="sm:w-44"
             value={status}
             onValueChange={(nextValue) => setStatus(nextValue)}
           >
-            <option value="ALL">All</option>
+            <option value="ALL">All suppliers</option>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
           </Select>
         </div>
-        {!suppliers.length ? (
-          <EmptyState
-            title={
-              search || status !== "ALL"
-                ? "No matching suppliers"
-                : "No suppliers yet"
-            }
-          />
-        ) : (
-          <div>
-            <div
-              aria-hidden="true"
-              className={`${row} hidden border-b border-border pb-2.5 text-xs font-medium text-muted-foreground`}
-            >
-              <span>Supplier</span>
-              <span>Pays to</span>
-              <span>Bank details</span>
-            </div>
-            <ul className="divide-y divide-border">
-              {suppliers.map((p) => {
-                const jompay = p.payment_method === "JOMPAY";
-                const verified = isBankDetailsVerified(p);
-                return (
-                  <li key={p.id} className={`${row} py-4 xl:py-3`}>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <p className="min-w-0 break-words font-semibold">
-                        {p.full_name}
-                      </p>
-                      {p.status !== "ACTIVE" && (
-                        <Badge variant="secondary">Inactive</Badge>
-                      )}
-                    </div>
-                    <p className="mt-0.5 break-words text-muted-foreground xl:mt-0">
-                      {jompay ? "JomPAY" : p.bank_name || "Bank Transfer"}
-                      {" · "}
-                      <span className="ref">
-                        {jompay
-                          ? `Biller Code ${p.jompay_biller_code || "Not provided"}`
-                          : maskBankAccountNumber(p.bank_account_number || "")}
+        <ul className="divide-y border rounded-lg">
+          {!suppliers.length && (
+            <li className="p-5 text-sm text-muted-foreground">
+              No suppliers match your search.
+            </li>
+          )}
+          {suppliers.map((p) => (
+            <li key={p.id} className="p-4 space-y-3">
+              <div className="flex flex-wrap justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium break-words">{p.full_name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {p.payment_method === "JOMPAY"
+                      ? `JomPAY · Biller Code ${p.jompay_biller_code || "Not provided"}`
+                      : `${p.bank_name || "Bank Transfer"} · ${maskBankAccountNumber(p.bank_account_number || "")}`}
+                  </p>
+                  <div className="flex gap-2 items-center">
+                    {p.status !== "ACTIVE" && (
+                      <Badge variant="secondary">Inactive</Badge>
+                    )}
+                    {p.payment_method === "JOMPAY" ? (
+                      <span className="text-xs text-muted-foreground">
+                        Verification not required
                       </span>
-                    </p>
-                    <div className="mt-2 xl:mt-0">
-                      {jompay ? (
-                        <span className="text-xs text-muted-foreground">
-                          Verification not required
-                        </span>
-                      ) : (
-                        <Badge variant={verified ? "success" : "warning"}>
-                          {verified ? "Verified" : "Unverified"}
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="-mx-3 mt-1.5 flex flex-wrap items-center xl:mt-0 xl:justify-end">
-                      <Button
-                        variant={!jompay && !verified ? "link" : "ghost"}
-                        className="px-3"
-                        disabled={busy}
-                        onClick={() => review(p)}
-                      >
-                        {!jompay && !verified
-                          ? "Review bank details"
-                          : "Details"}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        className="px-3"
-                        disabled={busy}
-                        onClick={() => edit(p)}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        className="px-3"
-                        disabled={busy}
-                        onClick={() =>
-                          void run(async () => {
-                            const result =
-                              await workspaceStore.dispatchDomainCommand(
-                                "/api/v1/finance",
-                                "payment_detail_history",
-                                { id: p.id },
-                                { skipRefresh: true },
-                              );
-                            setHistory(result.changes || []);
-                            setSelected(p);
-                            setDialog("history");
-                          })
+                    ) : (
+                      <Badge
+                        variant={
+                          isBankDetailsVerified(p) ? "success" : "warning"
                         }
                       >
-                        History
-                      </Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+                        {isBankDetailsVerified(p) ? "Verified" : "Unverified"}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 items-start">
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => edit(p)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => review(p)}
+                  >
+                    {p.payment_method !== "JOMPAY" && !isBankDetailsVerified(p)
+                      ? "Review bank details"
+                      : "Details"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() =>
+                      void run(async () => {
+                        const result =
+                          await workspaceStore.dispatchDomainCommand(
+                            "/api/v1/finance",
+                            "payment_detail_history",
+                            { id: p.id },
+                            { skipRefresh: true },
+                          );
+                        setHistory(result.changes || []);
+                        setSelected(p);
+                        setDialog("history");
+                      })
+                    }
+                  >
+                    History
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() =>
+                      void run(() =>
+                        iamClient.updateProfile(p.id, {
+                          status: p.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+                        }),
+                      )
+                    }
+                  >
+                    {p.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                  </Button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
         <Dialog
           open={dialog === "edit"}
           onOpenChange={(open) => {
@@ -257,12 +244,11 @@ export default function SuppliersPage() {
             <DialogTitle>
               {selected ? "Edit supplier" : "Add supplier"}
             </DialogTitle>
-            {selected && data.payment_method !== "JOMPAY" && (
-              <DialogDescription>
-                New bank details must be checked again. Batches already made
-                keep the old ones.
-              </DialogDescription>
-            )}
+            <DialogDescription>
+              {data.payment_method === "JOMPAY"
+                ? "Save biller details for JomPAY. No bank account or verification is needed."
+                : "Bank detail changes require a fresh Finance review. Existing frozen batches keep their saved details."}
+            </DialogDescription>
           </DialogHeader>
           <form
             onSubmit={async (e) => {
@@ -281,8 +267,13 @@ export default function SuppliersPage() {
             className="space-y-4"
           >
             {field("full_name", "Supplier name")}
-            <div className="space-y-1.5">
-              <Label htmlFor="supplier-payment-method">Payment method</Label>
+            <div className="space-y-1">
+              <label
+                htmlFor="supplier-payment-method"
+                className="text-sm font-medium"
+              >
+                Payment method
+              </label>
               <Select
                 id="supplier-payment-method"
                 className="w-full"
@@ -308,8 +299,13 @@ export default function SuppliersPage() {
               </>
             ) : (
               <>
-                <div className="space-y-1.5">
-                  <Label htmlFor="supplier-bank">Bank</Label>
+                <div className="space-y-1">
+                  <label
+                    htmlFor="supplier-bank"
+                    className="text-sm font-medium"
+                  >
+                    Bank
+                  </label>
                   <Select
                     id="supplier-bank"
                     className="w-full"
@@ -333,30 +329,9 @@ export default function SuppliersPage() {
               </>
             )}
             {error && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="text-sm text-red-700">
                 {error}
               </p>
-            )}
-            {selected && (
-              <Button
-                type="button"
-                variant="ghost"
-                className="-ml-3 px-3 text-muted-foreground"
-                disabled={busy}
-                onClick={async () => {
-                  if (
-                    await run(() =>
-                      iamClient.updateProfile(selected.id, {
-                        status:
-                          selected.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
-                      }),
-                    )
-                  )
-                    setDialog(null);
-                }}
-              >
-                {selected.status === "ACTIVE" ? "Deactivate" : "Activate"}
-              </Button>
             )}
             <DialogFooter>
               <Button
@@ -388,36 +363,39 @@ export default function SuppliersPage() {
               <PayeeDetails payee={selected} />
               {selected.payment_method === "JOMPAY" ? (
                 <p className="text-sm text-muted-foreground">
-                  Verification not required
+                  JomPAY payees do not need verification. These details will be
+                  frozen when each claim is approved.
                 </p>
               ) : (
                 <>
+                  <p className="text-sm text-muted-foreground">
+                    Verification records that Finance checked these bank details
+                    against the supplier’s documents. It does not approve claims
+                    or confirm payment.
+                  </p>
                   {isBankDetailsVerified(selected) ? (
                     <p className="text-sm">
                       Verified
                       {selected.payment_verified_at
                         ? ` on ${formatDateTime(selected.payment_verified_at)}`
                         : ""}
+                      .
                     </p>
                   ) : (
-                    <>
-                      <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium">
-                        <Checkbox
-                          className="size-[1.125rem]"
-                          checked={checked}
-                          onCheckedChange={setChecked}
-                        />
-                        I checked these against the supplier&apos;s documents
-                      </label>
-                      <p className="text-sm text-muted-foreground">
-                        It does not approve claims or confirm payment.
-                      </p>
-                    </>
+                    <label className="flex items-start gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => setChecked(e.target.checked)}
+                        className="mt-1"
+                      />
+                      I have checked these bank details.
+                    </label>
                   )}
                 </>
               )}
               {error && (
-                <p role="alert" className="text-sm text-destructive">
+                <p role="alert" className="text-sm text-red-700">
                   {error}
                 </p>
               )}
@@ -461,26 +439,35 @@ export default function SuppliersPage() {
         >
           <DialogHeader>
             <DialogTitle>Payment detail history</DialogTitle>
-            <DialogDescription>{selected?.full_name}</DialogDescription>
+            <DialogDescription>
+              {selected?.full_name}. Account numbers are masked.
+            </DialogDescription>
           </DialogHeader>
-          {!history.length && (
-            <p className="text-sm text-muted-foreground">No changes yet</p>
-          )}
-          <ul className="divide-y divide-border">
+          <div className="space-y-4">
+            {!history.length && (
+              <p className="text-sm text-muted-foreground">
+                No payment detail changes recorded.
+              </p>
+            )}
             {history.map((change) => (
-              <li key={change.id} className="space-y-3 py-4 first:pt-0">
+              <section
+                key={change.id}
+                className="border rounded-lg p-3 space-y-2"
+              >
+                <p className="text-sm font-medium">
+                  {formatDateTime(change.created_at)}
+                </p>
                 <p className="text-xs text-muted-foreground">
-                  {formatDateTime(change.created_at)} ·{" "}
                   {change.actor_name || "Finance"}
                 </p>
-                <dl className="space-y-3">
+                <dl className="space-y-2">
                   {change.changed_fields.map((key) => (
-                    <div key={key}>
-                      <dt className="text-xs text-muted-foreground">
+                    <div key={key} className="text-sm">
+                      <dt className="font-medium">
                         {paymentFieldLabels[key] || key}
                       </dt>
-                      <dd className="ref break-words font-medium">
-                        <span className="font-normal text-muted-foreground">
+                      <dd className="break-all">
+                        <span className="text-muted-foreground">
                           {change.old_value[key] || "Not provided"}
                         </span>{" "}
                         → {change.new_value[key] || "Not provided"}
@@ -488,9 +475,9 @@ export default function SuppliersPage() {
                     </div>
                   ))}
                 </dl>
-              </li>
+              </section>
             ))}
-          </ul>
+          </div>
           <DialogFooter>
             <Button variant="outline" onClick={close}>
               Close

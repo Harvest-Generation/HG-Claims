@@ -8,7 +8,7 @@ const nextConfig = {
   outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)),
   poweredByHeader: false,
   experimental: {
-    optimizePackageImports: ["lucide-react", "date-fns"],
+    optimizePackageImports: ["lucide-react", "recharts", "date-fns"],
   },
   async headers() {
     return [{ source: "/:path*", headers: [
