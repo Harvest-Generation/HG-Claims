@@ -3,24 +3,25 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  ArrowLeft,
-  Download,
-  UploadCloud,
-  CheckCircle2,
-  XCircle,
-  Ban,
-  ShieldAlert,
-  FileSpreadsheet,
-  Hash,
-  Search,
-} from "lucide-react";
 import { JompayBatchDetail } from "@/components/finance/JompayBatchDetail";
+import {
+  BatchFacts,
+  BatchFileDetails,
+  BatchStatusBadge,
+  TransferStatusBadge,
+} from "@/components/finance/BatchParts";
+import { SearchField } from "@/components/finance/SearchField";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/context";
 import { financeClient, workspaceStore } from "@/lib/domains";
@@ -115,12 +116,12 @@ export default function FinanceBatchDetailPage() {
       setUploadModalOpen(false);
       setBankUploadRef("");
       showToast.success(
-        "Batch marked as uploaded to Alliance Bank portal.",
-        "Bank Upload Recorded"
+        batch.batch_number,
+        "Upload recorded"
       );
     } catch (err) {
       setActionError(
-        err instanceof Error ? err.message : "Failed to record bank upload."
+        err instanceof Error ? err.message : "Unable to record the upload."
       );
     } finally {
       setBusy(false);
@@ -149,13 +150,13 @@ export default function FinanceBatchDetailPage() {
       setFailureReason("");
       showToast.success(
         reconcileTarget.outcome === "PAID"
-          ? `Transfer ${reconcileTarget.instruction.payment_description} confirmed Processed and linked claims settled.`
-          : `Transfer ${reconcileTarget.instruction.payment_description} marked FAILED and linked claims released for correction.`,
-        "Transfer Reconciled"
+          ? `${reconcileTarget.instruction.beneficiary_name} marked as paid.`
+          : `${reconcileTarget.instruction.beneficiary_name} marked as failed.`,
+        "Transfer updated"
       );
     } catch (err) {
       setActionError(
-        err instanceof Error ? err.message : "Failed to reconcile transfer."
+        err instanceof Error ? err.message : "Unable to update the transfer."
       );
     } finally {
       setBusy(false);
@@ -174,12 +175,12 @@ export default function FinanceBatchDetailPage() {
       setVoidModalOpen(false);
       setVoidReason("");
       showToast.info(
-        `Batch ${batch.batch_number} has been voided and all unpaid claims released back to the eligible queue.`,
-        "Batch Voided"
+        `${batch.batch_number} voided. Its claims can be paid again.`,
+        "Batch voided"
       );
     } catch (err) {
       setActionError(
-        err instanceof Error ? err.message : "Failed to void batch."
+        err instanceof Error ? err.message : "Unable to void the batch."
       );
     } finally {
       setBusy(false);
@@ -201,22 +202,47 @@ export default function FinanceBatchDetailPage() {
         workspaceStore.refreshDomain("/api/v1/claims"),
       ]);
       showToast.success(
-        `Payment completion recorded for the remaining successful transfers in ${batch.batch_number}.`,
-        "Disbursement Complete"
+        `${batch.batch_number} marked as paid.`,
+        "Payment confirmed"
       );
     } catch (err) {
       setActionError(
         err instanceof Error
           ? err.message
-          : "Failed to mark .xls file as disbursed."
+          : "Unable to confirm the payment."
       );
     } finally {
       setBusy(false);
     }
   };
 
-  if (!isLoading && !canView) return <AppLayout><p role="alert">Finance access required.</p></AppLayout>;
-  if (!batch) return <AppLayout>{batchLoading ? <p role="status">Loading batch details...</p> : <div className="space-y-4"><p role="alert">{batchLoadError || "Batch not found or access denied."}</p><Link href="/finance/claims" className="underline">Back to Reimbursements</Link></div>}</AppLayout>;
+  const back = { href: "/finance/batches", label: "Batches" };
+
+  if (!isLoading && !canView)
+    return (
+      <AppLayout>
+        <div role="alert">
+          <EmptyState title="Finance access required" />
+        </div>
+      </AppLayout>
+    );
+  if (!batch)
+    return (
+      <AppLayout>
+        {batchLoading ? (
+          <p role="status" className="py-24 text-center text-muted-foreground">
+            Loading batch
+          </p>
+        ) : (
+          <div className="space-y-6">
+            <PageHeader title="Batch not found" back={back} />
+            {batchLoadError && (
+              <Alert variant="destructive">{batchLoadError}</Alert>
+            )}
+          </div>
+        )}
+      </AppLayout>
+    );
 
   const hasPaidRows = (batch.instructions || []).some(
     (inst) => inst.status === "PAID"
@@ -236,558 +262,489 @@ export default function FinanceBatchDetailPage() {
 
   if (batch.payment_method === "JOMPAY") return <JompayBatchDetail batch={batch} />;
 
+  const canRecordUpload =
+    isFinanceOrAdmin && ["FINALIZED", "EXPORTED"].includes(batch.status);
+  const canConfirmPayment =
+    isFinanceOrAdmin &&
+    !["SETTLED", "VOIDED", "REJECTED"].includes(batch.status);
+  const canVoid =
+    isFinanceOrAdmin &&
+    !["SETTLED", "VOIDED"].includes(batch.status) &&
+    !hasPaidRows;
+  const canReconcile = (inst: ReimbursementBatchInstruction) =>
+    isFinanceOrAdmin &&
+    !["PAID", "FAILED", "VOIDED"].includes(inst.status) &&
+    batch.status !== "VOIDED";
+  const showActions = filteredInstructions.some(canReconcile);
+  const showResult =
+    showActions ||
+    filteredInstructions.some((i) => i.bank_reference || i.failure_reason);
+
+  // One main action at a time: download, then record the upload, then confirm.
+  const mainAction = !isFinanceOrAdmin
+    ? null
+    : batch.status === "FINALIZED"
+      ? "download"
+      : batch.status === "EXPORTED"
+        ? "upload"
+        : canConfirmPayment
+          ? "confirm"
+          : null;
+  const actionProps = (action: string) =>
+    action === mainAction
+      ? {
+          variant: "default" as const,
+          className: "max-sm:-order-1 max-sm:basis-full sm:order-last",
+        }
+      : { variant: "secondary" as const, className: "max-sm:flex-1" };
+
+  const openReconcile = (
+    instruction: ReimbursementBatchInstruction,
+    outcome: "PAID" | "FAILED",
+  ) => {
+    setActionError("");
+    if (outcome === "PAID") setBankReference("");
+    else setFailureReason("");
+    setReconcileTarget({ instruction, outcome });
+  };
+  const renderReconcileActions = (inst: ReimbursementBatchInstruction) => (
+    <>
+      <Button
+        size="sm"
+        variant="secondary"
+        aria-label={`Confirm paid, ${inst.beneficiary_name}`}
+        onClick={() => openReconcile(inst, "PAID")}
+      >
+        Confirm paid
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        aria-label={`Mark failed, ${inst.beneficiary_name}`}
+        className="text-destructive"
+        onClick={() => openReconcile(inst, "FAILED")}
+      >
+        Mark failed
+      </Button>
+    </>
+  );
+  const renderOutcome = (inst: ReimbursementBatchInstruction) => (
+    <>
+      {inst.bank_reference && (
+        <p className="ref mt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+          {inst.bank_reference}
+        </p>
+      )}
+      {inst.failure_reason && (
+        <p className="mt-1 text-xs text-destructive [overflow-wrap:anywhere]">
+          {inst.failure_reason}
+        </p>
+      )}
+    </>
+  );
+
+  const dialogOpen =
+    uploadModalOpen ||
+    voidModalOpen ||
+    confirmCompletionOpen ||
+    !!reconcileTarget;
+  const dialogError = actionError && (
+    <Alert variant="destructive" className="mt-4">
+      {actionError}
+    </Alert>
+  );
+
   return (
     <AppLayout>
-      <div className="space-y-5">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-zinc-200/80 dark:border-zinc-800">
-          <div className="flex items-center gap-3">
-            <Link href="/finance/batches">
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                <ArrowLeft className="w-4 h-4" />
-              </Button>
-            </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
-                  {batch.batch_number}
-                </h1>
-                <Badge
-                  className={`text-[10px] ${
-                    batch.status === "SETTLED"
-                      ? "bg-emerald-600 text-white"
-                      : batch.status === "VOIDED" || batch.status === "REJECTED"
-                      ? "bg-rose-600 text-white"
-                      : "bg-amber-100 text-amber-900 border border-amber-300"
-                  }`}
-                >
-                  {batch.status === "SETTLED"
-                    ? "Processed"
-                    : batch.status === "VOIDED" || batch.status === "REJECTED"
-                    ? batch.status
-                    : "XLS File Created"}
-                </Badge>
-              </div>
-              <p className="text-xs text-zinc-500 mt-0.5">
-                Created {formatDate(batch.created_at)} by{" "}
-                {batch.creator?.full_name || "Finance"} &middot; Template{" "}
-                <code>{batch.template_version}</code>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="space-y-10 lg:space-y-12">
+        <div className="space-y-8">
+          <PageHeader
+            back={back}
+            className="max-sm:[&>div>div+div]:w-full"
+            title={
+              <span className="whitespace-nowrap slashed-zero">
+                {batch.batch_number}
+              </span>
+            }
+            detail={
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <BatchStatusBadge status={batch.status} />
+                {formatDate(batch.created_at)} ·{" "}
+                {batch.creator?.full_name || "Finance"}
+              </span>
+            }
+          >
             {batch.status !== "VOIDED" && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleDownloadXls}
-                className="h-8 text-xs gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download Alliance Bank .xls (BIFF8)</span>
+              <Button onClick={handleDownloadXls} {...actionProps("download")}>
+                Download file
               </Button>
             )}
-
-            {isFinanceOrAdmin && !["SETTLED", "VOIDED", "REJECTED"].includes(batch.status) && (
+            {canRecordUpload && (
               <Button
-                size="sm"
-                loading={busy}
-                disabled={busy}
-                onClick={() => setConfirmCompletionOpen(true)}
-                className="h-8 bg-emerald-700 hover:bg-emerald-800 text-white text-xs gap-1.5 font-semibold"
-              >
-                {!busy && <CheckCircle2 className="w-3.5 h-3.5" />}
-                <span>Confirm payment completion</span>
-              </Button>
-            )}
-
-            {isFinanceOrAdmin && ["FINALIZED", "EXPORTED"].includes(batch.status) && (
-              <Button
-                variant="outline"
-                size="sm"
+                {...actionProps("upload")}
                 onClick={() => {
                   setActionError("");
                   setUploadModalOpen(true);
                 }}
-                className="h-8 text-xs gap-1.5"
               >
-                <UploadCloud className="w-3.5 h-3.5" />
-                <span>Record Bank Upload</span>
+                Record upload
               </Button>
             )}
-
-            {isFinanceOrAdmin && !["SETTLED", "VOIDED"].includes(batch.status) && !hasPaidRows && (
+            {canConfirmPayment && (
               <Button
-                variant="outline"
-                size="sm"
+                {...actionProps("confirm")}
+                loading={busy}
                 onClick={() => {
                   setActionError("");
-                  setVoidModalOpen(true);
+                  setConfirmCompletionOpen(true);
                 }}
-                className="h-8 text-xs text-rose-600 border-rose-200 hover:bg-rose-50 gap-1.5"
               >
-                <Ban className="w-3.5 h-3.5" />
-                <span>Void & Release Claims</span>
+                Confirm payment
               </Button>
             )}
-          </div>
+          </PageHeader>
+
+          {actionError && !dialogOpen && (
+            <Alert variant="destructive">{actionError}</Alert>
+          )}
+
+          <BatchFacts batch={batch} transferLabel="Transfers" />
         </div>
 
-        {/* Warning Banner */}
-        <div className="p-3 rounded-xl bg-amber-50/90 border border-amber-200/80 text-amber-950 text-xs flex items-start gap-2.5">
-          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <div>
-            <strong>Export Is Not Proof of Payment:</strong> Re-downloading the{" "}
-            <code>.xls</code> file always returns the identical frozen binary snapshot and never regenerates <code>P26xxxx</code> references. Confirm each transfer row below as <strong>Processed</strong> (with the bank reference) or <strong>Failed</strong> (to release its claims for re-queueing).
-          </div>
-        </div>
-
-        {/* Batch Metadata Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-white">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
-              Source Claims
-            </span>
-            <span className="text-lg font-bold text-zinc-900 tabular-nums">
-              {batch.claim_count}
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-white">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
-              Bank Transfer Rows
-            </span>
-            <span className="text-lg font-bold text-zinc-900 tabular-nums">
-              {batch.transfer_count}
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-accent text-accent-foreground">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
-              Frozen Total (MYR)
-            </span>
-            <span className="text-lg font-bold font-mono text-primary tabular-nums">
-              {formatCurrency(batch.total_amount)}
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-white">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 block">
-              Export SHA-256 / Bank Ref
-            </span>
-            <span className="text-[11px] font-mono text-zinc-700 block truncate">
-              {batch.exported_file_hash_sha256
-                ? `SHA256: ${batch.exported_file_hash_sha256.slice(0, 16)}...`
-                : "Not exported yet"}
-            </span>
-            {batch.bank_upload_reference && (
-              <span className="text-[10px] font-mono text-emerald-700 block truncate mt-0.5">
-                Bank Portal Ref: {batch.bank_upload_reference}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Payment Instructions & Reconciliation Table */}
-        <Card className="border-zinc-200/80 shadow-2xs overflow-hidden">
-          <CardHeader className="py-3 px-4 bg-zinc-50 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-zinc-700" />
-              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-zinc-900">
-                Frozen Payment Instructions (Sheet1 Rows)
-              </CardTitle>
+        <section aria-labelledby="transfers-title" className="space-y-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 id="transfers-title" className="section-title">
+                Transfers
+              </h2>
+              {showActions && (
+                <p className="mt-1 text-muted-foreground">
+                  Confirm only after the bank has paid.
+                </p>
+              )}
             </div>
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 text-zinc-400" />
-              <input
-                type="text"
-                placeholder="Search voucher (e.g. P260001), beneficiary, claim #..."
-                value={instructionSearch}
-                onChange={(e) => setInstructionSearch(e.target.value)}
-                className="h-7 w-full pl-8 pr-2.5 text-xs rounded-md border border-zinc-200 bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
-              />
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            {filteredInstructions.length === 0 ? (
-              <div className="py-12 text-center text-xs text-zinc-400">
-                No payment instructions match your search.
-              </div>
-            ) : (
-              <>
-                {/* Mobile Card View for Frozen Instructions */}
-                <div className="sm:hidden divide-y divide-zinc-200/80">
-              {filteredInstructions.map((inst) => (
-                <div key={inst.id} className="p-3.5 space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono text-xs text-zinc-400">#{inst.line_order}</span>
-                        <span className="inline-flex items-center gap-1 bg-zinc-100 px-2 py-0.5 rounded font-mono font-bold text-xs text-zinc-900">
-                          <Hash className="w-3 h-3 text-zinc-400" />
-                          {inst.payment_description}
-                        </span>
+            <SearchField
+              label="Search transfers"
+              value={instructionSearch}
+              onChange={setInstructionSearch}
+              className="w-full sm:w-64"
+            />
+          </div>
+
+          {filteredInstructions.length === 0 ? (
+            <EmptyState title="No matching transfers" />
+          ) : (
+            <>
+              <ul className="divide-y divide-border border-t border-border xl:hidden">
+                {filteredInstructions.map((inst) => (
+                  <li
+                    key={inst.id}
+                    className="gap-x-6 py-4 md:flex md:items-center"
+                  >
+                    <div className="flex min-w-0 flex-1 items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="break-words font-semibold">
+                          {inst.beneficiary_name}
+                        </p>
+                        <p className="ref mt-0.5 text-xs text-muted-foreground">
+                          {inst.beneficiary_bank_name ||
+                            inst.beneficiary_bank_code}{" "}
+                          <span className="whitespace-nowrap">
+                            {maskBankAccountNumber(
+                              inst.beneficiary_account_number,
+                            )}
+                          </span>
+                        </p>
+                        <p className="ref mt-0.5 break-words text-xs text-muted-foreground">
+                          {inst.line_order}. {inst.payment_description}
+                        </p>
+                        {(inst.claims || []).length > 0 && (
+                          <div className="flex flex-wrap gap-x-5">
+                            {(inst.claims || []).map((ic) => (
+                              <Link
+                                key={ic.id}
+                                href={`/finance/claims/${ic.claim_id}`}
+                                className="ref inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded text-xs font-medium text-primary hover:underline"
+                              >
+                                {ic.claim?.claim_number ||
+                                  ic.claim_id.slice(0, 8)}
+                                {(inst.claims || []).length > 1 &&
+                                  ic.claim?.total_amount != null && (
+                                  <span className="font-normal text-muted-foreground">
+                                    {formatCurrency(ic.claim.total_amount)}
+                                  </span>
+                                )}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <p className="font-semibold text-xs text-zinc-900">{inst.beneficiary_name}</p>
-                      <p className="font-mono text-[11px] text-zinc-600">
-                        {inst.beneficiary_bank_code} &middot; {maskBankAccountNumber(inst.beneficiary_account_number)}
-                      </p>
+                      <div className="max-w-[45%] shrink-0 text-right">
+                        <p className="mb-1.5 whitespace-nowrap font-semibold tabular-nums">
+                          {formatCurrency(inst.amount)}
+                        </p>
+                        <TransferStatusBadge status={inst.status} />
+                        {renderOutcome(inst)}
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <span className="font-mono font-bold text-sm text-zinc-900 tabular-nums block">
-                        {formatCurrency(inst.amount)}
-                      </span>
-                      <Badge
-                        className={`text-[10px] mt-0.5 ${
-                          inst.status === "PAID"
-                            ? "bg-emerald-600 text-white"
-                            : inst.status === "FAILED" || inst.status === "VOIDED"
-                            ? "bg-rose-600 text-white"
-                            : "bg-zinc-800 text-white"
-                        }`}
-                      >
-                        {inst.status}
-                      </Badge>
-                    </div>
-                  </div>
+                    {canReconcile(inst) && (
+                      <div className="mt-3 flex shrink-0 gap-2 max-md:[&>button]:flex-1 md:mt-0">
+                        {renderReconcileActions(inst)}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
 
-                  {(inst.claims || []).length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-0.5">
-                      {(inst.claims || []).map((ic) => (
-                        <Link
-                          key={ic.id}
-                          href={`/finance/claims/${ic.claim_id}`}
-                          className="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono text-[10px] text-zinc-800"
-                        >
-                          {ic.claim?.claim_number || ic.claim_id.slice(0, 8)}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-
-                  {isFinanceOrAdmin && !["PAID", "FAILED", "VOIDED"].includes(inst.status) && batch.status !== "VOIDED" && (
-                    <div className="flex items-center gap-2 pt-2 border-t border-zinc-100">
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          setActionError("");
-                          setBankReference("");
-                          setReconcileTarget({
-                            instruction: inst,
-                            outcome: "PAID",
-                          });
-                        }}
-                        className="flex-1 h-8 text-xs bg-emerald-700 hover:bg-emerald-800 text-white gap-1"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Confirm Payment Completion</span>
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setActionError("");
-                          setFailureReason("");
-                          setReconcileTarget({
-                            instruction: inst,
-                            outcome: "FAILED",
-                          });
-                        }}
-                        className="flex-1 h-8 text-xs text-rose-600 border-rose-200 hover:bg-rose-50 gap-1"
-                      >
-                        <XCircle className="w-3.5 h-3.5" />
-                        <span>Failed</span>
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Desktop Table View for Frozen Instructions */}
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="data-table hidden table-fixed xl:table">
                 <thead>
-                  <tr className="bg-zinc-50/40 border-b border-zinc-100 text-zinc-400 text-[10px] font-semibold uppercase tracking-wider">
-                    <th className="py-2.5 px-3">#</th>
-                    <th className="py-2.5 px-3">Payment Desc</th>
-                    <th className="py-2.5 px-3">Beneficiary Name</th>
-                    <th className="py-2.5 px-3">Masked Account</th>
-                    <th className="py-2.5 px-3">Bank Code</th>
-                    <th className="py-2.5 px-3">Linked Claims</th>
-                    <th className="py-2.5 px-3 text-right">Amount (RM)</th>
-                    <th className="py-2.5 px-3 text-center">Status</th>
-                    <th className="py-2.5 px-3 text-right">Reconciliation</th>
+                  <tr>
+                    <th scope="col">Pay to</th>
+                    <th scope="col" className="w-[17%]">
+                      Bank
+                    </th>
+                    <th scope="col" className="w-[9.5rem]">
+                      Claims
+                    </th>
+                    <th scope="col" className="w-[6.5rem]">
+                      Status
+                    </th>
+                    <th scope="col" className="w-[8.5rem] text-right">
+                      Amount
+                    </th>
+                    {showResult && (
+                      <th scope="col" className="w-[14.25rem]">
+                        <span className="sr-only">Result</span>
+                      </th>
+                    )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody>
                   {filteredInstructions.map((inst) => (
-                    <tr key={inst.id} className="hover:bg-zinc-50/60">
-                      <td className="py-3 px-3 font-mono text-zinc-400">
-                        {inst.line_order}
+                    <tr key={inst.id}>
+                      <td>
+                        <p className="break-words font-semibold">
+                          {inst.beneficiary_name}
+                        </p>
+                        <p className="ref mt-0.5 break-words text-xs text-muted-foreground">
+                          {inst.line_order}. {inst.payment_description}
+                        </p>
                       </td>
-                      <td className="py-3 px-3 font-mono font-bold text-zinc-900">
-                        <span className="inline-flex items-center gap-1 bg-zinc-100 px-2 py-0.5 rounded">
-                          <Hash className="w-3 h-3 text-zinc-400" />
-                          {inst.payment_description}
-                        </span>
+                      <td>
+                        <p className="line-clamp-2">
+                          {inst.beneficiary_bank_name ||
+                            inst.beneficiary_bank_code}
+                        </p>
+                        <p className="ref mt-0.5 text-xs text-muted-foreground">
+                          {maskBankAccountNumber(
+                            inst.beneficiary_account_number,
+                          )}
+                        </p>
                       </td>
-                      <td className="py-3 px-3 font-medium text-zinc-900">
-                        {inst.beneficiary_name}
-                      </td>
-                      <td className="py-3 px-3 font-mono text-zinc-700">
-                        {maskBankAccountNumber(inst.beneficiary_account_number)}
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="font-mono font-semibold text-zinc-900">
-                          {inst.beneficiary_bank_code}
-                        </div>
-                        <div className="text-[10px] text-zinc-400">
-                          {inst.beneficiary_bank_name}
-                        </div>
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="flex flex-col gap-1">
-                          {(inst.claims || []).map((ic) => (
+                      <td>
+                        {(inst.claims || []).map((ic) => (
+                          <div key={ic.id} className="text-xs">
                             <Link
-                              key={ic.id}
                               href={`/finance/claims/${ic.claim_id}`}
-                              className="inline-flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 font-mono text-[10px] text-zinc-800"
+                              className="ref inline-block whitespace-nowrap rounded py-0.5 font-medium text-primary hover:underline"
                             >
-                              <span>{ic.claim?.claim_number || ic.claim_id.slice(0, 8)}</span>
-                              {ic.claim?.total_amount != null && (
-                                <span className="font-semibold text-zinc-600 tabular-nums">
+                              {ic.claim?.claim_number ||
+                                ic.claim_id.slice(0, 8)}
+                            </Link>
+                            {(inst.claims || []).length > 1 &&
+                              ic.claim?.total_amount != null && (
+                                <span className="block whitespace-nowrap tabular-nums text-muted-foreground">
                                   {formatCurrency(ic.claim.total_amount)}
                                 </span>
                               )}
-                            </Link>
-                          ))}
-                        </div>
+                          </div>
+                        ))}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-zinc-900 tabular-nums">
+                      <td>
+                        <TransferStatusBadge status={inst.status} />
+                      </td>
+                      <td className="text-right font-semibold tabular-nums">
                         {formatCurrency(inst.amount)}
                       </td>
-                      <td className="py-3 px-3 text-center">
-                        <div>
-                          <Badge
-                            className={`text-[10px] ${
-                              inst.status === "PAID"
-                                ? "bg-emerald-600 text-white"
-                                : inst.status === "FAILED" ||
-                                  inst.status === "VOIDED"
-                                ? "bg-rose-600 text-white"
-                                : "bg-zinc-800 text-white"
-                            }`}
-                          >
-                            {inst.status}
-                          </Badge>
-                        </div>
-                        {inst.bank_reference && (
-                          <div className="text-[10px] font-mono text-emerald-700 mt-0.5">
-                            Ref: {inst.bank_reference}
-                          </div>
-                        )}
-                        {inst.failure_reason && (
-                          <div className="text-[10px] text-rose-600 mt-0.5 max-w-[160px] mx-auto truncate">
-                            {inst.failure_reason}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-right w-px">
-                        <div className="table-actions">
-                          {isFinanceOrAdmin &&
-                            !["PAID", "FAILED", "VOIDED"].includes(inst.status) &&
-                            batch.status !== "VOIDED" && (
-                              <>
-                                <Button
-                                  size="sm"
-                                  onClick={() => {
-                                    setActionError("");
-                                    setBankReference("");
-                                    setReconcileTarget({
-                                      instruction: inst,
-                                      outcome: "PAID",
-                                    });
-                                  }}
-                                  className="h-7 text-[11px] bg-emerald-700 hover:bg-emerald-800 text-white gap-1 px-2"
-                                >
-                                  <CheckCircle2 className="w-3 h-3" />
-                                  <span>Confirm Payment Completion</span>
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => {
-                                    setActionError("");
-                                    setFailureReason("");
-                                    setReconcileTarget({
-                                      instruction: inst,
-                                      outcome: "FAILED",
-                                    });
-                                  }}
-                                  className="h-7 text-[11px] text-rose-600 border-rose-200 hover:bg-rose-50 gap-1 px-2"
-                                >
-                                  <XCircle className="w-3 h-3" />
-                                  <span>Failed</span>
-                                </Button>
-                              </>
-                            )}
-                          {!isFinanceOrAdmin && (
-                            <span className="text-zinc-400 text-[11px] italic pr-2">
-                              Audit view
-                            </span>
+                      {showResult && (
+                        <td className="text-right">
+                          {canReconcile(inst) ? (
+                            <div className="table-actions -mr-3">
+                              {renderReconcileActions(inst)}
+                            </div>
+                          ) : (
+                            <div className="whitespace-normal">
+                              {renderOutcome(inst)}
+                            </div>
                           )}
-                        </div>
-                      </td>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
             </>
-            )}
-          </CardContent>
-        </Card>
+          )}
+        </section>
 
-        {/* Record Bank Portal Upload Modal */}
+        <div className="space-y-6">
+          <BatchFileDetails
+            rows={[
+              ["Format", `Alliance Bank .xls, ${batch.template_version}`],
+              [
+                "Downloaded",
+                batch.exported_at
+                  ? formatDate(batch.exported_at)
+                  : "Not downloaded yet",
+              ],
+              [
+                "File check code",
+                batch.exported_file_hash_sha256 || "Made on first download",
+              ],
+            ]}
+          />
+          {canVoid && (
+            <Button
+              variant="ghost"
+              className="-ml-4 text-destructive"
+              onClick={() => {
+                setActionError("");
+                setVoidModalOpen(true);
+              }}
+            >
+              Void batch
+            </Button>
+          )}
+        </div>
+
+        {/* Record bank upload */}
         <Dialog open={uploadModalOpen} onOpenChange={setUploadModalOpen}>
           <DialogHeader>
-            <DialogTitle>Record Alliance Bank Portal Upload</DialogTitle>
+            <DialogTitle>Record upload</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 my-2 text-xs">
-            <p className="text-zinc-600">
-              Record that the exported BIFF8 <code>.xls</code> file for{" "}
-              <strong>{batch.batch_number}</strong> has been manually uploaded to
-              the Alliance Bank BizSmart / bulk payment portal.
-            </p>
-            <div className="space-y-1">
-              <label className="font-semibold text-zinc-700 block">
-                Bank Portal Batch / Upload Reference
-              </label>
-              <Input
-                value={bankUploadRef}
-                onChange={(e) => setBankUploadRef(e.target.value)}
-                placeholder="e.g. ABMB-BULK-20261103-01"
-                className="h-9 text-xs font-mono"
-              />
-            </div>
-            {actionError && (
-              <div className="p-2.5 bg-red-50 border border-red-200 rounded text-red-700">
-                {actionError}
-              </div>
-            )}
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setUploadModalOpen(false)}
-                disabled={busy}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleRecordBankUpload}
-                loading={busy}
-                disabled={busy}
-                className="bg-primary text-primary-foreground"
-              >
-                Save Upload Status
-              </Button>
-            </DialogFooter>
+          <div className="space-y-2">
+            <label htmlFor="upload-reference" className="block font-medium">
+              Bank reference{" "}
+              <span className="font-normal text-muted-foreground">
+                (optional)
+              </span>
+            </label>
+            <Input
+              id="upload-reference"
+              className="ref"
+              value={bankUploadRef}
+              onChange={(e) => setBankUploadRef(e.target.value)}
+            />
           </div>
+          {dialogError}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setUploadModalOpen(false)}
+              disabled={busy}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleRecordBankUpload} loading={busy}>
+              Save upload
+            </Button>
+          </DialogFooter>
         </Dialog>
 
-        {/* Reconcile Transfer Instruction Modal */}
+        {/* Confirm or fail one transfer */}
         <Dialog
           open={!!reconcileTarget}
           onOpenChange={(open) => !open && setReconcileTarget(null)}
         >
-          <DialogHeader>
-            <DialogTitle>
-              {reconcileTarget?.outcome === "PAID"
-                ? `Confirm Bank Payout (${reconcileTarget.instruction.payment_description})`
-                : `Mark Transfer Failed (${reconcileTarget?.instruction.payment_description})`}
-            </DialogTitle>
-          </DialogHeader>
           {reconcileTarget && (
-            <div className="space-y-4 my-2 text-xs">
-              <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">Beneficiary:</span>
-                  <strong className="text-zinc-900">
+            <>
+              <DialogHeader>
+                <DialogTitle>
+                  {reconcileTarget.outcome === "PAID"
+                    ? "Confirm paid"
+                    : "Transfer failed"}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="break-words font-semibold">
                     {reconcileTarget.instruction.beneficiary_name}
-                  </strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">Bank code</span>
-                  <span className="font-mono">
-                    {reconcileTarget.instruction.beneficiary_bank_code}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">Transfer Amount:</span>
-                  <strong className="font-mono text-zinc-900">
-                    {formatCurrency(reconcileTarget.instruction.amount)}
-                  </strong>
-                </div>
-              </div>
-
-              {reconcileTarget.outcome === "PAID" ? (
-                <>
-                  <div className="space-y-1">
-                    <label className="font-semibold text-zinc-700 block">
-                      Bank Confirmation / Transaction Reference{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      value={bankReference}
-                      onChange={(e) => setBankReference(e.target.value)}
-                      placeholder="e.g. ABMB-TXN-9988123"
-                      className="h-9 text-xs font-mono"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="font-semibold text-zinc-700 block">
-                      Settlement Date <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      type="date"
-                      value={paymentDate}
-                      onChange={(e) => setPaymentDate(e.target.value)}
-                      className="h-9 text-xs"
-                      required
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className="space-y-1">
-                  <label className="font-semibold text-zinc-700 block">
-                    Bank Rejection / Failure Reason{" "}
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <Input
-                    value={failureReason}
-                    onChange={(e) => setFailureReason(e.target.value)}
-                    placeholder="e.g. Account number closed / Beneficiary name mismatch"
-                    className="h-9 text-xs"
-                    required
-                  />
-                  <p className="text-[11px] text-zinc-500 pt-1">
-                    Marking this transfer failed will release its{" "}
-                    {reconcileTarget.instruction.claim_count} linked claim(s)
-                    from this batch so their banking details can be corrected
-                    and included in a future reimbursement batch.
+                  </p>
+                  <p className="ref text-xs text-muted-foreground">
+                    {reconcileTarget.instruction.beneficiary_bank_name}{" "}
+                    {maskBankAccountNumber(
+                      reconcileTarget.instruction.beneficiary_account_number,
+                    )}
+                  </p>
+                  <p className="ref break-words text-xs text-muted-foreground">
+                    {reconcileTarget.instruction.beneficiary_bank_code} ·{" "}
+                    {reconcileTarget.instruction.payment_description}
                   </p>
                 </div>
-              )}
-
-              {actionError && (
-                <div className="p-2.5 bg-red-50 border border-red-200 rounded text-red-700">
-                  {actionError}
-                </div>
-              )}
-
+                <p className="whitespace-nowrap font-semibold tabular-nums">
+                  {formatCurrency(reconcileTarget.instruction.amount)}
+                </p>
+              </div>
+              <div className="mt-5 space-y-4">
+                {reconcileTarget.outcome === "PAID" ? (
+                  <>
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="transfer-reference"
+                        className="block font-medium"
+                      >
+                        Bank reference
+                      </label>
+                      <Input
+                        id="transfer-reference"
+                        className="ref"
+                        value={bankReference}
+                        onChange={(e) => setBankReference(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="transfer-date"
+                        className="block font-medium"
+                      >
+                        Payment date
+                      </label>
+                      <Input
+                        id="transfer-date"
+                        type="date"
+                        value={paymentDate}
+                        onChange={(e) => setPaymentDate(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="failure-reason"
+                        className="block font-medium"
+                      >
+                        Reason
+                      </label>
+                      <Input
+                        id="failure-reason"
+                        value={failureReason}
+                        onChange={(e) => setFailureReason(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <p className="text-muted-foreground">
+                      {reconcileTarget.instruction.claim_count === 1
+                        ? "Its claim goes"
+                        : `Its ${reconcileTarget.instruction.claim_count} claims go`}{" "}
+                      back to be paid again.
+                    </p>
+                  </>
+                )}
+              </div>
+              {dialogError}
               <DialogFooter>
                 <Button
                   variant="outline"
@@ -799,79 +756,115 @@ export default function FinanceBatchDetailPage() {
                 <Button
                   onClick={handleReconcileInstruction}
                   loading={busy}
-                  disabled={busy}
-                  className={
+                  variant={
                     reconcileTarget.outcome === "PAID"
-                      ? "bg-emerald-700 hover:bg-emerald-800 text-white"
-                      : "bg-rose-600 hover:bg-rose-700 text-white"
+                      ? "default"
+                      : "destructive"
                   }
                 >
                   {reconcileTarget.outcome === "PAID"
-                    ? "Confirm Processed & Settle Claims"
-                    : "Mark Failed & Release Claims"}
+                    ? "Confirm paid"
+                    : "Mark failed"}
                 </Button>
               </DialogFooter>
-            </div>
+            </>
           )}
         </Dialog>
 
-        {/* Void Batch Modal */}
+        {/* Void the batch */}
         <Dialog open={voidModalOpen} onOpenChange={setVoidModalOpen}>
           <DialogHeader>
-            <DialogTitle>Void Reimbursement Batch & Release Claims</DialogTitle>
+            <DialogTitle>Void {batch.batch_number}?</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 my-2 text-xs">
-            <p className="text-zinc-600 leading-relaxed">
-              Voiding <strong>{batch.batch_number}</strong> permanently cancels
-              this batch and releases all {batch.claim_count} linked claim(s)
-              back into the eligible reimbursement queue. If the <code>.xls</code>{" "}
-              file was already uploaded to Alliance Bank, confirm it was
-              rejected or cancelled in the bank portal first.
-            </p>
-            <div className="space-y-1">
-              <label className="font-semibold text-zinc-700 block">
-                Void / Cancellation Reason <span className="text-red-500">*</span>
+          <p className="text-muted-foreground">
+            If the bank already has this file, cancel it there first. This
+            can&apos;t be undone.
+          </p>
+          <div className="mt-5 space-y-2">
+            <label htmlFor="void-reason" className="block font-medium">
+              Reason
+            </label>
+            <Input
+              id="void-reason"
+              value={voidReason}
+              onChange={(e) => setVoidReason(e.target.value)}
+              required
+            />
+          </div>
+          {dialogError}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setVoidModalOpen(false)}
+              disabled={busy}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleVoidBatch}
+              loading={busy}
+              variant="destructive"
+            >
+              Void batch
+            </Button>
+          </DialogFooter>
+        </Dialog>
+
+        {/* Confirm every waiting transfer */}
+        <Dialog
+          open={confirmCompletionOpen}
+          onOpenChange={setConfirmCompletionOpen}
+        >
+          <DialogHeader>
+            <DialogTitle>Confirm payment</DialogTitle>
+          </DialogHeader>
+          <p className="text-muted-foreground">
+            Every waiting transfer will be marked as paid.
+          </p>
+          <div className="mt-5 space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="batch-reference" className="block font-medium">
+                Bank reference
               </label>
               <Input
-                value={voidReason}
-                onChange={(e) => setVoidReason(e.target.value)}
-                placeholder="e.g. Cancelled prior to bank portal approval"
-                className="h-9 text-xs"
-                required
+                id="batch-reference"
+                className="ref"
+                value={bankReference}
+                onChange={(e) => setBankReference(e.target.value)}
               />
             </div>
-            {actionError && (
-              <div className="p-2.5 bg-red-50 border border-red-200 rounded text-red-700">
-                {actionError}
-              </div>
-            )}
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setVoidModalOpen(false)}
-                disabled={busy}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleVoidBatch}
-                loading={busy}
-                disabled={busy}
-                className="bg-rose-600 hover:bg-rose-700 text-white"
-              >
-                Confirm Void Batch
-              </Button>
-            </DialogFooter>
+            <div className="space-y-2">
+              <label htmlFor="batch-date" className="block font-medium">
+                Payment date
+              </label>
+              <Input
+                id="batch-date"
+                type="date"
+                value={paymentDate}
+                onChange={(e) => setPaymentDate(e.target.value)}
+              />
+            </div>
           </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setConfirmCompletionOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={busy || !bankReference.trim() || !paymentDate}
+              loading={busy}
+              onClick={async () => {
+                await handleMarkWholeBatchProcessed();
+                setConfirmCompletionOpen(false);
+              }}
+            >
+              Confirm payment
+            </Button>
+          </DialogFooter>
         </Dialog>
       </div>
-      <Dialog open={confirmCompletionOpen} onOpenChange={setConfirmCompletionOpen}>
-        <DialogHeader><DialogTitle>Confirm completed payment</DialogTitle></DialogHeader>
-        <p className="text-sm my-3">Confirm that every remaining transfer has completed at the bank. Failed transfers remain available for separate handling.</p>
-        <label className="block text-sm">Bank confirmation reference<Input value={bankReference} onChange={e => setBankReference(e.target.value)} /></label>
-        <label className="block text-sm mt-3">Payment date<Input type="date" value={paymentDate} onChange={e => setPaymentDate(e.target.value)} /></label>
-        <DialogFooter><Button variant="outline" onClick={() => setConfirmCompletionOpen(false)}>Cancel</Button><Button disabled={busy || !bankReference.trim() || !paymentDate} loading={busy} onClick={async () => { await handleMarkWholeBatchProcessed(); setConfirmCompletionOpen(false); }}>Confirm Processed</Button></DialogFooter>
-      </Dialog>
     </AppLayout>
   );
 }

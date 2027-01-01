@@ -3,13 +3,13 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/context";
 import { notificationClient, workspaceStore } from "@/lib/domains";
 import { Notification } from "@/lib/types/database";
 import { formatDateTime } from "@/lib/utils/formatters";
-import { Bell, CheckCheck, Clock, ArrowRight } from "lucide-react";
 
 export default function NotificationsPage() {
   const { user } = useAuth();
@@ -44,72 +44,59 @@ export default function NotificationsPage() {
     }
   };
 
+  const hasUnread = notifications.some((n) => !n.is_read);
+
   return (
     <AppLayout>
-      <div className="space-y-6 max-w-4xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
-          <div>
-            <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
-              <Bell className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
-              Notifications Center
-            </h1>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Real-time updates regarding claim approvals, clarification requests, and payment transactions.
-            </p>
-          </div>
+      <div>
+        <div className="space-y-6">
+        <PageHeader title="Notifications">
+          {hasUnread && (
+            <Button
+              variant="secondary"
+              onClick={handleMarkAll}
+              loading={isMarking}
+              disabled={isMarking}
+            >
+              Mark all as read
+            </Button>
+          )}
+        </PageHeader>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleMarkAll}
-            loading={isMarking}
-            disabled={isMarking}
-            className="text-xs gap-1.5 border-slate-300"
-          >
-            <CheckCheck className="w-3.5 h-3.5" />
-            <span>Mark All as Read</span>
-          </Button>
-        </div>
-
-        <Card>
-          <CardContent className="p-0">
-            {(notifications || []).length === 0 ? (
-              <div className="py-16 text-center text-xs text-slate-400">
-                No notifications to display.
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {(notifications || []).map((n) => (
-                  <Link
-                    key={n.id}
-                    href={n.link || "#"}
-                    className={`flex items-start justify-between p-4 hover:bg-slate-50 transition-colors ${
-                      !n.is_read ? "bg-emerald-50/30" : ""
+        {notifications.length === 0 ? (
+          <EmptyState title="Nothing new" />
+        ) : (
+          <ul className="divide-y divide-border">
+            {notifications.map((n) => (
+              <li key={n.id}>
+                <Link
+                  href={n.link || "#"}
+                  className="row-link flex items-start gap-3 py-4"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`mt-[0.4375rem] size-2 shrink-0 rounded-full ${
+                      n.is_read ? "bg-transparent" : "bg-primary"
                     }`}
-                  >
-                    <div className="space-y-1 pr-4">
-                      <div className="flex items-center gap-2">
-                        <strong className={`text-xs ${!n.is_read ? "text-emerald-950 font-bold" : "text-slate-800"}`}>
-                          {n.title}
-                        </strong>
-                        {!n.is_read && (
-                          <span className="h-2 w-2 rounded-full bg-emerald-600 inline-block" />
-                        )}
-                      </div>
-                      <p className="text-xs text-slate-600">{n.message}</p>
-                      <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {formatDateTime(n.created_at)}
-                      </span>
-                    </div>
-
-                    <ArrowRight className="w-4 h-4 text-slate-400 shrink-0 self-center" />
-                  </Link>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={`block ${n.is_read ? "font-medium" : "font-semibold"}`}
+                    >
+                      {n.title}
+                      {!n.is_read && <span className="sr-only"> (unread)</span>}
+                    </span>
+                    <span className="block break-words">{n.message}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {formatDateTime(n.created_at)}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        </div>
       </div>
     </AppLayout>
   );
