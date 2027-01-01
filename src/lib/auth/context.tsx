@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { Profile, RoleCode, Claim } from "@/lib/types/database";
 import { workspaceStore } from "@/lib/domains";
 import { createClient } from "@/lib/supabase/client";
-import { sessionExpiredLoginPath } from "./session-expiry";
 import { userHasRole, canUserCreateClaim, canUserApproveClaim, canUserEditClaim, canUserRecordPayment, canUserVerifyClaim, canUserReviewClaim, isOnboardingCompleted } from "./permissions";
 
 interface AuthContextType {
@@ -26,6 +25,7 @@ interface AuthContextType {
   canPay: (claim: Claim) => boolean;
   canVerify: (claim: Claim) => boolean;
 }
+const PUBLIC_PAGES = ["/","/login","/signup","/forgot-password","/reset-password"];
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -47,8 +47,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await createClient().auth.signOut({ scope: "local" });
     } finally {
-      if (window.location.pathname + window.location.search !== sessionExpiredLoginPath) {
-        window.location.replace(sessionExpiredLoginPath);
+      if (!PUBLIC_PAGES.includes(window.location.pathname)) {
+        window.location.replace("/login");
       } else {
         expiring.current = false;
         setIsLoading(false);
@@ -139,7 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => { cancelled = true; unsubscribe(); };
   }, [refreshUser]);
   useEffect(() => {
-    if (!user?.id || ["/","/login","/signup","/forgot-password","/reset-password"].includes(pathname)) return;
+    if (!user?.id || PUBLIC_PAGES.includes(pathname)) return;
     let active = true;
     setIsRefreshing(true);
     workspaceStore.refreshIfStale(15000, user.id)
@@ -184,7 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     workspaceStore.clear(); setUser(null);
     window.location.assign("/login");
   };
-  const publicPage = ["/","/login","/signup","/forgot-password","/reset-password"].includes(pathname);
+  const publicPage = PUBLIC_PAGES.includes(pathname);
   return <AuthContext.Provider value={{
     user, activeRole, isAuthenticated: !!user, isLoading, isRefreshing, error, login, logout, refreshUser, setActiveRole,
     hasRole: role => userHasRole(user, role), canCreateClaim: () => canUserCreateClaim(user), canApprove: claim => canUserApproveClaim(user, claim),

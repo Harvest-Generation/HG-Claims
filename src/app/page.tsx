@@ -1,14 +1,9 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { buttonVariants } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth/context";
 
 export default function HomePage() {
-  const { isAuthenticated } = useAuth();
-
   return (
     <div className="auth-page">
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col">
@@ -25,17 +20,15 @@ export default function HomePage() {
               Submit expenses, attach receipts, and track your reimbursements.
             </p>
             <Link
-              href={isAuthenticated ? "/dashboard" : "/login"}
+              href="/login"
               className={buttonVariants({ size: "lg", className: "mt-8 gap-2 px-5" })}
             >
-              {isAuthenticated ? "Open dashboard" : "Sign in"}
+              Sign in
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-            {!isAuthenticated && (
-              <p className="mt-5 text-sm text-muted-foreground">
-                New here? Use the invitation link from your administrator.
-              </p>
-            )}
+            <p className="mt-5 text-sm text-muted-foreground">
+              New here? Use the invitation link from your administrator.
+            </p>
           </section>
         </main>
       </div>
