@@ -71,6 +71,7 @@ Keep Bricolage Grotesque for headings and Inter for text. Page title 34 px, sect
 
 - One left edge per page. Space and type separate sections before lines do; cards only for things you can pick up or act on.
 - The desktop top bar goes; search and notifications move into the sidebar.
+- The profile stays fixed in the bottom left corner of the screen; only the menu above it scrolls.
 - Mobile uses a translucent bottom bar with content scrolling under it.
 
 ### Motion
